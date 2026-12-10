@@ -6,9 +6,6 @@ name: MHP full test round and builds
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore: ['README.md']
 
 permissions:
   contents: read
@@ -385,6 +382,7 @@ jobs:
         run: |
           git config user.name "MHP CI"
           git config user.email "mhp-ci@users.noreply.github.com"
+          git sparse-checkout disable || true
           git checkout --orphan builds-new
           git rm -rq --cached . || true
           find . -mindepth 1 -maxdepth 1 ! -name release ! -name .git -exec rm -rf {} +
