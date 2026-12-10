@@ -244,9 +244,11 @@ jobs:
           WOW_SHOT_MODE: cdp
           ANDROID_SERIAL: 127.0.0.1:5555
           SHOT_DIR: shots
+        # output to a file, not through tee: an adb server restarted by the tests inherits the pipe and
+        # the step never ends (both Redroid jobs hung after a PASS in round 2, 10.12.2026)
         run: |
-          set -o pipefail
-          python3 tests/android/qa_round.py "Redroid ${{ matrix.image }}" 2>&1 | tee round.log
+          rc=0; python3 tests/android/qa_round.py "Redroid ${{ matrix.image }}" > round.log 2>&1 < /dev/null || rc=$?
+          cat round.log; adb kill-server || true; exit $rc
       - name: Results for the report
         if: always()
         run: |
