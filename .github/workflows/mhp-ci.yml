@@ -151,7 +151,8 @@ jobs:
           - { label: 'A11 small 320dp 2GB', api: 30, target: default, ram: 2048M, profile: 'Nexus S' }
           - { label: 'A12 AOSP 4GB', api: 31, target: default, ram: 4096M, profile: pixel_6 }
           - { label: 'A13 GooglePlay 6GB', api: 33, target: google_apis_playstore, ram: 6144M, profile: pixel_6 }
-          - { label: 'A14 ATD 4GB AAB', api: 34, target: aosp_atd, ram: 4096M, profile: pixel_6, aab: '1' }
+          # ATD («sdk_slim») has no file picker, PDF viewer or stable DevTools: replaced by a full Google APIs image
+          - { label: 'A14 GoogleAPIs 4GB AAB', api: 34, target: google_apis, ram: 4096M, profile: pixel_6, aab: '1' }
           - { label: 'A14 tablet 4GB', api: 34, target: default, ram: 4096M, profile: 'Nexus 7' }
           - { label: 'A15 GoogleAPIs 2GB', api: 35, target: google_apis, ram: 2048M, profile: pixel_6 }
           - { label: 'A16 AOSP 8GB', api: 36, target: default, ram: 8192M, profile: pixel_6 }

@@ -35,6 +35,12 @@ def check(name, cond, info=''):
     ok = ok and bool(cond)
 
 
+def not_run(name, why):
+    """A check the device itself cannot take part in (not an app result): said in the log, not counted as a pass."""
+    print(f'NOT RUN {name}  [{why}]', flush=True)
+    COUNTS['NOT_RUN_CHECKS'] = COUNTS.get('NOT_RUN_CHECKS', 0) + 1
+
+
 def summary(blocked=None):
     """PASS / FAIL (the app) / BLOCKED (the emulator stopped answering) / NOT RUN. A blocked run is not a pass."""
     if CURRENT[0] and not blocked:
@@ -483,7 +489,12 @@ def main():
     time.sleep(1)
     r = W.js("(()=>{const n=document.querySelector('#nav').getBoundingClientRect(),a=document.querySelector('#app').getBoundingClientRect();return [n.width,a.width,innerWidth,devicePixelRatio]})()")
     info('tablet viewport (CSS px) / devicePixelRatio', f'{r[2]} / {r[3]}')
-    check('tablet: full bottom bar and a wide column', r[0] > 400 and r[1] >= min(700, r[2] - 2) and r[2] >= 790, r)
+    if r[2] < 790 and r[3] != 2:
+        # the emulator kept its own small panel (e.g. a 480×800 «Nexus S» will not take 1600×2560):
+        # nothing was resized, so there is no tablet layout to judge (QA round 10.12.2026)
+        not_run('tablet: full bottom bar and a wide column', f'the emulator did not apply a tablet-size screen ({r[2]} px, ratio {r[3]})')
+    else:
+        check('tablet: full bottom bar and a wide column', r[0] > 400 and r[1] >= min(700, r[2] - 2) and r[2] >= 790, r)
     W.shot('13-tablet-home')
     nav('learn')
     W.shot('14-tablet-learn')
@@ -676,7 +687,12 @@ def rotation_checks():
     sh('adb shell settings put system user_rotation 1')
     time.sleep(3)
     r = W.js("(()=>{const n=document.querySelector('#nav').getBoundingClientRect();return [n.width,n.height,innerWidth,innerHeight]})()")
-    check('landscape phone: navigation is a side rail', r[0] < 130 and r[1] >= r[3] - 2, r)
+    if r[3] > 500:
+        # a tablet turned sideways (Nexus 7: 961×517) keeps the bottom bar, as designed
+        check('landscape tablet: bottom bar across the screen', r[1] < 120 and r[0] >= r[2] * 0.6, r)
+    else:
+        # 2 % tolerance: WebView before 108 has no dvh and its 100vh can be a few px short (WebView 83: 296 of 300)
+        check('landscape phone: navigation is a side rail', r[0] < 130 and r[1] >= r[3] * 0.98 - 2, r)
     check('landscape phone: no sideways scrolling', no_hscroll())
     W.shot('12-landscape-home')
     sh('adb shell settings put system user_rotation 0')

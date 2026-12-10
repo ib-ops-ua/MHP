@@ -70,10 +70,20 @@ def run(cmd, limit=1800):
         print(f'BLOCKED emulator before «{cmd.split("/")[-1]}»: {st}', flush=True)
         return 3
     print(f'---- {cmd}', flush=True)
+    # own process group: on a timeout the test driver itself is stopped too, not only the shell.
+    # (QA round 10.12.2026: a hung screenshot tour kept driving the app during the next step and
+    # seeded its own profile — the journey then saw a «lost» call sign.)
+    p = subprocess.Popen(cmd, shell=True, start_new_session=True)
     try:
-        return subprocess.run(cmd, shell=True, timeout=limit).returncode
+        return p.wait(timeout=limit)
     except subprocess.TimeoutExpired:
-        print(f'BLOCKED {cmd}: no result in {limit // 60} minutes (the device stopped answering?)', flush=True)
+        import signal
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        p.wait()
+        print(f'BLOCKED {cmd}: no result in {limit // 60} minutes (the device stopped answering?); the step was stopped', flush=True)
         return 3
 
 
@@ -144,7 +154,10 @@ def aab_check(chain):
     J.W.connect()
     after = J.W.js('window.MHPAndroid.readProgress()') or ''
     strip = lambda raw: {k: v for k, v in (json.loads(raw or '{}').get('progress') or json.loads(raw or '{}')).items() if k not in ('visits', '_wowProgress')}
-    rec('AAB: the learner profile is the same after the update', strip(before) == strip(after), (strip(before), strip(after)))
+    b, a = strip(before), strip(after)
+    lost = {k: (b[k], a.get(k)) for k in b if a.get(k) != b[k]}
+    # the newer build may add its own empty fields (controls: {}…): only what the learner had counts
+    rec('AAB: the learner profile is the same after the update', not lost, lost)
     txt = J.W.js('document.body.innerText') or ''
     rec('AAB: the app from the bundle renders the learner (call sign, XP)', 'Пакет' in txt and '777' in re.sub(r'\s', '', txt), txt[:150])
     return 0 if ok else 1
