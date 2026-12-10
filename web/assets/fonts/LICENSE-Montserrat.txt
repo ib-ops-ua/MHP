@@ -1,0 +1,3 @@
+Montserrat — Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat).
+Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+Bundled here as a subset (Latin + Cyrillic, weights 700 and 800) in WOFF format, unmodified otherwise.

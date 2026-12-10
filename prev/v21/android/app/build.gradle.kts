@@ -1,0 +1,90 @@
+import java.util.Properties
+
+plugins { id("com.android.application") }
+
+val uploadStoreFile = System.getenv("MHP_UPLOAD_KEYSTORE_PATH")
+val uploadAlias = System.getenv("MHP_UPLOAD_KEY_ALIAS")
+val uploadStorePass = System.getenv("MHP_UPLOAD_STORE_PASSWORD")
+val uploadKeyPass = System.getenv("MHP_UPLOAD_KEY_PASSWORD")
+val canSign = listOf(uploadStoreFile, uploadAlias, uploadStorePass, uploadKeyPass).all { !it.isNullOrBlank() }
+
+// Single source of the version for every build type (android/version.properties, audit QA-013).
+val wowVersion = Properties().also { p -> rootProject.file("version.properties").inputStream().use { p.load(it) } }
+
+android {
+    namespace = "ua.mhp.traininggame"
+    compileSdk = 36
+    defaultConfig {
+        applicationId = "ua.mhp.traininggame"
+        minSdk = 29 // Android 10: WebView updates ended for Android 5–9 (manager decision 07.12.2026)
+        targetSdk = 36
+        buildConfigField("boolean", "WEB_DEBUG", "false")
+        versionCode = wowVersion.getProperty("versionCode").toInt()
+        versionName = wowVersion.getProperty("versionName")
+    }
+    signingConfigs {
+        // Test builds (debug APK for testers) are always signed with this one committed key, so every
+        // new APK installs over the previous one and keeps the learner's progress (analyst P0,
+        // 07.12.2026: CI made a fresh random debug key per run). This key is public on purpose and
+        // is never used for Google Play; the Play upload key lives only in GitHub secrets.
+        create("wowTest") {
+            storeFile = file("wow-test.keystore")
+            storePassword = "wowtest"
+            keyAlias = "wowtest"
+            keyPassword = "wowtest"
+        }
+    }
+    if (canSign) {
+        signingConfigs {
+            create("upload") {
+                storeFile = file(uploadStoreFile!!)
+                keyAlias = uploadAlias!!
+                storePassword = uploadStorePass!!
+                keyPassword = uploadKeyPass!!
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            isDebuggable = true
+            signingConfig = signingConfigs.getByName("wowTest")
+        }
+        release {
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (canSign) signingConfig = signingConfigs.getByName("upload")
+        }
+        // "qa": the release code (minified, resources shrunk, not debuggable) signed with the test
+        // key so CI can install it on the emulator and run the learner journey against what Google
+        // Play will ship. Only WebView inspection is on, for the test driver. Never uploaded to Play.
+        create("qa") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("wowTest")
+            buildConfigField("boolean", "WEB_DEBUG", "true")
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        checkReleaseBuilds = true
+    }
+    dependenciesInfo {
+        // The app has no third-party dependencies; skip the (empty) encrypted metadata block.
+        // Keeps the APK reproducible and acceptable for F-Droid-style stores.
+        includeInApk = false
+        includeInBundle = false
+    }
+    packaging {
+        resources.excludes.add("META-INF/*.kotlin_module")
+    }
+}

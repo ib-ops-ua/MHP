@@ -1,0 +1,6 @@
+*.webp binary
+*.png binary
+*.jpg binary
+*.apk binary
+*.zip binary
+web/src/data/mhp-data.js -diff linguist-generated

@@ -1,0 +1,865 @@
+/* Additions on top of the R2 visual (owner feedback 06.12.2026): encyclopedia search,
+   real drag-and-drop in «Знайди відповідність». Same palette as R2. */
+.ux-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin: 8px 0;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #30485e);
+  background: #0f1e30;
+  color: var(--muted, #a7b9cd);
+}
+.ux-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink, #f4f7fb);
+  font-size: 16px;
+  outline: none;
+}
+.ux-search:focus-within {
+  outline: 3px solid #8fd3ff;
+  outline-offset: 1px;
+}
+#app[data-screen='glossary'] .ux-list .panel small {
+  display: block;
+  margin-top: 4px;
+  color: #e9c57e;
+  font-size: 11.5px;
+}
+/* matching: cards are grabbed, not scrolled */
+#app[data-exercise='matching'] .match-card {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.match-card.md-source {
+  opacity: 0.35;
+  border-style: dashed !important;
+}
+.match-card.md-target {
+  border-color: #f5c971 !important;
+  box-shadow: 0 0 0 3px rgba(245, 201, 113, 0.45) !important;
+  transform: scale(1.03);
+}
+.md-ghost {
+  position: fixed !important;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  margin: 0 !important;
+  pointer-events: none;
+  cursor: grabbing;
+  border-color: #f5c971 !important;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55) !important;
+  background: #1d344e !important;
+  color: #f4f7fb !important;
+}
+.md-rope {
+  position: fixed;
+  top:0;right:0;bottom:0;left:0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999;
+  pointer-events: none;
+}
+.md-rope line {
+  stroke: #f5c971;
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+}
+.md-rope circle {
+  fill: #f5c971;
+}
+html.md-active,
+html.md-active body {
+  overscroll-behavior: none;
+  touch-action: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-card.md-target {
+    transform: none;
+  }
+}
+/* rank badge inside the full-screen game bars: always one tap to «Мій прогрес» */
+.chess-toolbar .game-rank {
+  margin-left: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
+  border-radius: 10px;
+  border: 1px solid #3c556d;
+  background: #13253a;
+  display: grid;
+  place-items: center;
+}
+.chess-toolbar .game-rank img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.chess-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* «Склади термін»: the letter slots always fit inside the answer field, whatever the word length
+   (owner report: INDISCRIMINATE overflowed on a 412 px phone). One grid column per letter. */
+.shell .word-slot {
+  display: grid !important;
+  grid-template-columns: repeat(var(--n, 8), minmax(0, 30px));
+  justify-content: center;
+  gap: clamp(2px, 0.9vw, 5px);
+  padding: 6px clamp(6px, 2.5vw, 12px);
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  letter-spacing: 0;
+}
+.shell .word-slot b {
+  width: auto !important;
+  min-width: 0 !important;
+  font-size: clamp(12px, calc((100vw - 90px) / var(--n, 8) * 0.62), 19px) !important;
+}
+@media (min-width: 840px) {
+  .shell .word-slot b {
+    font-size: clamp(12px, calc(560px / var(--n, 8) * 0.62), 19px) !important;
+  }
+}
+
+/* ---- Audit fixes 07.12.2026 ---- */
+/* «Далі» stays reachable: the explanation scrolls, the button is docked at the bottom. */
+#app .next-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  margin: 12px -13px -15px;
+  padding: 14px 13px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to bottom, rgba(13, 25, 41, 0), #0d1929 30%);
+}
+#app .next-dock .bigbutton {
+  margin: 0;
+}
+/* Result: the picture stays inside its frame and never runs under the title. */
+#app .result-card .result-burst {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#app .result-card .result-burst > .result-ico {
+  height: 100% !important;
+  width: auto !important;
+  max-height: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto;
+}
+/* Exam: the question strip wraps into rows instead of running off the screen. */
+#app .exam-nav {
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 5px;
+}
+#app .exam-nav button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  font-size: 13px;
+}
+/* Exam result: actions first, the answer review folds out on request. */
+#app .review-fold > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+#app .review-fold > summary::-webkit-details-marker {
+  display: none;
+}
+#app .review-fold > summary::after {
+  content: '▾';
+  color: #f5c971;
+  font-size: 18px;
+}
+#app .review-fold[open] > summary::after {
+  content: '▴';
+}
+#app .review-fold > summary small {
+  margin-left: auto;
+  color: var(--muted);
+}
+/* Crossword: the active clue sits above the grid; mode settings fold away. */
+#app .cw-head .ux-clue-tabs {
+  margin: 4px 0 6px;
+}
+#app .cw-head .clue {
+  margin: 0 0 6px;
+}
+#app .cw-settings {
+  margin: 10px 0 4px;
+  color: var(--muted);
+}
+#app .cw-settings > summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+/* Matching: one grid for both columns. Each row is as tall as its taller card only, so the
+   board stays compact and the two cards of a row line up (tester 07.12: the old equal-height
+   cards made the board too tall and «Далі» needed scrolling). */
+#app .match-area {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--match-rows, 6), auto);
+  grid-auto-flow: column;
+  gap: 6px 7px;
+  align-items: stretch;
+}
+#app .match-col {
+  display: contents;
+}
+#app .match-col .match-card {
+  height: auto;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 13px;
+  line-height: 1.22;
+}
+/* True/false: a wrong statement comes back once more. */
+#app .notice .requeue {
+  display: block;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed currentColor;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+#app .requeue-tag {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 7px;
+  border: 1px solid #8a7040;
+  border-radius: 6px;
+  color: #f5c971;
+  font-size: 11px;
+  font-weight: 700;
+}
+/* Toasts never cover the docked button; award banners sit at the top and close on tap. */
+.toast {
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+.toast.award {
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  pointer-events: auto;
+  cursor: pointer;
+  width: min(520px, 92%);
+  max-width: none;
+  background: #2a2417;
+  border-color: #f5c971;
+  color: #ffe9b8;
+  font-weight: 650;
+  animation: wow-award-in 0.25s ease-out both;
+}
+@keyframes wow-award-in {
+  from {
+    transform: translate(-50%, -12px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast.award {
+    animation: none;
+  }
+}
+/* After an answer the explanation scrolls into view above the dock. */
+#stage .notice {
+  scroll-margin-bottom: 96px;
+  scroll-margin-top: 110px;
+}
+/* Layout: the 0.7 side rail fought the R2 bottom bar and squeezed it to 88 px on tablets
+   and desktops. Wide screens keep the R2 bottom bar; phones in landscape get a side rail,
+   because there the height is what is scarce. */
+@media (min-width: 840px), (max-height: 500px) {
+  #app.shell.has-nav {
+    padding-left: 0;
+  }
+  #app #nav {
+    position: sticky;
+    top: auto;
+    left: auto;
+    bottom: 0;
+    width: auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-right: 0;
+    padding: 3px 4px calc(3px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #app.shell.has-nav {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    max-width: 820px;
+  }
+  #app.has-nav > #top {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #app.has-nav > #stage {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  #app.has-nav > #nav {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    align-self: start;
+    height: 100vh; /* WebView before 108 has no dvh (Android 12 compat run): keep the rail full height */
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    border-top: 0;
+    border-right: 1px solid #2a4058;
+    box-shadow: none;
+    padding: calc(4px + env(safe-area-inset-top, 0px)) 4px calc(4px + env(safe-area-inset-bottom, 0px))
+      calc(4px + env(safe-area-inset-left, 0px));
+  }
+  #app.has-nav > #nav .tab {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 68px;
+  }
+}
+/* Tablets and desktop: use more of the width instead of a phone-sized column. */
+@media (min-width: 700px) and (min-height: 501px) {
+  #app.shell {
+    max-width: min(100%, 780px);
+  }
+  #app #stage {
+    padding: 18px 22px 20px;
+  }
+}
+/* Chess and durak use the full screen width: the R2 column rule (#app.shell max 580 px) was
+   stronger than the old games override, so on a landscape phone durak never reached its wide
+   layout and its table collapsed to a thin strip (owner's photo, 07.12.2026). */
+#app.shell[data-screen='chess'],
+#app.shell[data-screen='durak'] {
+  max-width: none;
+}
+/* Landscape phones: a slimmer game bar leaves more height to the board and the table. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #app.shell[data-screen='chess'] .chess-toolbar,
+  #app.shell[data-screen='durak'] .chess-toolbar {
+    min-height: 40px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  #app.shell[data-screen='chess'] .chess-toolbar .outline,
+  #app.shell[data-screen='durak'] .chess-toolbar .outline {
+    min-height: 34px;
+  }
+}
+/* Intro on tall phones: the card fills the screen (more of the picture, buttons near the thumb)
+   instead of stopping at 480 px and leaving an empty band below (owner's photo, 07.12.2026). */
+@media (min-height: 501px) {
+  #app[data-screen='intro'] .intro {
+    min-height: calc(100vh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+}
+/* QA-011: found pairs stay clearly green instead of fading out. */
+#app .match-card.good:disabled {
+  opacity: 1;
+  background: #164537;
+  border-color: #5ed1a4;
+  color: #e9fff6;
+}
+/* QA-006/008: landscape phones — slimmer header rows leave room for the question and answers. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #app .bar {
+    min-height: 44px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  #app .bar .chip,
+  #app .bar .switcher,
+  #app .bar .rankchip,
+  #app .bar .iconbtn {
+    height: 36px;
+    min-height: 36px;
+  }
+  #app .secondary-bar {
+    min-height: 38px;
+    padding-top: 2px;
+    padding-bottom: 3px;
+  }
+  #app .secondary-bar .back {
+    min-height: 32px;
+  }
+  #app[data-screen='play'] #stage {
+    padding-top: 6px;
+  }
+  #app[data-screen='play'] .ux-help {
+    margin-bottom: 2px;
+  }
+  #app .shell .question,
+  #app .question {
+    font-size: 15px;
+    margin: 4px 0 8px;
+  }
+  #app .choice {
+    min-height: 40px;
+    padding: 6px 10px;
+    margin: 4px 0;
+  }
+}
+/* QA-006/007: landscape phones during a task — use the width: wider column, answers in two
+   columns, the help button beside the progress row; the whole question fits without scrolling. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #app.shell:not(.has-nav) {
+    max-width: min(100%, 860px);
+  }
+  #app[data-screen='play'] #stage {
+    position: relative;
+  }
+  #app[data-screen='play'] .ux-help {
+    position: absolute;
+    right: 13px;
+    top: 4px;
+    margin: 0;
+    z-index: 2;
+  }
+  #app[data-screen='play'] .ux-help button {
+    min-height: 30px !important;
+  }
+  #app[data-screen='play'] .steps {
+    margin: 2px 150px 6px 0;
+  }
+  #app[data-screen='play'] .panel.goldline > .overline {
+    display: none;
+  }
+  #app[data-screen='play'] .panel.goldline {
+    padding: 8px 10px;
+    margin: 4px 0;
+  }
+  #app[data-screen='play'] .panel.goldline {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 8px;
+  }
+  #app[data-screen='play'] .panel.goldline > :not(.choice) {
+    grid-column: 1 / -1;
+  }
+  #app[data-screen='play'] .truth-row {
+    margin-top: 6px;
+  }
+}
+
+/* Graphics profile Lite (budget phones): same layout and content, no costly decoration. */
+html[data-gfx='lite'] *,
+html[data-gfx='lite'] *::before,
+html[data-gfx='lite'] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition-duration: 0.08s !important;
+  animation-iteration-count: 1 !important;
+}
+html[data-gfx='lite'] #app .ux-icon,
+html[data-gfx='lite'] #app .ux-module-art img,
+html[data-gfx='lite'] #app .ux-module-hero img,
+html[data-gfx='lite'] #app .ux-continue > img,
+html[data-gfx='lite'] #app .ux-award.earned .ux-medal {
+  filter: none !important;
+}
+html[data-gfx='lite'] #app .rank-badge {
+  filter: contrast(1.14) brightness(1.17) !important;
+}
+/* Landscape phones (tester 07.12.2026): the five main tabs use the width instead of a long
+   scroll — two columns on Home, the games side by side, lists in two or three columns. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #app.has-nav > #stage {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  #app.has-nav .ux-heading {
+    margin-bottom: 6px;
+  }
+  #app.has-nav .ux-heading h1 {
+    font-size: 22px;
+    line-height: 1.15;
+  }
+  #app[data-screen='home'] #stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'welcome stats' 'welcome sub' 'cont tiles';
+    grid-template-rows: auto auto 1fr;
+    gap: 8px 10px;
+    align-content: start;
+  }
+  #app[data-screen='home'] #stage > * {
+    margin: 0 !important;
+    min-width: 0;
+  }
+  #app[data-screen='home'] .ux-welcome {
+    grid-area: welcome;
+  }
+  #app[data-screen='home'] .ux-stats {
+    grid-area: stats;
+  }
+  #app[data-screen='home'] .ux-subline {
+    grid-area: sub;
+    align-self: end;
+  }
+  #app[data-screen='home'] .ux-continue {
+    grid-area: cont;
+  }
+  #app[data-screen='home'] .ux-tiles {
+    grid-area: tiles;
+    align-self: start;
+    gap: 6px;
+  }
+  #app[data-screen='home'] .ux-tile {
+    min-height: 0;
+    padding: 6px 8px;
+    gap: 7px;
+  }
+  #app[data-screen='home'] .ux-tile .ux-icon {
+    width: 30px;
+    height: 30px;
+  }
+  #app[data-screen='home'] .ux-tile small {
+    font-size: 11px;
+    line-height: 1.15;
+  }
+  #app[data-screen='arcade'] .ux-arcade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  #app[data-screen='arcade'] .ux-game {
+    margin: 0;
+  }
+  #app[data-screen='arcade'] .ux-arcade {
+    margin-bottom: 6px;
+  }
+  #app.has-nav[data-screen='practice'] .ux-list,
+  #app.has-nav[data-screen='settings'] .ux-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+  #app.has-nav[data-screen='practice'] .ux-list > *,
+  #app.has-nav[data-screen='settings'] .ux-list > * {
+    margin: 0;
+  }
+  #app[data-screen='learn'] .ux-module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+  }
+  #app[data-screen='learn'] .ux-module-grid > * {
+    margin: 0;
+  }
+  #app[data-screen='learn'] #stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 14px;
+    align-content: start;
+  }
+  #app[data-screen='learn'] #stage > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  #app[data-screen='learn'] #stage > .ux-heading {
+    grid-column: 1;
+  }
+  #app[data-screen='learn'] #stage > .ux-heading + .ux-levels {
+    grid-column: 2;
+    align-self: center;
+    margin: 0 0 6px;
+  }
+  #app[data-screen='home'] .ux-welcome {
+    min-height: 0;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  #app[data-screen='home'] .ux-welcome h1 {
+    font-size: 21px;
+    line-height: 1.15;
+    margin: 1px 0;
+  }
+  #app[data-screen='home'] .ux-welcome .ux-rank .rank-badge {
+    height: 38px;
+    width: auto;
+  }
+  #app[data-screen='home'] .ux-welcome .ux-rank {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  #app[data-screen='home'] .ux-stats small {
+    font-size: 11px;
+    line-height: 1.15;
+  }
+  /* Learn: the pager and the final exam share the last row (audit item 8, 08.12.2026). */
+  #app[data-screen='learn'] #stage > .ux-pager {
+    grid-column: 1;
+    align-self: center;
+    margin: 0;
+  }
+  #app[data-screen='learn'] #stage > .ux-pager + .ux-row {
+    grid-column: 2;
+    margin: 0;
+  }
+  #app[data-screen='learn'] .ux-module-grid {
+    margin-bottom: 6px;
+  }
+  #app[data-screen='learn'] #stage > .ux-subline {
+    margin-bottom: 4px;
+  }
+  #app[data-screen='career'] .ux-profile {
+    padding: 9px 11px;
+  }
+  #app[data-screen='career'] .ux-profile > div > * {
+    margin-top: 0;
+    margin-bottom: 3px;
+  }
+  #app[data-screen='career'] .ux-profile .rank-badge.huge {
+    width: 64px;
+    height: 64px;
+  }
+  #app[data-screen='career'] .ux-score-grid > * {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  #app[data-screen='home'] .ux-continue .ux-cta {
+    min-height: 38px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  #app[data-screen='home'] .ux-continue {
+    grid-template-columns: minmax(0, 1fr) 92px;
+    min-height: 0;
+  }
+  #app[data-screen='home'] .ux-continue h2 {
+    font-size: 16px;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 3px 0 7px;
+  }
+  #app[data-screen='home'] .ux-continue > img,
+  #app[data-screen='home'] .ux-continue[data-hero-module] > img {
+    /* the picture follows the text height instead of setting it */
+    height: 0;
+    min-height: 100%;
+    max-height: none;
+    align-self: stretch;
+  }
+  /* Progress: four columns — the heading takes a narrow first one so the five tabs get the rest;
+     profile and scores side by side; the rows under them in two columns (audit item 8). */
+  #app[data-screen='career'] #stage {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 10px;
+    align-content: start;
+  }
+  #app[data-screen='career'] #stage > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  #app[data-screen='career'] #stage > .ux-heading {
+    grid-column: 1;
+    align-self: center;
+    margin: 0 0 6px;
+  }
+  #app[data-screen='career'] #stage > .ux-heading + .ux-tabs {
+    grid-column: 2 / -1;
+    margin: 0 0 6px;
+  }
+  #app[data-screen='career'] #stage > .ux-heading + .ux-tabs button {
+    padding-left: 4px;
+    padding-right: 4px;
+    white-space: nowrap;
+  }
+  #app[data-screen='career'] #stage > .ux-profile {
+    grid-column: 1 / 3;
+    margin-bottom: 8px;
+  }
+  #app[data-screen='career'] #stage > .ux-profile + .ux-score-grid {
+    grid-column: 3 / -1;
+    margin-top: 0;
+    margin-bottom: 8px;
+  }
+  #app[data-screen='career'] #stage > .ux-profile ~ .ux-row {
+    grid-column: span 2;
+    margin: 0 0 6px;
+  }
+}
+
+/* Matching: a found pair joins into one green card at the top of the board. */
+#app .match-done {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+#app .match-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  border: 1px solid #5ed1a4;
+  border-radius: 10px;
+  background: #164537;
+  overflow: hidden;
+}
+#app .match-pair .match-card.good:disabled {
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+#app .match-pair .match-card:first-child {
+  font-weight: 800;
+}
+#app .match-link {
+  display: flex;
+  align-items: center;
+  padding: 0 2px;
+  color: #8ff0c6;
+  font-weight: 900;
+}
+#app .match-pair.fresh {
+  animation: match-join 0.45s ease-out;
+}
+@keyframes match-join {
+  from {
+    box-shadow: 0 0 0 3px #8ff0c6;
+    transform: scale(0.97);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+    transform: none;
+  }
+}
+
+/* Encyclopedia → «МГП в Україні»: documents and the reader of the Instruction (09.12.2026). */
+#app .law-doc h3 { margin: 0 0 3px; }
+#app .law-doc .buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#app .law-doc .buttons .outline { flex: 1 1 30%; min-width: 92px; font-size: 12.5px; padding: 6px 7px; overflow-wrap: normal; word-break: normal; hyphens: none; }
+#app .law-note { margin: 0 0 10px; }
+#app .law-part { margin: 10px 0 2px; font-size: 14px; color: #f0c57b; }
+#app .law-ch { min-height: 52px; }
+#app .law-ch > span:first-child { flex: 1; display: grid; gap: 3px; min-width: 0; }
+#app .law-text { font-size: 15px; line-height: 1.6; }
+#app.big .law-text { font-size: 18px; }
+#app .law-p { margin: 0 0 10px; white-space: pre-line; }
+#app .law-amended { border-left: 3px solid #f5c971; padding-left: 9px; }
+#app .law-tag { display: block; color: #f4d18e; font-size: 11px; margin-bottom: 3px; }
+#app[data-screen='docs'] .ux-heading p[lang] { font-size: 12px; }
+#app .law-sets { margin: 0 0 10px; }
+#app .law-sets button { font-size: 12px; line-height: 1.15; }
+/* Owner request (09.12.2026): the Instruction and encyclopedia definitions are justified, like a printed text. */
+#app .law-text .law-p,
+#app[data-screen='glossary'] .ux-list .panel .lead { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+/* Owner request (09.12.2026): the Instruction reads like the printed document — Times New Roman
+   (Android has no Times New Roman, so its metric twin Liberation/Noto Serif is used), terms in bold. */
+#app .law-text { font-family: 'Times New Roman', Times, 'Liberation Serif', 'Noto Serif', 'Droid Serif', serif; font-size: 17px; line-height: 1.55; color: #eef3f8; }
+#app.big .law-text { font-size: 20px; }
+#app .law-text .law-term { font-family: inherit; font-weight: 700; color: #ffe0a2; }
+/* Digital library tab (09.12.2026): language and AI-translation badges, link to the other-language file. */
+#app .law-badges { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 5px; }
+#app .law-badge { font-size: 11px; line-height: 1.2; padding: 2px 7px; border-radius: 8px; background: #22384f; border: 1px solid #3c5670; color: #cfe0ef; }
+#app .law-badge.ai { background: #3d3427; border-color: #8d7650; color: #f8d697; }
+#app .law-alt { display: block; margin-top: 8px; background: none; border: 0; padding: 4px 0; min-height: 32px; color: #9ad1ff; font-size: 12.5px; text-decoration: underline; text-align: left; }
+#app .ux-rank .ux-rank-link { color: #f4cc80; font-size: 10.5px; }
+#app .law-about { margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: #dce7f3; text-align: justify; hyphens: auto; }
+#app .law-about b { color: #f4cc80; }
+/* Layout review 09.12.2026: contents rows use the full width; the rank button caption stays on one line. */
+#app .law-ch > .ux-end { flex: none; }
+#app .ux-rank .ux-rank-link { white-space: nowrap; font-size: 10px; }
+
+/* Engines without dvh (WebView 80–107: Android 10–12 without updates; compat run 09.12.2026):
+   the same sizes in vh, so the screen still fills the display and the landscape rail is full height. */
+@supports not (height: 1dvh) {
+  .shell { min-height: 100vh; }
+}
+
+/* Engines without color-mix() (WebView before 111): module cards keep a border and a background. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  #app .ux-module { border: 1px solid #3d6283; background: linear-gradient(140deg, #20415f, #14293e); }
+  #app[data-screen=learn] .ux-module { background: linear-gradient(150deg, #1d3446, #172430); }
+}
+/* Library search results (09.12.2026). */
+#app .lib-hit h3 { margin: 2px 0 4px; }
+#app .lib-where { display: block; color: #f4cc80; font-size: 11px; margin-bottom: 3px; }
+#app .lib-hit-row { align-items: flex-start; min-height: 0; padding: 8px 10px; }
+#app .lib-hit-row > span:first-child { flex: 1; display: grid; gap: 2px; min-width: 0; }
+#app .lib-hit-row > .ux-end { flex: none; align-self: center; }
+#app .lib-snip { font-size: 13px; line-height: 1.4; color: #dce7f3; font-weight: 400; text-align: left; }
+#app .lib-doc-hits h3 { margin: 0 0 2px; }
+#app .lib-doc-hits .lib-hit-row { margin: 6px 0 0; background: #13273b; }
+#app mark { background: #f5c971; color: #1b1406; border-radius: 3px; padding: 0 1px; }
+#app .lib-page .law-p { white-space: normal; }
+
+/* Game bar on narrow phones (screenshot review 10.12.2026): the long «Повернутися до ігор» left the
+   title ~100 px, so «Військовий дурень» broke inside the word and the chess title took 4 lines.
+   Under 430 px the button says «← До ігор» (screen readers still hear the full label) and the
+   title wraps only between words. */
+.chess-toolbar .gb-short { display: none; }
+.chess-toolbar > div { flex: 1 1 auto; overflow-wrap: normal; word-break: normal; }
+@media (max-width: 430px) {
+  .chess-toolbar .gb-full { display: none; }
+  .chess-toolbar .gb-short { display: inline; }
+}
+/* Screenshot review 10.12.2026 (320–360 px phones, e.g. Android Go): words broke inside
+   («Нагоро|ди» in the progress tabs, «Assessme|nts» on the English home). Labels now wrap only
+   between words and scale with the screen; in English the stat label sits under the icon and the
+   number, where the whole tile width is free. */
+#app .ux-tabs button { overflow-wrap: normal; word-break: normal; font-size: min(12px, 3.3vw); }
+#app .ux-stats small { overflow-wrap: normal; word-break: normal; }
+html[lang='en'] #app .ux-stats > div { grid-template-columns: 26px minmax(0, 1fr); }
+html[lang='en'] #app .ux-stats .ux-icon { grid-row: 1; width: 26px; height: 26px; }
+html[lang='en'] #app .ux-stats small { grid-column: 1 / -1; margin-top: 2px; }
+/* Screenshot review in Firefox and WebKit (wider fonts, 10.12.2026): the bottom-menu labels touched
+   («ПрактикаБібліотека») and «Продовжити» broke at 320 px. The size now follows the screen width and
+   the words stay whole. */
+#app #nav .tab { font-size: clamp(8px, 2.5vw, 10px); letter-spacing: -0.01em; overflow-wrap: normal; word-break: normal; }
+#app .ux-cta { white-space: nowrap; font-size: min(13px, 3.7vw); }
+/* Android «large font» (system font size up to 130 %, applied to the WebView text): a label never
+   runs out of its own tab, so neighbouring labels cannot touch (screenshots, Android 15, 10.12.2026). */
+#app #nav .tab > span:last-child { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 1px; }
+/* Short screens (≤ 620 px high, e.g. small Android Go phones): on the call-sign step the «Start»
+   button was below the screen with nothing hinting to scroll (screenshot, Android 11, 320×533 dp).
+   The intro buttons stay at the bottom edge while the card scrolls under them. */
+@media (max-height: 620px) {
+  #app[data-screen='intro'] .intro > .buttons {
+    position: sticky; bottom: 0; z-index: 2; margin-left: -6px; margin-right: -6px;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(transparent, rgba(8, 18, 30, .92) 30%);
+  }
+}

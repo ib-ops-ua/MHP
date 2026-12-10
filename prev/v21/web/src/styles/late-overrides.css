@@ -1,0 +1,47 @@
+.wow-demo-answer {
+  margin: 10px 0;
+  border: 1px solid #64db98;
+  background: #164531;
+  color: #e3ffe9;
+}
+.wow-pair-label {
+  display: inline-flex;
+  min-width: 1.7em;
+  justify-content: center;
+  background: #e7cc78;
+  color: #1c271c;
+  border-radius: 5px;
+  padding: 2px 5px;
+  margin-right: 4px;
+}
+.wow-demo-word {
+  color: #9bf2b5;
+}
+.choice.good.reveal {
+  background: #145039;
+  color: #fff;
+  border-color: #6ce49e;
+}
+.mapback .module-node {
+  background: #071b2fda;
+}
+
+/* 0.7: exam answer the learner picked, crossword demo letters */
+.choice.picked {
+  border-color: #6cc4f0;
+  box-shadow: inset 0 0 0 2px #6cc4f0;
+}
+.cw-cell input::placeholder {
+  color: rgba(242, 179, 61, 0.55);
+  opacity: 1;
+}
+.reportline .mark {
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.reportline .mark.ok {
+  color: #4cc38a;
+}
+.reportline .mark.no {
+  color: #f07a7a;
+}

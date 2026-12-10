@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head><script>const wowHost=()=>{try{return window.parent!==window?window.parent.WOWMatchBridge:null}catch(e){return null}};const wowEpoch=()=>{try{return wowHost()?.epoch(window,'durak')??0}catch(e){return 0}};const wowInitialEpoch=wowEpoch();const wowScopedKey=k=>wowInitialEpoch===0?k:k+':epoch:'+wowInitialEpoch;const wowBegin=()=>{try{return wowHost()?.begin(window,'durak')??null}catch(e){return null}};const wowFinish=(token,result,details)=>{try{return wowHost()?.finish(window,token,result,details)??'discarded'}catch(e){return 'pending'}};</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1415"><title>Військовий дурень — карткова гра v1.1</title>
+<style>
+/* War Durak v1.1 — one responsive layer. The board always fits the viewport it is given (6–12" phones/tablets, portrait and landscape). */
+:root{color-scheme:dark;--gold:#e3c58a;--ink:#fff3db;--edge:#b8a174;--panel1:#19382f;--panel2:#0e211e;--gap:6px;--heroh:100px;--handh:150px;--sidew:230px;--cardw:90px;--tcw:70px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{color:var(--ink);background:radial-gradient(ellipse at 50% 25%,#67512e,#172b31 45%,#080e17 85%) fixed;font:14px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[role=button]:focus-visible{outline:3px solid #78dcff;outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100vh;height:100dvh;max-width:1400px;margin:0 auto;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:var(--gap);overflow-x:hidden;overflow-y:auto}
+.side{display:contents}
+.hero{order:0}.aggression{order:1}.players{order:2}.arena{order:3}.handpanel{order:4}.actionbar{order:5}.nav{order:6}
+/* banner (approved art): shown only when the screen has height to spare */
+.hero{position:relative;flex:none;height:var(--heroh);border:1px solid #d1b77b;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px #0009;background:#131a1d}
+html:not(.hero-on) .hero{display:none}
+.hero-art{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 8%;filter:saturate(.92) contrast(1.05)}
+.hotspot{position:absolute;top:0;height:100%;width:max(48px,9%);border:0;background:transparent;color:transparent;font-size:0;border-radius:10px}
+.hotspot:hover,.hotspot:focus-visible{box-shadow:inset 0 0 0 2px #fff9c6}
+.hotspot.menu{left:0}.hotspot.stats{right:max(50px,11.5%)}.hotspot.settings{right:0}
+.hero-en{display:none;position:absolute;top:2px;left:23%;right:23%;height:52%;z-index:2;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:linear-gradient(90deg,transparent,#090e13ee 9%,#090e13ef 90%,transparent);pointer-events:none;color:#f8e8c3;text-shadow:1px 2px #000}
+.hero-en span{font-weight:1000;font-size:clamp(16px,3vw,32px);line-height:1.05;font-style:italic;letter-spacing:.03em}
+.hero-en small{font-size:clamp(7px,1.2vw,12px);color:#f5c963;letter-spacing:.09em;font-weight:900}
+html[lang=en] .hero-en{display:flex}
+/* status banner */
+.aggression{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:2px 2px 2px 8px;border:1px solid #b6956b;border-radius:9px;background:linear-gradient(135deg,#4e3026,#241d1b,#452d24);box-shadow:inset 0 0 15px #d6aa6c1a,0 2px 6px #0007}
+.aggression.active{border-color:#8bb997;background:linear-gradient(145deg,#26573c,#152c27)}
+.aggression.win{border-color:#6dff9a;background:linear-gradient(90deg,#11643c,#074b30)}
+.aggression.lose{border-color:#c8886a;background:linear-gradient(180deg,#69312a,#29110e)}
+.aggression.draw{border-color:#d9c27f;background:linear-gradient(135deg,#4b4630,#22251c)}
+.aggression-symbol{flex:none;width:26px;text-align:center;font-size:21px;font-weight:950;color:#ffd47f;filter:drop-shadow(0 1px 3px #000)}
+.agg-text{flex:1;min-width:0}
+.agg-text strong{display:block;font-size:clamp(12px,3.6vw,17px);font-weight:950;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.agg-text small{display:block;font-size:11px;color:#ffe3c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-switch{display:flex;gap:3px;flex:none}
+.lang-switch button{width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:8px;border:1px solid #8a7955;background:#101f1ecf;font-size:20px;line-height:1;filter:saturate(.6)}
+.lang-switch button[aria-pressed=true]{border-color:#f9ca60;background:#3d321bdc;box-shadow:inset 0 0 0 1px #fae18e;filter:none}
+/* participants */
+.players{flex:none;display:grid;grid-template-columns:repeat(var(--np,2),minmax(0,1fr));gap:6px}
+.player{position:relative;display:flex;align-items:center;gap:6px;min-width:0;height:48px;padding:3px 7px 3px 3px;border:1px solid #ad9465;border-radius:9px;background:linear-gradient(150deg,#303d3b,#101e22);box-shadow:inset 0 1px #e3d8a52e,0 3px 6px #0007}
+.player.ua{border-color:#76b8d7;background:linear-gradient(155deg,#263f4b,#11232a)}
+.player.current{border-color:#ffe0a0;box-shadow:0 0 0 1px #f6dba34d,0 0 12px #eac67877}
+.player.out{opacity:.62}
+.portrait{flex:none;position:relative;width:34px;height:40px;border:1px solid #c99f63;border-radius:6px;overflow:hidden;background:#161a17}
+.portrait img{width:100%;height:100%;object-fit:cover;display:block}
+.portrait-mark{position:absolute;right:0;bottom:0;padding:0 2px;background:#15191dcc;color:#ffe36e;font-size:10px;font-weight:900;line-height:1.2}
+.person{flex:1;min-width:0}
+.person strong{display:block;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.person small{display:block;font-size:10.5px;color:#e2c996;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .n{flex:none;font-size:13px;font-weight:850;color:#ffe6ab;white-space:nowrap}
+.turn-led{display:inline-block;width:8px;height:8px;margin-left:4px;border-radius:50%;background:#7b3533;vertical-align:middle;box-shadow:inset 0 1px 2px #000}
+.current .turn-led{background:#52fc55;box-shadow:0 0 8px #39fd4b}
+/* the table: wooden rim, felt surface */
+.arena{flex:1 1 0;min-height:0;position:relative;display:flex;flex-direction:column;border:6px solid #79512f;border-radius:18px;background:repeating-linear-gradient(92deg,#4b2e19 0 2px,#795135 3px,#67432b 9px,#82593a 38px,#51301d 40px);box-shadow:0 0 0 1px #1e120b,0 2px 0 2px #bc935a,0 8px 16px #000a;overflow:hidden;isolation:isolate}
+.arena:before{content:'';position:absolute;top:4px;right:4px;bottom:4px;left:4px;border:2px solid #a78a58;border-radius:12px;background:radial-gradient(ellipse at 48% 36%,#6f8a59,#3b5c43 50%,#1b372d 100%);box-shadow:inset 0 0 0 3px #343e28,inset 0 10px 25px #0007;z-index:-1;pointer-events:none}
+.arena-top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 4px 0;padding:3px 10px;min-height:26px;border-radius:11px 11px 0 0;background:linear-gradient(#54432c,#272d22);border-bottom:1px solid #b79b61}
+.arena-top strong{min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+.arena-top .roundnote{flex:none;font-size:11px;color:#ffda91;white-space:nowrap}
+.tablecore{flex:1 1 0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:12px}
+.tablecore.drop-ready{box-shadow:inset 0 0 0 3px #50eb7788}
+.empty-table{text-align:center;color:#e4d1a0;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
+.empty-table .suits{display:block;font-size:32px;color:#fff0bc;letter-spacing:.15em;text-shadow:0 0 14px #dea353a8}
+.table-pairs{--cw:var(--tcw);display:grid;grid-template-columns:repeat(var(--tcols,3),max-content);gap:8px 10px;justify-content:center;align-content:center;align-items:center}
+.pair{position:relative;display:flex;align-items:flex-start;width:calc(var(--tcw)*1.52);height:calc(var(--tcw)*1.62 + 14px);border-radius:10px;outline:none}
+.pair .card{flex:none;width:var(--tcw)}
+.pair .card+.card{margin-left:calc(var(--tcw)*-.48);margin-top:calc(var(--tcw)*.14);transform:rotate(7deg);box-shadow:0 0 10px #d4a14a66,0 5px 9px #000b}
+.pair.open .card:first-child{box-shadow:0 0 0 2px #ffb36b99,0 4px 8px #000a}
+.pair.targetable{cursor:pointer}
+.pair.can-cover .card:first-child{box-shadow:0 0 0 2px #c6ffbd,0 0 12px #7dfc8a99}
+.pair.targeted .card:first-child,.pair.drop-hover .card:first-child{box-shadow:0 0 0 3px #6dff94,0 0 20px #1de765c0}
+.pair .card,.xfer-slot{transition:box-shadow .12s ease}
+.xfer-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:calc(var(--tcw)*1.1);height:calc(var(--tcw)*1.45);padding:4px;border:2px dashed #9fd6ff;border-radius:10px;background:#0f2c3a99;color:#d6f0ff;font-weight:900;font-size:11px;line-height:1.1;text-align:center;cursor:pointer}
+.xfer-slot b{font-size:20px;line-height:1}
+.xfer-slot.armed,.xfer-slot.drop-hover{background:#1c5a77cc;border-style:solid;box-shadow:0 0 14px #66c8ff}
+.wow-pair-label{position:absolute;left:0;right:0;bottom:0;text-align:center;font:800 10px/1.2 system-ui,sans-serif;color:#fff7df;text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none}
+.wow-rank{display:none}
+.field-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 8px 6px;padding:2px 4px}
+.deckinfo{flex:none;display:flex;align-items:center;gap:8px}
+.deckpile{position:relative;flex:none;width:76px;height:50px}
+.deckstack{position:absolute;left:0;top:2px;z-index:1;display:grid;place-items:center;width:32px;height:44px;border:2px solid #ebc98d;border-radius:5px;background:repeating-conic-gradient(#6f7a54 0% 25%,#164038 0% 50%) 0 0/8px 8px;color:#fff0b2;font-weight:900;font-size:13px;text-shadow:0 1px 2px #000;box-shadow:0 2px 0 #e3cb9a,0 var(--deck-depth,4px) 0 #6e5635,0 6px 8px #000a}
+.trumpcard{position:absolute;left:24px;top:-8px;--cw:42px;transform:rotate(90deg)}
+.trumpcard .card{width:42px}
+.deckpile.empty .deckstack{opacity:.3}
+.dmeta{font-size:11.5px;line-height:1.4;color:#f3e6c4;text-shadow:0 1px 2px #000;white-space:nowrap}
+.dmeta b{color:#f7da79}
+.trump{display:inline-block;padding:0 5px;border-radius:4px;background:linear-gradient(#f9efd2,#dfc58c);border:1px solid #d8b270;color:#ae2228;font-weight:950;font-size:14px;line-height:1.25;text-shadow:none}
+.trump.black{color:#1a2022}
+.logline{flex:1 1 0;min-width:0;font-size:11px;line-height:1.3;color:#efdcb2;text-align:right;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-shadow:0 1px 2px #000}
+/* the hand */
+.handpanel{flex:none;display:flex;flex-direction:column;padding:2px 6px 3px;border:1px solid var(--edge);border-radius:12px;background:linear-gradient(145deg,var(--panel1),var(--panel2));box-shadow:inset 0 0 12px #0006,0 2px 7px #0006}
+.handhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:18px;padding:0 4px;border-bottom:1px solid #ffffff1b}
+.handhead strong{font-size:12px;color:#ffedc1;white-space:nowrap}.handcount{color:#f7c65a}
+.handhead small{min-width:0;font-size:11px;color:#e7d3a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.handcards{--cw:var(--cardw);position:relative;height:var(--handh);display:flex;align-items:flex-end;justify-content:center;padding:10px 2px 3px;touch-action:none;user-select:none;-webkit-user-select:none}
+.handcards>.card{flex:0 0 var(--cardw);width:var(--cardw);margin-left:calc(-1 * var(--overlap,0px));cursor:grab;transition:transform .13s ease,box-shadow .13s ease}
+.handcards>.card:first-child{margin-left:0}
+.handcards.rows{display:block}
+.handcards.rows>.card{position:absolute;left:var(--card-left);top:var(--card-top);margin:0}
+.handcards>.card.selectable{box-shadow:0 0 0 2px #d2ec9b,0 0 9px #a8da7b88,0 5px 7px #000a}
+.handcards>.card.blocked{filter:saturate(.72) brightness(.76);cursor:default}
+.handcards>.card.selected{transform:translateY(-9px);box-shadow:0 0 0 3px #9bf6c1,0 0 16px #62dca7;z-index:500!important}
+@media(hover:hover){.handcards>.card.selectable:hover{transform:translateY(-6px);z-index:400!important}}
+.handcards.small-cards .cardlabel,.handcards.small-cards .cardtag,.handcards.tight>.card:not(:last-child) .cardlabel,.handcards.tight .cardtag,.table-pairs .cardlabel,.table-pairs .cardtag,.trumpcard .cardlabel,.trumpcard .cardtag{display:none}
+.handcards .empty-hand{align-self:center;margin:auto;color:#e7d3a8}
+/* card face (original art retained) */
+.card{position:relative;display:block;aspect-ratio:.69;margin:0;padding:2px;border:2px solid #e5c789;border-radius:8px;background:linear-gradient(135deg,#fff3cc,#ad8955);box-shadow:0 4px 10px #000b,inset 0 0 0 1px #4f3825;overflow:hidden;text-align:left;color:#1b2421;isolation:isolate}
+.card.ru{border-color:#d9a27f}.card.by{border-color:#b9c085}
+.cardframe{position:relative;display:block;width:100%;height:100%;border:1px solid #3e3025;border-radius:5px;overflow:hidden;background:#111a1a}
+.cardscene{position:absolute;top:0;right:0;bottom:0;left:0;display:block}
+.cardscene img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.05) brightness(1.03);pointer-events:none;-webkit-user-drag:none;user-select:none}
+.cardrank{position:absolute;left:2px;top:2px;z-index:3;min-width:1.45em;padding:.12em .16em .16em;text-align:center;border-radius:4px;background:linear-gradient(140deg,#fff8e2,#e6c88d);border:1px solid #987a46;box-shadow:0 2px 5px #0009;color:#17241f;font:bold max(11px,calc(var(--cw,90px)*.2))/.92 Georgia,serif}
+.card.red .cardrank{color:#a51d29}
+.cardtag{position:absolute;left:3px;bottom:26%;z-index:3;padding:1px 4px;border-radius:3px;background:linear-gradient(90deg,#042844d9,#164566c5);border:1px solid #e5c07380;color:#fff2bb;font-size:8px;font-weight:900;white-space:nowrap;text-shadow:0 1px 1px #000}
+.card.ru .cardtag{background:linear-gradient(90deg,#4d1313e8,#5d2c1cd0)}.card.by .cardtag{background:linear-gradient(90deg,#184526e8,#385b27d0)}
+.cardlabel{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:24%;padding:2px 4px 3px;overflow:hidden;background:linear-gradient(180deg,#121c1b9a,#060a0bec);color:#fff3d8;font-size:clamp(7px,calc(var(--cw,90px)*.08),11px);font-weight:900;line-height:1.08;text-align:center;text-shadow:0 1px 2px #000}
+.proxy-paint{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background-size:cover;background-position:center}
+.proxy-emblem{font-size:28px}.proxy-insignia{position:absolute;right:4px;top:4px;font-weight:900;color:#fce9ba99}
+/* actions + navigation (touch targets >= 48px) */
+.actionbar{flex:none;display:flex;align-items:stretch;gap:6px;min-height:48px}
+.move-hint{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:3px 8px;border:1px solid #42745f;border-radius:9px;background:linear-gradient(120deg,#14332b,#0c191b);color:#d1f5cc;font-size:12px;font-weight:800;line-height:1.15;text-align:center}
+.move-hint.flash{border-color:#f0b35a;color:#ffe2b0;background:linear-gradient(120deg,#4a3315,#1d1a10)}
+.action{flex:0 1 auto;min-width:92px;max-width:220px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 12px;border:1px solid #bba274;border-radius:9px;background:linear-gradient(#3b4b42,#14241f);color:#fff0cd;font-size:13px;font-weight:950;letter-spacing:.02em;line-height:1.1;text-shadow:0 1px 2px #000;box-shadow:inset 0 1px #e5d3a22e,0 3px 0 #44321d,0 5px 8px #0009}
+.action .icon{font-size:17px;color:#ffcf71}
+.action.main{border-color:#b4d9a1;background:linear-gradient(#487d58,#184b37)}
+.action.wide{flex:1;max-width:none}
+.action:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.action:not(:disabled):active{transform:translateY(2px)}
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.nav button{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 3px;border:1px solid #bba274;border-radius:9px;background:linear-gradient(#3b4b42,#14241f);color:#fff0cd;font-size:11px;font-weight:800;line-height:1.1;box-shadow:inset 0 1px #e5d3a22e,0 2px 6px #0006}
+.nav button:hover{border-color:#fff0ad}
+.nav .navico{font-size:17px;line-height:1;color:#ffe1a1}
+.nav .navtext{min-width:0;max-width:100%;text-align:center}
+.nav small{display:block;max-width:100%;font-size:9.5px;font-weight:800;color:#ffdb65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:380px){.nav button{font-size:10px}.action{min-width:80px;padding:4px 8px;font-size:12px}.move-hint{font-size:11px;padding:2px 5px}.person strong{font-size:11px}}
+/* wide screens: participants, status and menu move to a side column */
+html.lay-wide #app{display:grid;grid-template-columns:var(--sidew) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"hero hero" "side arena" "side hand" "side actions"}
+html.lay-wide:not(.hero-on) #app{grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"side arena" "side hand" "side actions"}
+html.lay-wide .hero{grid-area:hero}
+html.lay-wide .side{grid-area:side;display:flex;flex-direction:column;gap:var(--gap);min-height:0;overflow-y:auto}
+html.lay-wide .arena{grid-area:arena}
+html.lay-wide .handpanel{grid-area:hand}
+html.lay-wide .actionbar{grid-area:actions}
+html.lay-wide .players{grid-template-columns:1fr}
+html.lay-wide .player{height:50px}
+html.lay-wide .agg-text strong{white-space:normal;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.lay-wide .nav{margin-top:auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+html.lay-wide .nav button{font-size:11px}
+/* Short landscape phones (Redmi A1 class, about 750×280 inside the app): everything on one screen —
+   players side by side, icon-only menu row, slimmer headers; the table gets the height back. */
+html.lay-wide.lay-short .side{gap:5px;overflow:hidden}
+html.lay-wide.lay-short .aggression{min-height:0;padding-top:3px;padding-bottom:3px}
+html.lay-wide.lay-short .lang-switch button{width:34px;height:34px;min-height:34px}
+html.lay-wide.lay-short .aggression-symbol{display:none}
+html.lay-wide.lay-short .agg-text{flex:1;min-width:0}
+html.lay-wide.lay-short .players{grid-template-columns:1fr;gap:3px}
+html.lay-wide.lay-short .player{height:31px;padding-top:1px;padding-bottom:1px}
+html.lay-wide.lay-short .player .portrait{width:24px;height:28px}
+html.lay-wide.lay-short .player .portrait-mark{display:none}
+html.lay-wide.lay-short .player .person small{display:none}
+html.lay-wide.lay-short .side .field-foot{padding:3px 6px}
+html.lay-wide.lay-short .nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+html.lay-wide.lay-short .nav button{min-height:40px;padding:2px}
+html.lay-wide.lay-short .nav .navtext{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.lay-wide.lay-short #navSettingsHint{display:none}
+html.lay-wide.lay-short .handhead{display:none}
+html.lay-wide.lay-short .arena-top{min-height:22px;padding-top:1px;padding-bottom:1px}
+html.lay-wide.lay-short .actionbar{min-height:42px}
+html.lay-wide .side .field-foot{margin:0;padding:6px 8px;border:1px solid #8a7550;border-radius:10px;background:radial-gradient(ellipse at 40% 30%,#3b5c43,#1b372d);box-shadow:inset 0 0 10px #0008}
+html.lay-wide .side .logline{display:none}
+html.lay-wide .side .field-foot{order:3}
+html.lay-wide .agg-text strong{font-size:13px}
+html.lay-wide .hotspot{width:9%}html.lay-wide .hotspot.stats{right:12%}
+/* secondary sheets */
+.toolpanel{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2000;overflow-y:auto;overscroll-behavior:contain;padding:max(14px,min(6vh,48px)) max(12px,calc((100% - 620px)/2)) 24px;background:rgba(5,19,17,.96);color:#f8edcc}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #957347}
+.panelhead h2{margin:0;font-size:clamp(19px,3vw,26px);font-weight:950;color:#fff0b7}
+.eyebrow{color:#b8a781;font-size:10px;letter-spacing:.16em;font-weight:900}
+.closer{flex:none;min-width:48px;min-height:48px;padding:0 12px;border:1px solid #9f8155;border-radius:8px;background:#252a2d;color:#feecc1;font-size:16px;font-weight:800}
+.setup-grid{display:grid;gap:12px}
+.setup-group{margin:0;min-width:0;padding:10px;border:1px solid #6b644c;border-radius:12px;background:linear-gradient(#253d33,#132a25)}
+.setup-group legend{padding:0 6px;font-size:12px;font-weight:900;color:#f1cf7e}
+.choice-grid{display:grid;gap:8px}.choice-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.choice-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choice{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:76px;padding:6px 4px;border:2px solid #4c6063;border-radius:9px;background:#142124;color:#f8ebce}
+.choice .choice-symbol{font-size:19px;line-height:1.3}.choice b{font-size:13px;font-weight:950}.choice small{font-size:10px;line-height:1.2;color:#aabcb3;text-align:center}
+.choice.picked{border-color:#ffc75d;background:linear-gradient(140deg,#6a5831,#263d2e)}
+.choice.picked:after{content:'✓';position:absolute;top:3px;right:8px;color:#c7ff8d;font-weight:1000}
+.native-hidden{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.setup-footnote{margin:12px 3px;color:#d4bea2;font-size:12px}
+.setup-done{display:block;width:100%;min-height:52px;border:1px solid #68e48b;border-radius:9px;background:linear-gradient(#2c913f,#115026);color:#fff;font-size:16px;font-weight:950}
+.wow-table-settings{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wow-table-settings button{min-height:48px;padding:4px 14px;border:1px solid #c2a46e;border-radius:8px;background:#303b2d;color:#fff3d2;font-weight:800}
+.wow-table-settings button[aria-pressed=true]{background:#244d35;border-color:#a9d193}
+.wow-table-settings .wow-discard,.wow-table-settings output{display:none}
+.rules-body{font-size:14px;line-height:1.6;color:#e4ddca}.rules-body p{margin:9px 0}
+.historylist{margin:0;padding:0;list-style:none}.historylist li{padding:8px 4px;border-bottom:1px solid #6b634663;font-size:13px;color:#ddd2b7}.historylist li b{display:inline-block;min-width:32px;color:#e5bd72}
+.score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.score-grid>div{padding:18px 8px;border:1px solid #997b4e;border-radius:10px;background:#142422;text-align:center}
+.score-grid b{display:block;font-size:32px;color:#ffe59f}.score-grid small{font-size:10px;color:#cbd4c5}
+.clear-stats{margin-top:16px;min-height:48px;padding:6px 14px;border:1px solid #bb8f65;border-radius:8px;background:#3d2924;color:#ffe1c1}
+.panelnote,.version{margin:16px 0 0;color:#baa989;font-size:12px;text-align:center}
+/* end-of-game and confirmation dialogs */
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(3,8,8,.74)}
+.modal-box{position:relative;width:min(440px,100%);max-height:100%;overflow:auto;padding:16px 16px 14px;border:2px solid #d4b47d;border-radius:16px;background:linear-gradient(160deg,#2d4839,#0d1d19);box-shadow:0 20px 60px #000e;text-align:center}
+.end-dialog.win .modal-box{border-color:#6dff9a;box-shadow:0 0 30px #11a32f88,0 20px 60px #000e}
+.end-dialog.lose .modal-box{border-color:#c8886a}
+.end-symbol{font-size:40px;line-height:1.1}
+.modal-box h2{margin:4px 0;font-size:clamp(21px,5vw,30px);font-weight:1000;color:#fff0b7;text-shadow:0 2px 3px #000}
+.modal-box p{margin:0 0 10px;color:#ead9b4;font-size:14px}
+.modal-box .end-config{font-size:12px;color:#c9d6c4}
+.end-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.end-stats div{padding:8px 6px;border:1px solid #997b4e;border-radius:10px;background:#142422}
+.end-stats b{display:block;font-size:24px;color:#ffe59f}.end-stats small{display:block;font-size:11px;color:#cbd4c5}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal-actions button{min-height:52px;padding:6px;border:1px solid #bba274;border-radius:10px;background:linear-gradient(#3b4b42,#14241f);color:#fff0cd;font-size:14px;font-weight:950}
+.modal-actions button.primary{border-color:#68e48b;background:linear-gradient(#2c913f,#115026);color:#fff}
+.modal-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#f8e8c3;font-size:24px}
+@media(max-height:430px){.modal-box{padding:10px 14px}.end-symbol{font-size:26px}.end-stats{margin:4px 0 8px}.end-stats div{padding:4px}.end-stats b{font-size:19px}.modal-box p{margin-bottom:6px}}
+/* long-press preview */
+#cardInspect{position:fixed;top:0;right:0;bottom:0;left:0;z-index:4000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(3,7,8,.9)}
+#cardInspect .inspect-shell{position:relative;display:flex;flex-direction:column;align-items:center;width:min(84vw,360px);max-height:calc(100% - 20px);padding:11px;border:2px solid #e6c689;border-radius:14px;background:linear-gradient(#2d4839,#0d1d19);box-shadow:0 15px 70px #000e}
+#cardInspect .inspect-image{position:relative;width:min(72vw,290px,calc((100vh - 110px)*.8));aspect-ratio:4/5;border:6px ridge #d6a65b;border-radius:9px;overflow:hidden;background:#2c3f43}
+#cardInspect .inspect-image img{display:block;width:100%;height:100%;object-fit:cover}
+#cardInspect .inspect-rank{position:absolute;left:8px;top:8px;display:grid;min-width:45px;padding:5px 8px;border-radius:5px;background:#f9eac8;color:#121718;font:bold 30px/.9 Georgia,serif;text-align:center;box-shadow:0 2px 9px #0009}
+#cardInspect .inspect-rank.red{color:#bb2025}
+#cardInspect .inspect-faction{padding:9px 5px 0;font-size:15px;font-weight:900;color:#ffdb8c;text-align:center}
+#cardInspect .inspect-close{position:absolute;top:-14px;right:-10px;width:48px;height:48px;border:2px solid #d4b47b;border-radius:50%;background:#172326;color:#fff7d8;font-size:27px}
+.drag-ghost{position:fixed!important;z-index:9999!important;--cw:84px;width:84px!important;margin:0!important;pointer-events:none;transform:rotate(-6deg)!important;opacity:.95;box-shadow:0 14px 28px #000b,0 0 0 2px #f3c963!important;transition:none!important}
+.drag-ghost.can-drop{box-shadow:0 0 0 3px #6dff94,0 0 28px #1de765a6!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.arena.wow-calm *{animation:none!important;transition:none!important}
+@media(max-width:520px){.logline{display:none}}
+@media(max-width:440px){#navSettingsHint{display:none}.action .sfx{display:none}.actionbar .action{min-width:0;padding:4px 9px}}
+
+:root{--gold:#f5c971;--edge:#68809a;--ink:#f0f5fa;--panel1:#20394a;--panel2:#132638}body{background:#0d1929!important}.nav button{border-color:#526a82!important;background:#1b3046!important;box-shadow:none!important}.action{border-radius:10px}.toolpanel,.modal-box{border-color:#667e94!important}.navico{color:#f4c979}.arena{border-color:#536d76!important}.handpanel{border-color:#4d6777!important}
+
+/* WebView before 88 has no aspect-ratio: the inspected card keeps its 4:5 height. */@supports not (aspect-ratio:4/5){#cardInspect .inspect-image{height:min(90vw,362px,calc(100vh - 110px))}}</style><script>/* WOW Durak visual adapter. Consumes a public snapshot; never dispatches a game move. */
+(function(root){
+'use strict';
+function fanOffset(index,count){if(count>8||count<2)return {angle:0,y:0};const offset=index-(count-1)/2;return {angle:Math.max(-12,Math.min(12,offset*3)),y:Math.round(Math.abs(offset)*2)};}
+function deckDepth(count){return Number.isFinite(count)?Math.min(8,Math.max(0,Math.ceil(count/4))):0;}
+function mount(document){
+ const arena=document.querySelector('.arena'),hand=document.getElementById('userHand'),core=document.getElementById('tablecore');
+ if(!arena||!hand||!core||arena.classList.contains('wow-diorama'))throw Error('Durak visual mount requires one original board');
+ arena.classList.add('wow-diorama');
+ const icons={
+ radio:'<rect x="8" y="21" width="65" height="49" rx="7" fill="#262c26" stroke="#b6aa77" stroke-width="3"/><path d="M19 21V6" stroke="#d4c49c" stroke-width="4" stroke-linecap="round"/><rect x="14" y="29" width="35" height="14" rx="2" fill="#77916a" stroke="#111"/><path d="M19 35h5l3-4 4 7 4-3h10" stroke="#e1f2b8" fill="none"/><path d="M15 49h35m-35 5h35m-35 5h35" stroke="#5e6956" stroke-width="3"/><circle cx="61" cy="50" r="7" fill="#ad915d" stroke="#151b15" stroke-width="2"/><circle class="wow-led" cx="61" cy="35" r="4" fill="#75543c"/>',
+ compass:'<circle cx="40" cy="42" r="35" fill="#5e4527" stroke="#d7b479" stroke-width="4"/><circle cx="40" cy="40" r="28" fill="#e0d2a1" stroke="#907348" stroke-width="2"/><path d="M40 15v50M15 40h50M23 23l34 34M23 57l34-34" stroke="#977e51" stroke-width="1"/><text x="40" y="22" font-size="8" text-anchor="middle" fill="#463b2b">N</text><g class="wow-needle"><path d="M40 21l6 19-6 4-6-4z" fill="#ac3635" stroke="#593023"/><path d="M40 59l-6-19 6-4 6 4z" fill="#365955" stroke="#263d36"/></g><circle cx="40" cy="40" r="3" fill="#d0a864"/>',
+ lamp:'<ellipse cx="40" cy="71" rx="27" ry="6" fill="#654a2d" stroke="#c4a471" stroke-width="2"/><path d="M37 66V20q0-8 9-8h12" fill="none" stroke="#c8ae78" stroke-width="6" stroke-linecap="round"/><path d="M44 18h21l11 20H30z" fill="#646e47" stroke="#d7c28a" stroke-width="2"/><ellipse class="wow-bulb" cx="53" cy="39" rx="19" ry="4" fill="#b9a46a"/><path d="M41 44l-7 13m19-13v13m10-13 8 13" stroke="#e8c96b" opacity=".45" stroke-width="2"/>',
+ flag:'<path d="M7 66l16-15 20 5 13-11 17 16-28 12z" fill="#63724a" stroke="#b5ac7a" stroke-width="2"/><path d="M25 56l17 5 13-7" fill="none" stroke="#c6ae72" stroke-width="2"/><path d="M55 11v49" stroke="#d1c4a1" stroke-width="3"/><g class="wow-flag"><path d="M57 12h20v10H57z" fill="#2e84c4"/><path d="M57 22h20v10H57z" fill="#e9c74b"/></g><ellipse cx="55" cy="61" rx="7" ry="3" fill="#4b442e"/>'};
+ const labels={uk:{radio:'Радіостанція',compass:'Компас',lamp:'Лампа',flag:'Прапор',sound:'Звук',motion:'Ефекти',discard:'Відбій',attack:'Атака',defend:'Відбиття',open:'Не відбито'},en:{radio:'Radio',compass:'Compass',lamp:'Lamp',flag:'Flag',sound:'Sound',motion:'Effects',discard:'Discard',attack:'Attack',defend:'Defence',open:'Not beaten'}};
+ const rail=document.createElement('div');rail.className='wow-prop-rail';rail.setAttribute('aria-label','Interactive scenery');
+ for(const [key,icon] of Object.entries(icons)){const b=document.createElement('button');b.type='button';b.className='wow-object';b.dataset.wowObject=key;b.innerHTML='<svg viewBox="0 0 80 80" aria-hidden="true">'+icon+'</svg>';rail.append(b);}
+ const foot=arena.querySelector('.field-foot');/* Decorative scenery intentionally not mounted. */
+ const readout=document.createElement('div');readout.className='wow-table-settings';readout.innerHTML='<span class="wow-discard"></span><output aria-live="polite"></output><button type="button" data-wow-switch="sound" aria-pressed="false"></button><button type="button" data-wow-switch="motion" aria-pressed="true"></button>';arena.after(readout);
+ let lang='uk',seen=new Set(),sound=false,calm=Boolean(root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)||(()=>{try{return root.parent!==window&&root.parent.document.documentElement.dataset.gfx||''}catch(e){return ''}})()==='lite',audio=null,needle=0,disposed=false;
+ const output=readout.querySelector('output');const label=key=>labels[lang][key];
+ function syncLabels(){for(const b of rail.children){b.title=label(b.dataset.wowObject);b.setAttribute('aria-label',b.title);}for(const b of readout.querySelectorAll('button')){const k=b.dataset.wowSwitch;b.textContent=(k==='sound'?(sound?'♪ ':'× '):(calm?'○ ':'✦ '))+label(k);b.setAttribute('aria-pressed',String(k==='sound'?sound:!calm));}arena.classList.toggle('wow-calm',calm);}
+ function tone(kind){if(!sound||disposed)return;try{const C=root.AudioContext||root.webkitAudioContext;if(!C)return;audio=audio||new C();if(audio.state==='suspended')audio.resume().catch(()=>{});const now=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type=kind==='radio'?'square':'sine';o.frequency.setValueAtTime(kind==='radio'?680:kind==='defend'?220:130,now);o.frequency.exponentialRampToValueAtTime(kind==='radio'?460:65,now+.09);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.055,now+.01);g.gain.exponentialRampToValueAtTime(.0001,now+.13);o.connect(g);g.connect(audio.destination);o.onended=()=>{o.disconnect();g.disconnect()};o.start(now);o.stop(now+.14);}catch(_){} }
+ function click(e){const b=e.target.closest('button');if(!b)return;const prop=b.dataset.wowObject,k=b.dataset.wowSwitch;if(prop){if(prop==='compass'){needle=(needle+105)%360;b.style.setProperty('--needle',needle+'deg');}else{b.classList.toggle('active');b.setAttribute('aria-pressed',String(b.classList.contains('active')));if(prop==='lamp')arena.classList.toggle('wow-warm',b.classList.contains('active'));}output.textContent=label(prop);tone(prop);return;}if(k==='sound'){sound=!sound;syncLabels();if(sound)tone('radio');else if(audio)audio.suspend().catch(()=>{});}if(k==='motion'){calm=!calm;syncLabels();}}
+ function visibility(){if(document.hidden&&audio)audio.suspend().catch(()=>{});}
+ function dispose(){if(disposed)return;disposed=true;rail.removeEventListener('click',click);readout.removeEventListener('click',click);document.removeEventListener('visibilitychange',visibility);root.removeEventListener('pagehide',dispose);if(audio)audio.close().catch(()=>{});}
+ rail.addEventListener('click',click);readout.addEventListener('click',click);document.addEventListener('visibilitychange',visibility);root.addEventListener('pagehide',dispose,{once:true});syncLabels();
+ function update(snapshot){if(disposed)return;lang=snapshot.language==='en'?'en':'uk';syncLabels();readout.querySelector('.wow-discard').textContent=label('discard')+': '+snapshot.discard;const stack=arena.querySelector('.deckstack');if(stack)stack.style.setProperty('--deck-depth',deckDepth(snapshot.deck)+'px');
+ const rows=core.querySelectorAll('.pair'),group=core.querySelector('.table-pairs');if(group)group.dataset.count=String(rows.length);const next=new Set();
+ rows.forEach((row,i)=>{const pair=snapshot.pairs[i];if(!pair)return;const cards=[...row.querySelectorAll('.card')];[pair.attack,pair.defense].forEach((c,j)=>{if(!c||!cards[j])return;const card=cards[j];card.classList.add('wow-token');const badge=document.createElement('span');badge.className='wow-rank'+(['♥','♦'].includes(c.suit)?' red':'');badge.textContent=c.rank+c.suit;card.append(badge);next.add(c.id);if(!seen.has(c.id)){card.classList.add('wow-arrive');tone(j?'defend':'play');}});const caption=document.createElement('span');caption.className='wow-pair-label';caption.textContent=pair.attack.rank+pair.attack.suit+(pair.defense?' / '+pair.defense.rank+pair.defense.suit:' · '+label('open'));caption.title=label('attack')+(pair.defense?' / '+label('defend'):'');row.append(caption);});seen=next;
+ const held=[...hand.querySelectorAll('.card')];held.forEach((card,index)=>{const v=fanOffset(index,held.length);card.style.setProperty('--fan-angle',v.angle+'deg');card.style.setProperty('--fan-y',v.y+'px');});
+ }
+ return {update,dispose};
+}
+const api={fanOffset,deckDepth,mount};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WowDurakTable=api;
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+</head>
+<body><main id="app">
+<header class="hero" data-i18n-aria="heroAria" aria-label="Військовий дурень">
+<img class="hero-art" id="heroArt" src="@@WOW:datauri:image/jpeg:games/durak/img/9d0ef7a4.jpg@@" alt="">
+<button class="hotspot menu" id="topMenu" type="button" data-i18n-aria="settingsAria" aria-label="Параметри"></button>
+<button class="hotspot stats" id="topStats" type="button" data-i18n-aria="statsAria" aria-label="Статистика"></button>
+<button class="hotspot settings" id="topSettings" type="button" data-i18n-aria="settingsAria" aria-label="Параметри"></button>
+<div class="hero-en" aria-hidden="true"><span>WAR DURAK</span><small>THE MILITARY CARD GAME</small></div></header>
+<div class="side">
+<section class="aggression" id="aggression" role="status" aria-live="polite"><div class="aggression-symbol" id="alertSymbol" aria-hidden="true">Z</div><div class="agg-text"><strong id="alertHeading"></strong><small id="alertDetail"></small></div><div class="lang-switch" role="group" aria-label="Language / Мова"><button id="langUk" type="button" aria-label="Українська" title="Українська" aria-pressed="true">🇺🇦</button><button id="langEn" type="button" aria-label="English" title="English" aria-pressed="false">🇬🇧</button></div></section>
+<section id="players" class="players" data-i18n-aria="playersAria" aria-label="Учасники партії"></section>
+<nav class="nav" data-i18n-aria="navAria" aria-label="Меню гри">
+<button id="navNew" type="button"><span class="navico" aria-hidden="true">⟳</span><span class="navtext" data-i18n="navNew">Нова гра</span></button>
+<button id="navSettings" type="button"><span class="navico" aria-hidden="true">⚙</span><span class="navtext"><span data-i18n="navSettings">Параметри</span><small id="navSettingsHint"></small></span></button>
+<button id="navRules" type="button"><span class="navico" aria-hidden="true">▤</span><span class="navtext" data-i18n="navRules">Правила</span></button>
+<button id="navHistory" type="button"><span class="navico" aria-hidden="true">☷</span><span class="navtext" data-i18n="navHistory">Журнал</span></button>
+<button id="navStats" type="button"><span class="navico" aria-hidden="true">▥</span><span class="navtext" data-i18n="navStats">Рахунок</span></button>
+</nav>
+</div>
+<section class="arena" data-i18n-aria="arenaAria" aria-label="Ігрове поле"><div class="arena-top"><strong id="statusText" aria-live="polite"></strong><span id="roundNote" class="roundnote"></span></div>
+<div id="tablecore" class="tablecore"></div>
+<div class="field-foot"><div class="deckinfo"><div class="deckpile" id="deckPile"><span class="trumpcard" id="trumpCard"></span><div class="deckstack" aria-hidden="true"><span id="deckCountBig"></span></div></div><div class="dmeta"><span id="deckLine"></span><br><span id="trumpLabel"></span> <span class="trump" id="trump">♦</span> · <span id="discardLine"></span></div></div><div class="logline" id="logText"></div></div>
+</section>
+<section class="handpanel" data-i18n-aria="handAria" aria-label="Ваші карти"><div class="handhead"><strong><span data-i18n="handTitle">🇺🇦 КАРТИ ЗСУ</span> <span id="handCount" class="handcount"></span></strong><small id="handNote"></small></div><div id="userHand" class="handcards"></div></section>
+<div class="actionbar" id="actions" data-i18n-aria="actionsAria" aria-label="Дії"></div>
+</main>
+<section class="toolpanel" id="statistics" role="dialog" aria-modal="true" aria-labelledby="statsTitle" hidden><div class="panelhead"><h2 id="statsTitle" data-i18n="statsTitle">▥ Статистика ЗСУ</h2><button type="button" class="closer" data-close="statistics" data-i18n-aria="close" aria-label="Закрити">✕</button></div><div class="score-grid"><div><b id="winsCount">0</b><small data-i18n="wins">ПЕРЕМОГИ</small></div><div><b id="lossesCount">0</b><small data-i18n="losses">ПОРАЗКИ</small></div><div><b id="drawsCount">0</b><small data-i18n="draws">НІЧИЇ</small></div></div><p class="panelnote" id="statsNote"></p><button id="clearStats" class="clear-stats" type="button" data-i18n="clearStats">Скинути статистику</button></section>
+<section class="toolpanel" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+<div class="panelhead"><div><div class="eyebrow" data-i18n="eyebrow">КЕРУВАННЯ ПАРТІЄЮ</div><h2 id="settingsTitle" data-i18n="settingsTitle">⚙ Параметри бою</h2></div><button class="closer" data-close="settingsPanel" type="button" data-i18n-aria="close" aria-label="Закрити">✕</button></div>
+<div class="setup-grid">
+<fieldset class="setup-group"><legend data-i18n="g1">01 · Учасники</legend><div class="choice-grid two">
+<button type="button" class="choice" data-choice="playersCount" data-value="2"><span class="choice-symbol">🇺🇦 ⚔ 🇷🇺</span><b data-i18n="c2b">1 НА 1</b><small data-i18n="c2s">ЗСУ проти РФ</small></button>
+<button type="button" class="choice" data-choice="playersCount" data-value="3"><span class="choice-symbol">🇺🇦 ⚔ 🇷🇺 🇧🇾</span><b data-i18n="c3b">1 / 1 / 1</b><small data-i18n="c3s">Кожен за себе</small></button>
+</div><select id="playersCount" class="native-hidden" tabindex="-1" aria-hidden="true"><option value="2">2</option><option value="3">3</option></select></fieldset>
+<fieldset class="setup-group"><legend data-i18n="g2">02 · Правила</legend><div class="choice-grid two">
+<button type="button" class="choice" data-choice="gameMode" data-value="classic"><span class="choice-symbol">🂠</span><b data-i18n="classicB">ПІДКИДНИЙ</b><small data-i18n="classicS">Класичний дурень</small></button>
+<button type="button" class="choice" data-choice="gameMode" data-value="transfer"><span class="choice-symbol">↪</span><b data-i18n="transferB">ПЕРЕВІДНИЙ</b><small data-i18n="transferS">Можна переводити</small></button>
+</div><select id="gameMode" class="native-hidden" tabindex="-1" aria-hidden="true"><option value="classic">classic</option><option value="transfer">transfer</option></select></fieldset>
+<fieldset class="setup-group"><legend data-i18n="g3">03 · Складність суперників</legend><div class="choice-grid three">
+<button type="button" class="choice" data-choice="botLevel" data-value="easy"><span class="choice-symbol">★</span><b data-i18n="easyB">КУРСАНТ</b><small data-i18n="easyS">Просто</small></button>
+<button type="button" class="choice" data-choice="botLevel" data-value="normal"><span class="choice-symbol">★★</span><b data-i18n="normalB">БОЄЦЬ</b><small data-i18n="normalS">Збалансовано</small></button>
+<button type="button" class="choice" data-choice="botLevel" data-value="hard"><span class="choice-symbol">★★★</span><b data-i18n="hardB">ТАКТИК</b><small data-i18n="hardS">Складно, пам’ятає карти</small></button>
+</div><select id="botLevel" class="native-hidden" tabindex="-1" aria-hidden="true"><option value="easy">easy</option><option value="normal" selected>normal</option><option value="hard">hard</option></select></fieldset>
+<fieldset class="setup-group" id="effectsGroup"><legend data-i18n="g4">04 · Звук та ефекти</legend></fieldset>
+</div>
+<p class="setup-footnote" data-i18n="footnote">Зміни застосовуються після натискання «ГРАТИ». Першою атакує РФ.</p>
+<button class="setup-done" id="applySettings" type="button" data-i18n="play">ГРАТИ →</button>
+</section>
+<section class="toolpanel" id="rulesPanel" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden><div class="panelhead"><h2 id="rulesTitle" data-i18n="rulesTitle">📖 Правила</h2><button class="closer" type="button" data-close="rulesPanel" data-i18n-aria="close" aria-label="Закрити">✕</button></div><div class="rules-body" id="rulesBody"></div><p class="version" id="versionLine"></p></section>
+<section class="toolpanel" id="historyPanel" role="dialog" aria-modal="true" aria-labelledby="historyTitle" hidden><div class="panelhead"><h2 id="historyTitle" data-i18n="historyTitle">☷ Журнал ходів</h2><button class="closer" type="button" data-close="historyPanel" data-i18n-aria="close" aria-label="Закрити">✕</button></div><ol class="historylist" id="historyList"></ol></section>
+<div class="modal end-dialog" id="endDialog" role="dialog" aria-modal="true" aria-labelledby="endTitle" hidden><div class="modal-box"><button type="button" class="modal-x" id="endClose" data-i18n-aria="close" aria-label="Закрити">×</button><div class="end-symbol" id="endSymbol" aria-hidden="true">♆</div><h2 id="endTitle"></h2><p id="endDetail"></p><p class="end-config" id="endConfig"></p><div class="end-stats"><div><b id="endBouts">0</b><small data-i18n="endBouts">Боїв зіграно</small></div><div><b id="endTaken">0</b><small id="endTakenLabel"></small></div></div><div class="modal-actions"><button type="button" class="primary" id="endAgain" data-i18n="again">Грати ще</button><button type="button" id="endLevel" data-i18n="changeLevel">Змінити рівень</button></div></div></div>
+<div class="modal" id="confirmDialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody" hidden><div class="modal-box"><h2 id="confirmTitle" data-i18n="confirmTitle">Почати нову партію?</h2><p id="confirmBody"></p><div class="modal-actions"><button type="button" class="primary" id="confirmYes" data-i18n="confirmYes">Так, нова партія</button><button type="button" id="confirmNo" data-i18n="confirmNo">Продовжити гру</button></div></div></div>
+<div id="cardInspect" role="dialog" aria-modal="true" data-i18n-aria="previewAria" aria-label="Перегляд карти" hidden>
+<div class="inspect-shell"><button type="button" class="inspect-close" id="cardInspectClose" data-i18n-aria="close" aria-label="Закрити">×</button>
+<div class="inspect-image" id="inspectImage"><img id="inspectArt" alt=""><span class="inspect-rank" id="inspectRank"></span></div>
+<div class="inspect-faction" id="inspectFaction"></div></div>
+</div>
+<script id="catalogData" type="application/json">{"UA":{"♠":{"A":{"title":"Оператор ССО «Вовкулака»","desc":"Портрет у тактичних окулярах та штурмовому шоломі з піднятими приладами нічного бачення, на плечі — шеврон з вовком та девізом «Іду на ви!», у руках штурмова гвинтівка. Оздоблено великою ажурною пікою.","icon":"⚔️"},"K":{"title":"БМП M2 Bradley","desc":"Потужна бойова машина піхоти, яка проривається крізь зарості, веде вогонь із 25-мм гармати. У верхній частині — рішуче обличчя командира екіпажу в шоломофоні.","icon":"🛰️"},"Q":{"title":"Аеророзвідниця","desc":"Дівчина у флісці та тактичному розвантаженні, у руках — пульт керування з великим екраном, погляд спрямований вгору, поруч на плечі закріплена антена.","icon":"🦅"},"J":{"title":"Снайпер ССО","desc":"Снайпер у маскувальному костюмі «кікімора», який лежить серед сухої трави, тримаючи на прицілі гвинтівку великого калібру з масивним оптичним прицілом.","icon":"🎖️"},"10":{"title":"Машина розвідки «Козак-2»","desc":"Броньований автомобіль, що мчить ґрунтовою дорогою, на даху видно стрільця за кулеметом.","icon":"🔭"},"9":{"title":"Розвідник у рейдовому рюкзаці","desc":"Боєць із глушником на автоматі, що пробирається крізь густий лісовий масив.","icon":"🚙"},"8":{"title":"Спецпризначенець із тепловізором","desc":"Штурмовик вночі, що тримає в руках оптичний прилад нічного бачення/тепловізор.","icon":"🪖"},"7":{"title":"Багі штурмових груп","desc":"Легкий відкритий позашляховик-багі з кулеметом на турелі, що маневрує серед бездоріжжя.","icon":"🐺"},"6":{"title":"Штурмовий собака-пошуковець","desc":"Бойовий пес (вівчарка) у спеціальному бронежилеті з ручкою та камерою, поруч із провідником-кінологом.","icon":"📡"}},"♥":{"A":{"title":"«Привид Києва» / Авіація","desc":"Винищувач МіГ-29, що злітає в небо на тлі вечірньої заграви, у кабіні видно пілота у шоломі з піднятим захисним склом. Оздоблено великим серцем.","icon":"✈️"},"K":{"title":"Командир бригади","desc":"Чоловік середніх років із мудрим, втомленим обличчям біля карти на командно-спостережному пункті, у руці — радіостанція, на плечах — тактична куртка.","icon":"🎖️"},"Q":{"title":"Бойовий медик","desc":"Жінка з рішучим поглядом у бронежилеті з червоним хрестом, яка тримає тактичний рюкзак та ножиці, на тлі медичного евакуаційного автомобіля.","icon":"🩺"},"J":{"title":"Штурмовик-піхотинець","desc":"Молодий засмаглий воїн у шоломі з окопною грязюкою на обличчі, що тримає автомат, спираючись на бруствер траншеї.","icon":"🔫"},"10":{"title":"Бронетранспортер БТР-4 «Буцефал»","desc":"Бойова машина, що веде вогонь, прикриваючи піхоту на околиці зруйнованого населеного пункту.","icon":"🪖"},"9":{"title":"Евакуаційний автомобіль (Кейсевак)","desc":"Позашляховик із маркуванням медицини, що мчить розбитою дорогою, здіймаючи куряву.","icon":"🚑"},"8":{"title":"Окопна піхота","desc":"Група бійців у глибокій траншеї під час короткого перепочинку: один п'є з фляги, інший чистить зброю.","icon":"🍲"},"7":{"title":"Стрілець із кулеметом","desc":"Воїн ТрО на обладнаній позиції з кулеметом ПКМ, обкладеним мішками з піском.","icon":"🔥"},"6":{"title":"Позашляховик-пікап ТрО","desc":"«Бандеромобіль» — пікап із встановленим у кузові кулеметом Дегтярьова або ДШК.","icon":"🚙"}},"♦":{"A":{"title":"РСЗВ M142 HIMARS","desc":"Установка на колісному шасі, що здійснює нічний пуск ракети, яка вогняним шлейфом розсікає темне небо. Оздоблено палаючою золотою бубною.","icon":"🚀"},"K":{"title":"САУ 2С22 «Богдана»","desc":"Українська колісна 155-мм самохідна гаубиця в момент пострілу серед маскувальних сіток у посадці. Нагорі — обличчя командира розрахунку з планшетом.","icon":"💥"},"Q":{"title":"Операторка РЕБ / Зв'язківець","desc":"Дівчина в навушниках перед складною апаратурою з безліччю тумблерів та моніторів, яка налаштовує антени для придушення ворожих сигналів.","icon":"🎮"},"J":{"title":"Оператор FPV-дрона","desc":"Боєць у FPV-окулярах, що сидить у прихистку, тримаючи в руках пульт керування; поруч на бруствері — готовий до зльоту дрон-камікадзе з вибухівкою.","icon":"📹"},"10":{"title":"САУ Panzerhaubitze 2000","desc":"Важка гусенична артилерійська установка під маскувальною сіткою, що веде вогонь із закритих позицій.","icon":"🛩️"},"9":{"title":"Дрон-розвідник «Shark»","desc":"Безпілотник літакового типу, що запускається з катапульти на тлі поля.","icon":"🎯"},"8":{"title":"Мінометний розрахунок","desc":"Воїни, що закидають міну в ствол 120-мм міномета, один прикриває вуха, інший коригує по рації.","icon":"📡"},"7":{"title":"Комплекс РЕБ «Буковель»","desc":"Спеціальний автомобіль із куполом антени та щоглами, розгорнутий на узліссі.","icon":"🚚"},"6":{"title":"Вантажівка з боєкомплектом","desc":"Потужний КрАЗ чи MAN, завантажений ящиками з артилерійськими снарядами, у лісосмузі.","icon":"🔋"}},"♣":{"A":{"title":"ЗРК Patriot","desc":"Пускова установка протиповітряної оборони, що цілиться в небо, на тлі прожекторів та радарних радарів нічного чергування. Оздоблено великою залізною трефою.","icon":"🛡️"},"K":{"title":"Танк Leopard 2 / Abrams","desc":"Важкий танк, що долає перешкоду, здіймаючи бруд гусеницями, його гармата спрямована вперед. Зверху — суворе обличчя танкіста у шоломі.","icon":"🪖"},"Q":{"title":"Екіпаж ПТРК / Навідниця","desc":"Жінка-воїн, що дивиться в оптичний приціл протитанкового комплексу «Стугна-П», тримаючи виносний пульт на колінах.","icon":"🎯"},"J":{"title":"Сапер-інженер","desc":"Воїн у важкому бронекостюмі з міношукачем у руках, який обережно досліджує землю; на задньому плані — маркувальні прапорці.","icon":"🚑"},"10":{"title":"ЗРПК «Гепард» (Gepard)","desc":"Зенітна самохідна установка, що веде вогонь по повітряних цілях, залишаючи трасуючі сліди в нічному небі.","icon":"🚜"},"9":{"title":"БРЕМ (Броньована машина евакуації)","desc":"Важка гусенична техніка з краном, що витягує пошкоджений бронетранспортер із болота.","icon":"⚙️"},"8":{"title":"Інженерна машина розгородження","desc":"Масивний бульдозер на базі танка, що розчищає завали та робить проходи в руйнуваннях.","icon":"🔧"},"7":{"title":"ПЗРК «Stinger» / «Ігла»","desc":"Воїн на вершині пагорба, який тримає на плечі пускову трубу зенітного комплексу, виглядаючи ціль.","icon":"🛡️"},"6":{"title":"Мостоукладач","desc":"Спеціальна техніка, що розгортає металевий міст через невелику річку для проходу колони.","icon":"🌉"}}},"RU":{"♠":{"A":{"title":"Z-спецназ «без аналогів»","desc":"Брутальна броня, три шеврони Z, та щит із картону; на тлі — криво намальований план операції.","icon":"🎖️"},"K":{"title":"Бункерний генерал","desc":"Генерал за нескінченно довгим столом, телефон із диском і карта з написом «план на три дні».","icon":"🧺"},"Q":{"title":"Телепропагандистка","desc":"Репортерка під софітами з мікрофоном Z; за декорацією — порожній склад.","icon":"🚙"},"J":{"title":"Розвідник із пральною машиною","desc":"Боєць намагається замаскувати пральну машину камуфляжною сіткою; з рюкзака стирчить кабель.","icon":"🪂"},"10":{"title":"«Тигр» з намальованою Z","desc":"Бронеавто з гігантською кривою літерою Z, дзеркалом на скотчі й порожнім баком.","icon":"📻"},"9":{"title":"ВДВ: «план Б»","desc":"Десантник з рятувальним кругом і мокрим парашутом, дуже здивований місцевістю.","icon":"🛵"},"8":{"title":"Оптика на ізоляційній стрічці","desc":"Бінокль на тринозі з ліхтариком, підмотаний скотчем; поряд інструкція догори ногами.","icon":"🔭"},"7":{"title":"Квадроцикл із холодильником","desc":"Квадроцикл у болоті перевозить чужий холодильник, підпертий ящиками.","icon":"🧊"},"6":{"title":"Z-патруль із чайником","desc":"Двоє військових на КПП перевіряють трофейний електрочайник, не помічаючи власного шлагбаума.","icon":"🫖"}},"♥":{"A":{"title":"Ту-95 і «три дні»","desc":"Похмурий бомбардувальник на тлі хмар і плакату з перекресленим написом «три дні».","icon":"✈️"},"K":{"title":"Командир «все за планом»","desc":"Роздратований командир кричить у польовий телефон, а карта вкрита стрілками в різні боки.","icon":"📢"},"Q":{"title":"«Воєнкор» на телешоу","desc":"Камера, світло, прапорець Z; ведуча позує перед фанерною декорацією.","icon":"🪖"},"J":{"title":"«Мобік» у чужій касці","desc":"Втомлений мобілізований у завеликому шоломі, гумових чоботах і з порожнім рюкзаком.","icon":"📺"},"10":{"title":"БМП-2 із колодами","desc":"Стара БМП під шаром колод, сіток та мотузок; на борту криво нанесене Z.","icon":"🪵"},"9":{"title":"Урал з пралкою у кузові","desc":"Брудна вантажівка з трофейною пральною машиною під брезентом та табличкою «секретний вантаж».","icon":"🚚"},"8":{"title":"Окопний телевізор","desc":"У мокрому окопі стоїть чужий телевізор без живлення; навколо калюжі й загублена антена.","icon":"📺"},"7":{"title":"Z-кулеметник","desc":"Кулеметник із неохайно намальованою Z на шоломі, поряд купа порожніх консервів.","icon":"🔫"},"6":{"title":"«Буханка» з холодильником","desc":"Старенький УАЗ, до даху якого мотузками прив’язали холодильник і тазик.","icon":"🚐"}},"♦":{"A":{"title":"«Іскандер»: «аналогів немає»","desc":"Ракетна установка у диму, поруч пом’ятий плакат «аналогів немає» й технік із скотчем.","icon":"🚀"},"K":{"title":"«Сонцепек» і тріснута табличка","desc":"Загрозлива система важкого озброєння у хмарі диму, на корпусі іржаве Z, відшарована фарба.","icon":"🚀"},"Q":{"title":"Операторка «Орлана»","desc":"Операторка запускає БПЛА з катапульти, звіряючи карту з комічно застарілим навігатором.","icon":"📡"},"J":{"title":"«Ланцет» на скотчі","desc":"Оператор над безпілотником, на столі клубки ізоляційної стрічки й плакат «інновації».","icon":"🛠️"},"10":{"title":"«Мста-С» і самовар","desc":"Самохідна гаубиця на вогневій позиції, на броні закріплено великий самовар.","icon":"💥"},"9":{"title":"Д-30 у багнюці","desc":"Буксирувана 122-мм гаубиця Д-30, екіпаж по коліна в багнюці, збоку — сувенірний чайник.","icon":"🛠️"},"8":{"title":"БПЛА з намальованою Z","desc":"Баражуючий дрон із кривим Z на крилі, під ним — відірвана рекламна стрічка.","icon":"🛩️"},"7":{"title":"КАМАЗ із «секретним» БК","desc":"Бортова вантажівка, під сіткою вгадуються коробки і холодильник замість частини вантажу.","icon":"🚚"},"6":{"title":"Артпланшет «три напрямки»","desc":"Офіцерська карта із суперечливими стрілками, циркулем без грифеля та загубленими координатами.","icon":"🗺️"}},"♣":{"A":{"title":"Т-90М «цар-мангал»","desc":"Величезний металевий навіс над танком, кривий шеврон Z, з корпусу стирчать побутові решітки.","icon":"🚜"},"K":{"title":"Крейсер «Москва» — на дні","desc":"Сатиричний морський плакат: силует затонулого крейсера, зверху рятувальний круг з написом «Москва».","icon":"⚓"},"Q":{"title":"Ешелон побутової техніки","desc":"Залізнична платформа з військовими ящиками, пральними машинами й холодильниками замість маскування.","icon":"🚂"},"J":{"title":"Механік та «ремкомплект»","desc":"Механік БМП з великим рулоном скотчу, гайковим ключем і відром незрозумілих болтів.","icon":"🔧"},"10":{"title":"«Панцир-С1» біля сараю","desc":"Зенітний комплекс біля занедбаного сараю, на борту Z, поруч — велосипедна помпа.","icon":"🚀"},"9":{"title":"БТР-82А з літерою Z","desc":"Сірий БТР на ґрунтовій дорозі з величезним Z та прив’язаним ззаду тазиком.","icon":"🚙"},"8":{"title":"Танк-«сарай»","desc":"Т-72 під гігантською залізною будкою з листів металу; з-під навісу ледве видно гармату.","icon":"🛠️"},"7":{"title":"УР-77 «геніальний винахід»","desc":"Інженерна машина, оточена іржавими табличками «секретно» і саморобними інструкціями.","icon":"🚧"},"6":{"title":"«Зуби дракона» на папері","desc":"Бетонні піраміди стоять нерівним рядком, а командир звіряє їх із красивою презентацією.","icon":"🧱"}}},"BY":{"♠":{"A":{"title":"Картопляний маршал","desc":"Парадний маршал із картопляним орденом, вказівкою «на навчання» й безмежно серйозним поглядом.","icon":"🥔"},"K":{"title":"Генерал парадного кроку","desc":"Командир у блискучих чоботях вимірює крок лінійкою на плацу.","icon":"🎖️"},"Q":{"title":"Секретарка навчань","desc":"У штабі офіцерка пересуває по карті прапорці «навчання», «ще навчання», «знову навчання».","icon":"🗺️"},"J":{"title":"Розвідник на тракторі","desc":"Військовий у бінокль роздивляється лан картоплі з кабіни трактора.","icon":"🚜"},"10":{"title":"Броньований трактор","desc":"Трактор з декоративною сіткою, рацією і прапорцем «не чіпати картоплю».","icon":"🚜"},"9":{"title":"Десант із парасолями","desc":"Парадний «десант» тренується на землі з парасолями замість парашутів.","icon":"🪂"},"8":{"title":"Бінокль для огляду поля","desc":"Гігантський бінокль на картопляному полі, під ним табличка «стратегічний об’єкт».","icon":"🔭"},"7":{"title":"Велосипедний патруль","desc":"Двоє військових на велосипедах у парадній формі патрулюють порожню дорогу.","icon":"🚲"},"6":{"title":"Польовий гармошкар","desc":"Солдат із гармошкою та термосом чаю в чоботях на тлі лісу.","icon":"🪗"}},"♥":{"A":{"title":"Президентський парадний барабан","desc":"Великий парадний барабан на плацу, навколо жодного бою — тільки репетиції.","icon":"🥁"},"K":{"title":"Командир картопляного резерву","desc":"Командир позує біля мішків картоплі й таблички «мобілізаційний запас».","icon":"👨‍🍳"},"Q":{"title":"Польова кухарка","desc":"Кухарка в камуфляжі з половником та казаном драників, навколо самозадоволені дегустатори.","icon":"🍳"},"J":{"title":"Солдат із пакетом драників","desc":"Боєць у кашкеті несе величезний паперовий пакет із драниками замість спорядження.","icon":"🥔"},"10":{"title":"Оркестр на бойових навчаннях","desc":"Військові музиканти марширують, а диригент командує «раз-два-картопля».","icon":"🎺"},"9":{"title":"Бронебус із чаєм","desc":"Службовий автобус із написом «чайна рота», з вікон визирають термоси.","icon":"🚌"},"8":{"title":"Окоп під город","desc":"Невеличкий навчальний окоп перетворено на акуратну грядку з табличками сортів.","icon":"🍲"},"7":{"title":"Кухонний спецназ","desc":"Повар у бронежилеті вправно чистить картоплю над казаном.","icon":"🥔"},"6":{"title":"Польовий самовар","desc":"Самовар у наметі з прапорцем «режим очікування», довкола кружки.","icon":"🫖"}},"♦":{"A":{"title":"Ракетний трактор-парад","desc":"Розкішно прикрашений трактор тягне бутафорський макет ракети на оглядини.","icon":"🚜"},"K":{"title":"Генерал і карта навчань","desc":"Великі стрілки на штабній карті ходять по колу, жодна не виходить за територію полігону.","icon":"🗺️"},"Q":{"title":"Операторка дрона над буряком","desc":"Військова з пультом веде квадрокоптер, який шукає найкращий урожай.","icon":"🎮"},"J":{"title":"FPV-картоплина","desc":"Картоплина з пропелерами на лабораторному столі, інженер пише «аеродинаміка».","icon":"🥔"},"10":{"title":"Парадний «ракетний» тягач","desc":"Тягач з фанерним макетом, прапорці та урочистий оркестр уздовж плацу.","icon":"🚜"},"9":{"title":"Катапульта для картоплі","desc":"Саморобна катапульта на тренувальному майданчику перекидає мішечок картоплі.","icon":"🥔"},"8":{"title":"Дрон-дегустатор","desc":"Маленький дрон з картоплиною на стропі летить над польовою кухнею.","icon":"🛩️"},"7":{"title":"Вантажівка драників","desc":"На борті вантажівки акуратно складені лотки з драниками, люди махають прапорцями.","icon":"🚚"},"6":{"title":"Польова рація «алло»","desc":"Велика рація з довжелезною антеною та написом «Прийом. Чай готовий».","icon":"📻"}},"♣":{"A":{"title":"Супертанк «Картопля-3000»","desc":"Парадний танк під сіткою із зелених гілок і кошиком картоплі на башті.","icon":"🥔"},"K":{"title":"Голова тракторних військ","desc":"Поважний офіцер у шкіряному кріслі розглядає трактор на портреті.","icon":"🚜"},"Q":{"title":"Парадний ешелон","desc":"Поїзд із технікою, макетами на платформах та великим транспарантом «навчання».","icon":"🚂"},"J":{"title":"Механік із гайковим ключем","desc":"Механік лагодить несправний велосипед біля бронемашини.","icon":"🔧"},"10":{"title":"Тракторні війська на навчаннях","desc":"Білоруський трактор у військовому камуфляжі урочисто маневрує на полігоні; позаду вояки й плакат «Навчання “Захід”».","icon":"🚜"},"9":{"title":"Броньовик на оглядинах","desc":"Акуратно пофарбований броньовик із букетами у фарах готується до параду.","icon":"🚙"},"8":{"title":"Танк із картопляною сіткою","desc":"Військова машина під маскувальною сіткою з мішків для овочів.","icon":"🚜"},"7":{"title":"Інженерний міст через калюжу","desc":"Сапери розгортають мініатюрний міст через велику калюжу на полігоні.","icon":"🌉"},"6":{"title":"«Зуби дракона» з картоплі","desc":"Сатиричне «укріплення» з акуратних мішків картоплі на навчальному полі.","icon":"🥔"}}}}</script>
+<script id="heroArtData" type="application/json">{"UA_♦_A":"@@WOW:datauri:image/webp:games/durak/img/a0a2f704.webp@@","UA_♥_Q":"@@WOW:datauri:image/webp:games/durak/img/734454c5.webp@@","UA_♣_K":"@@WOW:datauri:image/webp:games/durak/img/1dcee608.webp@@","RU_♠_K":"@@WOW:datauri:image/webp:games/durak/img/a52290fd.webp@@","RU_♠_J":"@@WOW:datauri:image/webp:games/durak/img/cfe0ed61.webp@@","RU_♣_A":"@@WOW:datauri:image/webp:games/durak/img/dfb3a50c.webp@@","BY_♠_A":"@@WOW:datauri:image/webp:games/durak/img/671a7af6.webp@@","BY_♣_10":"@@WOW:datauri:image/webp:games/durak/img/0b915750.webp@@","BY_♦_J":"@@WOW:datauri:image/webp:games/durak/img/3584525c.webp@@","UA_♠_6":"@@WOW:datauri:image/webp:games/durak/img/ef8aa7b4.webp@@","UA_♠_7":"@@WOW:datauri:image/webp:games/durak/img/c3f164cf.webp@@","UA_♠_8":"@@WOW:datauri:image/webp:games/durak/img/a00660e6.webp@@","UA_♠_9":"@@WOW:datauri:image/webp:games/durak/img/3aaaeb71.webp@@","UA_♠_10":"@@WOW:datauri:image/webp:games/durak/img/77b7a14a.webp@@","UA_♠_J":"@@WOW:datauri:image/webp:games/durak/img/f2ba7fa7.webp@@","UA_♠_Q":"@@WOW:datauri:image/webp:games/durak/img/c0efd9ab.webp@@","UA_♠_K":"@@WOW:datauri:image/webp:games/durak/img/7cf27727.webp@@","UA_♠_A":"@@WOW:datauri:image/webp:games/durak/img/4c362d5c.webp@@","UA_♥_6":"@@WOW:datauri:image/webp:games/durak/img/dea70ad2.webp@@","UA_♥_7":"@@WOW:datauri:image/webp:games/durak/img/d2ef84dd.webp@@","UA_♥_8":"@@WOW:datauri:image/webp:games/durak/img/0fb5e210.webp@@","UA_♥_9":"@@WOW:datauri:image/webp:games/durak/img/10b69a7a.webp@@","UA_♥_10":"@@WOW:datauri:image/webp:games/durak/img/fad18641.webp@@","UA_♥_J":"@@WOW:datauri:image/webp:games/durak/img/c4b8cd42.webp@@","UA_♥_K":"@@WOW:datauri:image/webp:games/durak/img/c582ede3.webp@@","UA_♥_A":"@@WOW:datauri:image/webp:games/durak/img/8f76e021.webp@@","UA_♦_6":"@@WOW:datauri:image/webp:games/durak/img/17b25cf0.webp@@","UA_♦_7":"@@WOW:datauri:image/webp:games/durak/img/9334230a.webp@@","UA_♦_8":"@@WOW:datauri:image/webp:games/durak/img/ce5778fe.webp@@","UA_♦_9":"@@WOW:datauri:image/webp:games/durak/img/4822848b.webp@@","UA_♦_10":"@@WOW:datauri:image/webp:games/durak/img/84474e88.webp@@","UA_♦_J":"@@WOW:datauri:image/webp:games/durak/img/6b3c9dc2.webp@@","UA_♦_Q":"@@WOW:datauri:image/webp:games/durak/img/73396168.webp@@","UA_♦_K":"@@WOW:datauri:image/webp:games/durak/img/1cce4e40.webp@@","UA_♣_6":"@@WOW:datauri:image/webp:games/durak/img/22a61830.webp@@","UA_♣_7":"@@WOW:datauri:image/webp:games/durak/img/f135ed35.webp@@","UA_♣_8":"@@WOW:datauri:image/webp:games/durak/img/49395504.webp@@","UA_♣_9":"@@WOW:datauri:image/webp:games/durak/img/222ec452.webp@@","UA_♣_10":"@@WOW:datauri:image/webp:games/durak/img/58bab1b7.webp@@","UA_♣_J":"@@WOW:datauri:image/webp:games/durak/img/edc2b68b.webp@@","UA_♣_Q":"@@WOW:datauri:image/webp:games/durak/img/5ececc85.webp@@","UA_♣_A":"@@WOW:datauri:image/webp:games/durak/img/3f19dc89.webp@@","RU_♠_6":"@@WOW:datauri:image/webp:games/durak/img/56c4bf0b.webp@@","RU_♠_7":"@@WOW:datauri:image/webp:games/durak/img/983cef1d.webp@@","RU_♠_8":"@@WOW:datauri:image/webp:games/durak/img/395ee261.webp@@","RU_♠_9":"@@WOW:datauri:image/webp:games/durak/img/aa6b2a12.webp@@","RU_♠_10":"@@WOW:datauri:image/webp:games/durak/img/eb19ee06.webp@@","RU_♠_Q":"@@WOW:datauri:image/webp:games/durak/img/294c0703.webp@@","RU_♠_A":"@@WOW:datauri:image/webp:games/durak/img/43393381.webp@@","RU_♥_6":"@@WOW:datauri:image/webp:games/durak/img/5e32af3d.webp@@","RU_♥_7":"@@WOW:datauri:image/webp:games/durak/img/16717574.webp@@","RU_♥_8":"@@WOW:datauri:image/webp:games/durak/img/5586d7a8.webp@@","RU_♥_9":"@@WOW:datauri:image/webp:games/durak/img/0cd0e5bb.webp@@","RU_♥_10":"@@WOW:datauri:image/webp:games/durak/img/62c46bbe.webp@@","RU_♥_J":"@@WOW:datauri:image/webp:games/durak/img/ec0b7779.webp@@","RU_♥_Q":"@@WOW:datauri:image/webp:games/durak/img/d678d529.webp@@","RU_♥_K":"@@WOW:datauri:image/webp:games/durak/img/e3d1a022.webp@@","RU_♥_A":"@@WOW:datauri:image/webp:games/durak/img/2d42c6d3.webp@@","RU_♦_6":"@@WOW:datauri:image/webp:games/durak/img/cb914ea5.webp@@","RU_♦_7":"@@WOW:datauri:image/webp:games/durak/img/e544f0b2.webp@@","RU_♦_8":"@@WOW:datauri:image/webp:games/durak/img/24e0b8ba.webp@@","RU_♦_9":"@@WOW:datauri:image/webp:games/durak/img/a73f39fb.webp@@","RU_♦_10":"@@WOW:datauri:image/webp:games/durak/img/c784cb21.webp@@","RU_♦_J":"@@WOW:datauri:image/webp:games/durak/img/0803379f.webp@@","RU_♦_Q":"@@WOW:datauri:image/webp:games/durak/img/e83467ae.webp@@","RU_♦_K":"@@WOW:datauri:image/webp:games/durak/img/c82185af.webp@@","RU_♦_A":"@@WOW:datauri:image/webp:games/durak/img/ddc0ef25.webp@@","RU_♣_6":"@@WOW:datauri:image/webp:games/durak/img/b443f930.webp@@","RU_♣_7":"@@WOW:datauri:image/webp:games/durak/img/fc43feeb.webp@@","RU_♣_8":"@@WOW:datauri:image/webp:games/durak/img/7059a10c.webp@@","RU_♣_9":"@@WOW:datauri:image/webp:games/durak/img/f67ad7e3.webp@@","RU_♣_10":"@@WOW:datauri:image/webp:games/durak/img/0977e5d0.webp@@","RU_♣_J":"@@WOW:datauri:image/webp:games/durak/img/0f9271bd.webp@@","RU_♣_Q":"@@WOW:datauri:image/webp:games/durak/img/2d28c3f6.webp@@","RU_♣_K":"@@WOW:datauri:image/webp:games/durak/img/236b3cac.webp@@","BY_♠_6":"@@WOW:datauri:image/webp:games/durak/img/7dc370cf.webp@@","BY_♠_7":"@@WOW:datauri:image/webp:games/durak/img/75b1646e.webp@@","BY_♠_8":"@@WOW:datauri:image/webp:games/durak/img/2ff6d1fd.webp@@","BY_♠_9":"@@WOW:datauri:image/webp:games/durak/img/9e875ced.webp@@","BY_♠_10":"@@WOW:datauri:image/webp:games/durak/img/9861a069.webp@@","BY_♠_J":"@@WOW:datauri:image/webp:games/durak/img/5ee06183.webp@@","BY_♠_Q":"@@WOW:datauri:image/webp:games/durak/img/36141202.webp@@","BY_♠_K":"@@WOW:datauri:image/webp:games/durak/img/86fc7eeb.webp@@","BY_♥_6":"@@WOW:datauri:image/webp:games/durak/img/ea88ad57.webp@@","BY_♥_7":"@@WOW:datauri:image/webp:games/durak/img/b7ce3fe3.webp@@","BY_♥_8":"@@WOW:datauri:image/webp:games/durak/img/8e315e69.webp@@","BY_♥_9":"@@WOW:datauri:image/webp:games/durak/img/3e3e0150.webp@@","BY_♥_10":"@@WOW:datauri:image/webp:games/durak/img/d6d22352.webp@@","BY_♥_J":"@@WOW:datauri:image/webp:games/durak/img/6ec23cd9.webp@@","BY_♥_Q":"@@WOW:datauri:image/webp:games/durak/img/f108772d.webp@@","BY_♥_K":"@@WOW:datauri:image/webp:games/durak/img/af5e28ae.webp@@","BY_♥_A":"@@WOW:datauri:image/webp:games/durak/img/942fcaa5.webp@@","BY_♦_6":"@@WOW:datauri:image/webp:games/durak/img/4a4af8b6.webp@@","BY_♦_7":"@@WOW:datauri:image/webp:games/durak/img/5d973609.webp@@","BY_♦_8":"@@WOW:datauri:image/webp:games/durak/img/b129d595.webp@@","BY_♦_9":"@@WOW:datauri:image/webp:games/durak/img/d1aca9c6.webp@@","BY_♦_10":"@@WOW:datauri:image/webp:games/durak/img/21fa1fd0.webp@@","BY_♦_Q":"@@WOW:datauri:image/webp:games/durak/img/08e2d3ef.webp@@","BY_♦_K":"@@WOW:datauri:image/webp:games/durak/img/9ce2cc6e.webp@@","BY_♦_A":"@@WOW:datauri:image/webp:games/durak/img/9633b8f3.webp@@","BY_♣_6":"@@WOW:datauri:image/webp:games/durak/img/a5c34316.webp@@","BY_♣_7":"@@WOW:datauri:image/webp:games/durak/img/6c399560.webp@@","BY_♣_8":"@@WOW:datauri:image/webp:games/durak/img/583fc149.webp@@","BY_♣_9":"@@WOW:datauri:image/webp:games/durak/img/60aabc77.webp@@","BY_♣_J":"@@WOW:datauri:image/webp:games/durak/img/1db14ffd.webp@@","BY_♣_Q":"@@WOW:datauri:image/webp:games/durak/img/a9205318.webp@@","BY_♣_K":"@@WOW:datauri:image/webp:games/durak/img/f0071498.webp@@","BY_♣_A":"@@WOW:datauri:image/webp:games/durak/img/456153ed.webp@@"}</script>
+<script>
+(()=>{'use strict';
+const $=s=>document.getElementById(s),root=$('app');
+const GAME_VERSION='1.1';
+const catalog=JSON.parse($('catalogData').textContent),heroArt=JSON.parse($('heroArtData').textContent);
+const suits=['♠','♥','♦','♣'],ranks=['6','7','8','9','10','J','Q','K','A'];
+const PORTRAITS={"UA": "@@WOW:datauri:image/jpeg:games/durak/img/0e44a042.jpg@@", "RU": "@@WOW:datauri:image/jpeg:games/durak/img/985d2586.jpg@@", "BY": "@@WOW:datauri:image/jpeg:games/durak/img/1db94ea5.jpg@@"};
+const labels={UA:'ЗСУ',RU:'РФ',BY:'Білорусь'},picons={UA:'♆',RU:'Z',BY:'🥔'};
+const EN_CATALOG={"UA":{"♠":{"A":"SSO Operator “Werewolf”","K":"M2 Bradley IFV","Q":"Aerial Reconnaissance Operator","J":"SSO Sniper","10":"Kozak-2 Scout Vehicle","9":"Recon Soldier with a Raid Pack","8":"Special Forces with Thermal Optics","7":"Assault Buggy","6":"Military Search Dog"},"♥":{"A":"Ghost of Kyiv / Air Force","K":"Brigade Commander","Q":"Combat Medic","J":"Infantry Assault Soldier","10":"BTR-4 Bucephalus APC","9":"Casualty Evacuation Vehicle","8":"Trench Infantry","7":"Machine Gunner","6":"Territorial Defence Pickup"},"♦":{"A":"M142 HIMARS Rocket Artillery","K":"2S22 Bohdana Howitzer","Q":"Electronic Warfare Operator","J":"FPV Drone Operator","10":"Panzerhaubitze 2000","9":"Shark Recon Drone","8":"Mortar Crew","7":"Bukovel EW System","6":"Ammunition Supply Truck"},"♣":{"A":"Patriot Air Defence System","K":"Leopard 2 / Abrams Tank","Q":"Anti-Tank Missile Crew","J":"Combat Engineer","10":"Gepard Anti-Aircraft Gun","9":"Armoured Recovery Vehicle","8":"Engineering Breaching Vehicle","7":"Stinger / Igla MANPADS","6":"Armoured Bridge Layer"}},"RU":{"♠":{"A":"Z Special Forces: “Unmatched”","K":"Bunker General","Q":"TV Propagandist","J":"Scout with a Stolen Washing Machine","10":"Tiger Armoured Car with Z","9":"Airborne Troops: “Plan B”","8":"Duct-Taped Optics","7":"Quad Bike Carrying a Fridge","6":"Z Patrol with a Kettle"},"♥":{"A":"Tu-95 and “Three Days”","K":"“Everything Is According to Plan” Commander","Q":"State TV War Correspondent","J":"Conscript in Someone Else’s Helmet","10":"BMP-2 with Logs","9":"Ural Truck with a Washer","8":"Trench Television","7":"Z Machine Gunner","6":"Bukhanka Van with a Fridge"},"♦":{"A":"Iskander: “No Analogues”","K":"TOS-1A and a Cracked Sign","Q":"Orlan Drone Operator","J":"Lancet with Duct Tape","10":"Msta-S and a Samovar","9":"D-30 Stuck in Mud","8":"Drone with a Painted Z","7":"KamAZ with “Secret” Ammunition","6":"Artillery Map: Three Directions"},"♣":{"A":"T-90M “King Grill”","K":"Cruiser Moskva: Underwater","Q":"Train Loaded with Stolen Appliances","J":"Mechanic and the “Repair Kit”","10":"Pantsir-S1 by the Barn","9":"BTR-82A with a Z","8":"The Shed Tank","7":"UR-77: “Genius Invention”","6":"Dragon’s Teeth on Paper"}},"BY":{"♠":{"A":"Potato Marshal","K":"Parade-Step General","Q":"Exercise Secretary","J":"Scout on a Tractor","10":"Armoured Tractor","9":"Paratroopers with Umbrellas","8":"Field Inspection Binoculars","7":"Bicycle Patrol","6":"Field Accordion Player"},"♥":{"A":"Presidential Parade Drum","K":"Potato Reserve Commander","Q":"Field Cook","J":"Soldier with a Bag of Potato Pancakes","10":"Military Exercise Orchestra","9":"Tea Supply Armoured Bus","8":"Trench Converted to a Garden","7":"Kitchen Special Forces","6":"Field Samovar"},"♦":{"A":"Parade Missile Tractor","K":"General with an Exercise Map","Q":"Drone Operator over Beet Fields","J":"FPV Potato","10":"Parade Missile Carrier","9":"Potato Catapult","8":"Tasting Drone","7":"Potato Pancake Supply Truck","6":"Field Radio: Hello?"},"♣":{"A":"“Potato-3000” Super Tank","K":"Chief of the Tractor Troops","Q":"Ceremonial Railway Convoy","J":"Mechanic with a Wrench","10":"Tractor Troops on Exercises","9":"Armoured Car at Inspection","8":"Tank Covered with Potato Netting","7":"Engineering Bridge over a Puddle","6":"Potato Dragon’s Teeth"}}};
+let locale=(new URLSearchParams(window.location.search).get('lang')||'uk').toLowerCase()==='en'?'en':'uk';
+if(!new URLSearchParams(window.location.search).has('lang')){try{locale=localStorage.getItem('war_durak_language_wowVisualPreview')==='en'?'en':'uk';}catch(_){}}
+
+// ---------- text: every dynamic line is built from a template per language ----------
+function plUk(n,one,few,many){const a=Math.abs(n)%100,b=a%10;return a>10&&a<20?many:b===1?one:b>=2&&b<=4?few:many;}
+const cardsUk=n=>n+' '+plUk(n,'карта','карти','карт'),cardsEn=n=>n+' '+(n===1?'card':'cards');
+const LEVEL={uk:{easy:'Курсант',normal:'Боєць',hard:'Тактик'},en:{easy:'Cadet',normal:'Soldier',hard:'Tactician'}};
+const TXT={
+uk:{title:'Військовий дурень — карткова гра v'+GAME_VERSION,heroAria:'Військовий дурень: РФ і Білорусь ліворуч, ЗСУ праворуч',heroAlt:'Банер гри «Військовий дурень»: ліворуч карикатурні військові РФ і Білорусі, праворуч захисник ЗСУ.',
+ settingsAria:'Параметри',statsAria:'Статистика',playersAria:'Учасники партії',navAria:'Меню гри',arenaAria:'Ігрове поле',handAria:'Ваші карти',actionsAria:'Дії',previewAria:'Перегляд карти',close:'Закрити',
+ navNew:'Нова гра',navSettings:'Параметри',navRules:'Правила',navHistory:'Журнал',navStats:'Рахунок',handTitle:'🇺🇦 КАРТИ ЗСУ',
+ statsTitle:'▥ Статистика ЗСУ',wins:'ПЕРЕМОГИ',losses:'ПОРАЗКИ',draws:'НІЧИЇ',clearStats:'Скинути статистику',statsHost:'Результати партій веде застосунок WOW.',statsLocal:'Локальна статистика цього пристрою.',
+ eyebrow:'КЕРУВАННЯ ПАРТІЄЮ',settingsTitle:'⚙ Параметри бою',g1:'01 · Учасники',g2:'02 · Правила',g3:'03 · Складність суперників',g4:'04 · Звук та ефекти',
+ c2b:'1 НА 1',c2s:'ЗСУ проти РФ',c3b:'1 / 1 / 1',c3s:'Кожен за себе',classicB:'ПІДКИДНИЙ',classicS:'Класичний дурень',transferB:'ПЕРЕВІДНИЙ',transferS:'Можна переводити',
+ easyB:'КУРСАНТ',easyS:'Просто',normalB:'БОЄЦЬ',normalS:'Збалансовано',hardB:'ТАКТИК',hardS:'Складно, пам’ятає карти',
+ footnote:'Зміни застосовуються після натискання «ГРАТИ». Першою атакує РФ.',play:'ГРАТИ →',rulesTitle:'📖 Правила',historyTitle:'☷ Журнал ходів',
+ again:'Грати ще',changeLevel:'Змінити рівень',endBouts:'Боїв зіграно',takenLabel:n=>'Разів забирали карти'+(n?' ('+cardsUk(n)+')':''),
+ confirmTitle:'Почати нову партію?',confirmYes:'Так, нова партія',confirmNo:'Продовжити гру',confirmLoss:'Поточну партію буде завершено й зараховано як поразку.',confirmReset:'Поточну партію буде скинуто.',
+ modeHint:(n,m,l)=>(n===3?'1/1/1':'1 на 1')+' · '+(m==='transfer'?'перевідний':'підкидний')+' · '+LEVEL.uk[l],
+ endConfig:(n,m,l)=>(n===3?'1 / 1 / 1':'1 на 1')+' · '+(m==='transfer'?'Перевідний':'Підкидний')+' · '+LEVEL.uk[l],
+ aggrTitle:'РОСІЯ РОЗПОЧИНАЄ АГРЕСІЮ!',aggrDetail:'РФ робить перший хід…',turnYou:'ВАШ ХІД · ЗСУ',turnRU:'ХІД АГРЕСОРА',turnBY:'ХІД БІЛОРУСІ',
+ ph_lead:'Атака',ph_defend:'Захист',ph_toss:'Підкидання карт',st_attack:'Атакує',st_defend:'Захищається',st_toss:'Підкидає',st_out:'Вийшов',st_wait:'Очікує',st_done:'Завершено',
+ inHand:n=>'У руці: '+cardsUk(n),
+ end_win:'ПЕРЕМОГА ЗСУ!',end_lose:'СПРОБУЙ ЩЕ РАЗ!',end_draw:'НІЧИЯ!',
+ det_win:d=>'Дурнем залишилася '+d+'.',det_escape:'ЗСУ першими позбулися карт — ви не дурень.',det_lose:'Дурнем залишилися ЗСУ. Спробуйте ще раз!',det_draw:'Усі позбулися карт одночасно.',det_abandon:'Партію покинуто — зараховано поразку.',
+ gameOver:'Партію завершено',round:(b,n,l)=>'Бій №'+b+' · атак '+n+'/'+l,boutsPlayed:b=>'Зіграно боїв: '+b,
+ deck:n=>'Колода: <b>'+n+'</b> '+plUk(n,'карта','карти','карт'),deckEmpty:'Колода порожня',trumpLabel:'Козир',discard:n=>'відбій '+n,
+ emptyYou:'Очікування · ваш хід',emptyThem:'Очікування · хід суперника',emptyOver:'Партію завершено',
+ open:'не побито',transferSlot:'Перевести',take:'ЗАБРАТИ',transfer:'ПЕРЕВЕСТИ',pass:'БИТО',passTake:'ПАС',
+ hintWait:'⌛ Хід суперника',hintLead:'Торкніться карти або перетягніть її на стіл, щоб атакувати',hintToss:'Підкиньте карту того ж номіналу або натисніть «БИТО»',hintTossTake:'Суперник забирає: підкиньте ще карти того ж номіналу або «ПАС»',
+ hintDefend:'Побийте атаку: торкніться карти або перетягніть її на стіл',hintDefendMulti:'Перетягніть карту на атаку, яку хочете побити, або спершу торкніться атаки на столі',
+ hintTarget:c=>'Оберіть карту, щоб побити '+c,hintChoose:c=>c+': побити (торкніть атаку) чи перевести?',hintNoBeat:c=>'Ця карта не б’є '+c,hintCant:'Цю карту зараз зіграти не можна',hintNoBeater:'Немає карти, щоб побити цю атаку',
+ handHelp:'Утримуйте карту — збільшити',noCards:'Карт не залишилося',
+ log_start:e=>'Росія розпочинає агресію. РФ ходить першою. Козир '+e.trump+'.',log_attack:e=>P(e.p,1)+' атакує '+e.c,log_beat:e=>P(e.p,1)+' б’є '+e.a+' картою '+e.c,
+ log_transfer:e=>P(e.p,1)+' переводить '+e.c+' на '+P(e.to),log_take:e=>P(e.p,1)+' забирає карти',log_toss:e=>P(e.p,1)+' підкидає '+e.c,log_pass:e=>P(e.p,1)+': пас',
+ log_took:e=>P(e.p,1)+' забирає '+cardsUk(e.n),log_discard:e=>'Відбій: '+cardsUk(e.n),log_end:e=>endTitleFor(e)+' '+endDetailFor(e),
+ rules:['<b>Колода:</b> 36 карт від шістки до туза, чотири масті, без джокерів. Роздача — по шість карт. Козир — масть відкритої карти під колодою; її добирають останньою.',
+  '<b>Особливість сюжету:</b> першу атаку кожної партії виконує РФ. Решта правил — звичайний «дурень».',
+  '<b>Атака та захист:</b> нападник кладе карту; захисник б’є старшою картою тієї ж масті або козирем. Козир б’ється лише старшим козирем. Підкидати можна номінали, які вже є на столі: не більше 6 карт за бій (5 у першому бою) і не більше, ніж карт у захисника на початку бою. Якщо непобитих карт кілька, перетягніть свою карту на потрібну атаку або спершу торкніться атаки на столі.',
+  '<b>Відбій або взяти:</b> побиті карти йдуть у відбій. Якщо захисник забирає, інші можуть підкинути карти тих самих номіналів. Добирають до шести: спершу той, хто почав атаку, далі інші нападники, захисник — останнім.',
+  '<b>Перевідний:</b> поки жодну карту не побито, захисник може покласти карту того самого номіналу й перевести атаку на наступного гравця, якщо в того вистачає карт. У грі удвох атака повертається до нападника. Карту, якою можна і побити, і перевести, спершу торкніться, а потім оберіть атаку на столі або «ПЕРЕВЕСТИ».',
+  '<b>1 / 1 / 1:</b> ЗСУ, РФ і Білорусь грають кожен за себе. Коли колода скінчилася, хто першим позбувся карт — виходить із гри переможцем; дурнем лишається останній гравець із картами.',
+  '<b>Ілюстрації:</b> у колоді 36 карт. Кожна має три варіанти малюнка — ЗСУ, РФ і Білорусь (разом 108 ілюстрацій); карта на столі показує малюнок сторони, яка її зіграла.'],
+ version:'Військовий дурень v'+GAME_VERSION+' · 36 карт · підкидний і перевідний · 2–3 учасники'},
+en:{title:'War Durak — card game v'+GAME_VERSION,heroAria:'War Durak: Russia and Belarus on the left, AFU on the right',heroAlt:'War Durak banner: caricatured Russian and Belarusian soldiers on the left, a Ukrainian defender on the right.',
+ settingsAria:'Settings',statsAria:'Statistics',playersAria:'Players',navAria:'Game menu',arenaAria:'Game table',handAria:'Your cards',actionsAria:'Actions',previewAria:'Card preview',close:'Close',
+ navNew:'New game',navSettings:'Settings',navRules:'Rules',navHistory:'Log',navStats:'Score',handTitle:'🇺🇦 AFU CARDS',
+ statsTitle:'▥ AFU statistics',wins:'WINS',losses:'LOSSES',draws:'DRAWS',clearStats:'Reset statistics',statsHost:'Match results are kept by the WOW app.',statsLocal:'Local statistics on this device.',
+ eyebrow:'GAME SETUP',settingsTitle:'⚙ Game settings',g1:'01 · Players',g2:'02 · Rules',g3:'03 · AI difficulty',g4:'04 · Sound and effects',
+ c2b:'1 VS 1',c2s:'AFU vs Russia',c3b:'1 / 1 / 1',c3s:'Free for all',classicB:'THROW-IN',classicS:'Classic Durak',transferB:'TRANSFER',transferS:'Transfers allowed',
+ easyB:'CADET',easyS:'Easy',normalB:'SOLDIER',normalS:'Balanced',hardB:'TACTICIAN',hardS:'Hard, remembers cards',
+ footnote:'Changes apply when you press PLAY. Russia attacks first.',play:'PLAY →',rulesTitle:'📖 Rules',historyTitle:'☷ Move log',
+ again:'Play again',changeLevel:'Change level',endBouts:'Bouts played',takenLabel:n=>'Times you picked up'+(n?' ('+cardsEn(n)+')':''),
+ confirmTitle:'Start a new game?',confirmYes:'Yes, new game',confirmNo:'Keep playing',confirmLoss:'The current game will end and count as a loss.',confirmReset:'The current game will be discarded.',
+ modeHint:(n,m,l)=>(n===3?'1/1/1':'1 vs 1')+' · '+(m==='transfer'?'transfer':'throw-in')+' · '+LEVEL.en[l],
+ endConfig:(n,m,l)=>(n===3?'1 / 1 / 1':'1 vs 1')+' · '+(m==='transfer'?'Transfer':'Throw-in')+' · '+LEVEL.en[l],
+ aggrTitle:'RUSSIA LAUNCHES ITS AGGRESSION!',aggrDetail:'Russia plays first…',turnYou:'YOUR TURN · AFU',turnRU:'AGGRESSOR’S TURN',turnBY:'BELARUS’S TURN',
+ ph_lead:'Attack',ph_defend:'Defence',ph_toss:'Adding cards',st_attack:'Attacking',st_defend:'Defending',st_toss:'Adding cards',st_out:'Out',st_wait:'Waiting',st_done:'Finished',
+ inHand:n=>'In hand: '+cardsEn(n),
+ end_win:'AFU VICTORY!',end_lose:'TRY AGAIN!',end_draw:'DRAW!',
+ det_win:d=>d+' is left as the Durak.',det_escape:'You ran out of cards first — you are not the Durak.',det_lose:'You are left as the Durak. Try again!',det_draw:'Everyone ran out of cards at the same time.',det_abandon:'Game abandoned — counted as a loss.',
+ gameOver:'Game finished',round:(b,n,l)=>'Bout '+b+' · attacks '+n+'/'+l,boutsPlayed:b=>'Bouts played: '+b,
+ deck:n=>'Deck: <b>'+n+'</b> '+(n===1?'card':'cards'),deckEmpty:'Deck is empty',trumpLabel:'Trump',discard:n=>'discard '+n,
+ emptyYou:'Waiting · your turn',emptyThem:'Waiting · opponent’s turn',emptyOver:'Game finished',
+ open:'open',transferSlot:'Transfer',take:'PICK UP',transfer:'TRANSFER',pass:'DONE',passTake:'PASS',
+ hintWait:'⌛ Opponent’s turn',hintLead:'Tap a card or drag it onto the table to attack',hintToss:'Add a card of a rank on the table, or press DONE',hintTossTake:'Opponent is picking up: add more matching cards or PASS',
+ hintDefend:'Beat the attack: tap a card or drag it onto the table',hintDefendMulti:'Drag a card onto the attack you want to beat, or tap that attack first',
+ hintTarget:c=>'Choose a card to beat '+c,hintChoose:c=>c+': beat (tap an attack) or transfer?',hintNoBeat:c=>'This card does not beat '+c,hintCant:'You cannot play this card now',hintNoBeater:'You have no card that beats this attack',
+ handHelp:'Hold a card to enlarge',noCards:'No cards left',
+ log_start:e=>'Russia launches its aggression and plays first. Trump '+e.trump+'.',log_attack:e=>P(e.p,1)+' attacks with '+e.c,log_beat:e=>P(e.p,1)+' beats '+e.a+' with '+e.c,
+ log_transfer:e=>P(e.p,1)+' transfers '+e.c+' to '+P(e.to),log_take:e=>P(e.p,1)+' picks up',log_toss:e=>P(e.p,1)+' adds '+e.c,log_pass:e=>P(e.p,1)+' passes',
+ log_took:e=>P(e.p,1)+' picks up '+cardsEn(e.n),log_discard:e=>'Discarded: '+cardsEn(e.n),log_end:e=>endTitleFor(e)+' '+endDetailFor(e),
+ rules:['<b>Deck:</b> 36 cards from Six to Ace in four suits, no jokers. Everyone is dealt six cards. The trump suit is the suit of the face-up card under the deck; it is drawn last.',
+  '<b>Story rule:</b> Russia makes the first attack of every game. Everything else follows ordinary Durak rules.',
+  '<b>Attack and defence:</b> the attacker plays a card; the defender beats it with a higher card of the same suit or with a trump. A trump can only be beaten by a higher trump. Extra cards must match a rank already on the table: at most 6 per bout (5 in the first bout) and no more than the defender held when the bout began. With several open attacks, drag your card onto the one you want to beat, or tap that attack first.',
+  '<b>Discard or pick up:</b> beaten cards are discarded. If the defender picks up, the others may add cards of matching ranks. Everyone draws back to six: first the player who started the attack, then the other attackers, the defender last.',
+  '<b>Transfer mode:</b> before any card is beaten, the defender may add a card of the same rank to pass the attack to the next player, if that player holds enough cards. With two players the attack goes back to the attacker. For a card that can either beat or transfer, tap it first, then choose an attack on the table or TRANSFER.',
+  '<b>1 / 1 / 1:</b> AFU, Russia and Belarus each play for themselves. Once the deck is empty, whoever runs out of cards first wins and leaves the game; the last player holding cards is the Durak.',
+  '<b>Artwork:</b> the deck has 36 cards. Each card has three illustrated versions — AFU, Russia and Belarus (108 illustrations in total); a card on the table shows the side that played it.'],
+ version:'War Durak v'+GAME_VERSION+' · 36 cards · throw-in and transfer · 2–3 players'}};
+function T(k,...a){const v=TXT[locale][k]??TXT.uk[k];return typeof v==='function'?v(...a):v;}
+function P(i,you){const n=(locale==='en'?['AFU','Russia','Belarus']:['ЗСУ','РФ','Білорусь'])[i];return i===0&&you?n+(locale==='en'?' (you)':' (ви)'):n;}
+function endTitleFor(e){return T('end_'+e.outcome);}
+function endDetailFor(e){if(e.reason==='abandon')return T('det_abandon');if(e.outcome==='win')return e.durak>=0?T('det_win',P(e.durak)):T('det_escape');if(e.outcome==='lose')return T('det_lose');return T('det_draw');}
+function logText(e){const f=TXT[locale]['log_'+e.k]||TXT.uk['log_'+e.k];return f?f(e):'';}
+
+/*<logic>*/
+let game=null,timer=null,epoch=0,hostStats=null,lastFinish=null;
+let score={win:0,loss:0,draw:0};
+try{const x=window.WOW_DEMO?null:JSON.parse(localStorage.getItem(wowScopedKey('war_durak_v03_stats_wowVisualPreview')));if(x&&Object.values(x).every(v=>Number.isInteger(v)&&v>=0)&&Object.keys(score).every(k=>k in x))score=x;}catch(e){}
+function saveScore(){if(window.WOW_DEMO)return;try{localStorage.setItem(wowScopedKey('war_durak_v03_stats_wowVisualPreview'),JSON.stringify(score));}catch(e){}}
+function refreshHostStats(){try{hostStats=wowHost()?.stats(window,'durak')??null;}catch(_){hostStats=null;}}
+function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const n=Math.floor(Math.random()*(i+1));[a[i],a[n]]=[a[n],a[i]];}return a;}
+function r(c){return ranks.indexOf(c.rank)}
+function trump(c){return c.suit===game.trump}
+function value(c){return r(c)+(trump(c)?9:0)}
+// Display order in the hand: by suit, trumps last. Bots use byValue (rank first, trumps kept).
+function ordered(a){return a.slice().sort((x,y)=>(trump(x)-trump(y))||suits.indexOf(x.suit)-suits.indexOf(y.suit)||r(x)-r(y))}
+function byValue(a){return a.slice().sort((x,y)=>value(x)-value(y)||suits.indexOf(x.suit)-suits.indexOf(y.suit))}
+function name(c){return c.rank+c.suit}
+function event(k,data){game.logs.unshift({k,...data});if(game.logs.length>250)game.logs.pop();}
+function active(i){return game.players[i].hand.length>0}
+function remaining(){return game.players.map((_,i)=>i).filter(active)}
+function next(i,include=false){for(let d=include?0:1;d<game.count;d++){const x=(i+d)%game.count;if(active(x))return x;}return -1;}
+function baseArt(suit,rank,n){const k=(r({rank})*4+suits.indexOf(suit));return n===2?(k%2?'RU':'UA'):['UA','RU','BY'][k%3];}
+function deck(n){return shuffle(suits.flatMap(s=>ranks.map(v=>({id:s+'-'+v,suit:s,rank:v,art:baseArt(s,v,n)}))))}
+function cancelBot(){if(timer!==null)clearTimeout(timer);timer=null;epoch++}
+function boutCap(){return game.bouts===0?5:6}
+function tableCards(){return game.round?game.round.pairs.flatMap(p=>p.d?[p.a,p.d]:[p.a]):[]}
+function inProgress(){return !!game&&game.phase!=='over'&&(game.bouts>0||!!game.round?.pairs.length)}
+function boutsPlayed(){return game.bouts+(game.round&&game.round.pairs.length?1:0)}
+let wowMatchToken=null;
+function newGame(){cancelBot();wowMatchToken=wowBegin();const count=Number($('playersCount').value)===3?3:2,mode=$('gameMode').value==='transfer'?'transfer':'classic',difficulty=['easy','normal','hard'].includes($('botLevel').value)?$('botLevel').value:'normal';
+ game={count,mode,difficulty,players:[{faction:'UA',hand:[]},{faction:'RU',hand:[]},...(count===3?[{faction:'BY',hand:[]}]:[])],deck:deck(count),trump:null,discard:[],phase:'lead',attacker:1,round:null,bouts:0,selected:null,target:null,logs:[],outcome:'',endReason:'',durak:-1,endShown:false,
+  known:Array.from({length:count},()=>[]),stats:{taken:0,takenCards:0}};
+ for(let d=0;d<6;d++)for(const p of game.players)p.hand.push(game.deck.pop());
+ game.trump=game.deck[0].suit;game.attacker=1;
+ event('start',{trump:game.trump});
+ beginRound();
+}
+function beginRound(){if(game.phase==='over')return;let a=game.attacker;if(!active(a))a=next(a,true);if(a<0){finishGame();return;}const def=next(a);if(def<0||def===a){finishGame();return;}
+ game.attacker=a;game.round={attacker:a,origAttacker:a,defender:def,pairs:[],limit:Math.min(boutCap(),game.players[def].hand.length),taking:false,passes:0,cursor:0};game.phase='lead';game.selected=null;game.target=null;render();scheduleBot();}
+function removeCard(i,id){const hand=game.players[i].hand,idx=hand.findIndex(c=>c.id===id);if(idx===-1)return null;const c=hand.splice(idx,1)[0];c.art=game.players[i].faction;game.known[i]=game.known[i].filter(k=>k!==id);return c;}
+function openPair(){return game.round?.pairs.find(p=>!p.d)}
+function openPairs(){return game.round?game.round.pairs.filter(p=>!p.d):[]}
+function beats(d,a){return (d.suit===a.suit&&r(d)>r(a)) || (trump(d)&&!trump(a))}
+// Cheapest way (or, with needBest=false, any way) to beat every listed attack with distinct cards. Array aligned with pairs, or null.
+function bestCover(hand,pairs,needBest){
+ const cand=pairs.map(p=>byValue(hand.filter(h=>beats(h,p.a)))),order=pairs.map((_,i)=>i).sort((a,b)=>cand[a].length-cand[b].length);
+ if(cand.some(c=>!c.length))return null;
+ let best=null,bestCost=Infinity,nodes=0;const used=new Set(),pick=new Array(pairs.length);
+ (function go(k,cost){if(++nodes>40000||cost>=bestCost||(!needBest&&best))return;if(k===order.length){bestCost=cost;best=pick.slice();return;}
+  const pi=order[k];for(const h of cand[pi]){if(used.has(h.id))continue;used.add(h.id);pick[pi]=h;go(k+1,cost+value(h)+(trump(h)?6:0));used.delete(h.id);}})(0,0);
+ return best;}
+// Human tap without a target: choose the open attack so that the rest can still be beaten whenever possible.
+function autoPair(c){const x=game.round,open=openPairs(),fits=open.filter(p=>beats(c,p.a));if(fits.length<2)return fits[0]||null;
+ const rest=game.players[x.defender].hand.filter(h=>h.id!==c.id);
+ const ok=fits.filter(p=>bestCover(rest,open.filter(q=>q!==p),false));
+ const pref=p=>(p.a.suit===c.suit?0:100)-value(p.a);
+ return (ok.length?ok:fits).slice().sort((p,q)=>pref(p)-pref(q))[0];}
+function defendablePair(c){return game.round?.pairs.find(p=>!p.d&&beats(c,p.a))||null;}
+function ranksOnTable(){const a=new Set();for(const p of game.round.pairs){a.add(p.a.rank);if(p.d)a.add(p.d.rank)}return a;}
+function canToss(c){return !!game.round&&game.round.pairs.length<game.round.limit&&ranksOnTable().has(c.rank)}
+// Transfer: same rank as every (unbeaten) attack, at most 5/6 cards in the bout, and the next player must hold enough cards.
+function canTransfer(c){if(game.mode!=='transfer'||game.phase!=='defend')return false;const x=game.round;if(!x||!x.pairs.length||x.pairs.some(p=>p.d)||x.pairs.some(p=>p.a.rank!==c.rank)||x.pairs.length+1>boutCap())return false;const n=next(x.defender);return n>=0&&n!==x.defender&&game.players[n].hand.length>=x.pairs.length+1}
+function tossers(){if(!game.round)return [];const round=game.round;const order=[];for(let z=0;z<game.count;z++){const i=(round.attacker+z)%game.count;if(i!==round.defender&&active(i))order.push(i)}return order;}
+function actor(){if(!game||game.phase==='over')return -1;if(game.phase==='lead')return game.attacker;if(game.phase==='defend')return game.round.defender;if(game.phase==='toss'){const a=tossers();return a.length?a[game.round.cursor%a.length]:-1;}return -1;}
+function validHuman(c){if(!game||actor()!==0||!c)return false;if(game.phase==='lead')return true;if(game.phase==='toss')return canToss(c);if(game.phase==='defend')return !!(defendablePair(c)||canTransfer(c));return false;}
+// 3 players: once the deck is empty, a human who runs out of cards while both opponents still hold cards has won — the game ends for them at once.
+function humanEscaped(){return game.count===3&&game.phase!=='over'&&!game.deck.length&&!game.players[0].hand.length&&remaining().length>=2}
+function lead(id){if(game.phase!=='lead'||!game.players[game.attacker].hand.some(c=>c.id===id))return false;const i=game.attacker,c=removeCard(i,id);game.round.pairs.push({a:c,d:null});game.phase='defend';game.selected=null;game.target=null;event('attack',{p:i,c:name(c)});if(i===0&&humanEscaped()){finishGame();return true;}render();scheduleBot();return true;}
+function defend(id,pi){if(game.phase!=='defend')return false;const x=game.round,i=x.defender,c=game.players[i].hand.find(c=>c.id===id);if(!c)return false;
+ const op=Number.isInteger(pi)?x.pairs[pi]:(i===0?autoPair(c):openPair());if(!op||op.d||!beats(c,op.a))return false;
+ removeCard(i,id);op.d=c;game.selected=null;game.target=null;event('beat',{p:i,a:name(op.a),c:name(c)});
+ if(i===0&&humanEscaped()){finishGame();return true;}
+ if(!openPair())startToss();else{render();scheduleBot()}return true;}
+function transfer(id){if(game.phase!=='defend')return false;const x=game.round,i=x.defender,c=game.players[i].hand.find(c=>c.id===id);if(!c||!canTransfer(c))return false;const n=next(i);removeCard(i,id);x.pairs.push({a:c,d:null});x.attacker=i;x.defender=n;
+ x.limit=Math.min(boutCap(),game.players[n].hand.length);x.cursor=0;x.passes=0;game.selected=null;game.target=null;event('transfer',{p:i,c:name(c),to:n});
+ if(i===0&&humanEscaped()){finishGame();return true;}render();scheduleBot();return true;}
+function take(){if(game.phase!=='defend'||!openPair())return false;game.round.taking=true;game.selected=null;game.target=null;event('take',{p:game.round.defender});startToss();return true;}
+function startToss(){game.phase='toss';game.round.passes=0;game.round.cursor=0;if(game.round.pairs.length>=game.round.limit||tossers().length===0){closeRound();return;}render();scheduleBot();}
+function toss(id){if(game.phase!=='toss')return false;const i=actor(),c=game.players[i]?.hand.find(c=>c.id===id);if(!c||!canToss(c))return false;removeCard(i,id);game.round.pairs.push({a:c,d:null});game.selected=null;game.target=null;event('toss',{p:i,c:name(c)});
+ if(i===0&&humanEscaped()){finishGame();return true;}
+ if(!game.round.taking){game.phase='defend';render();scheduleBot();return true;}
+ game.round.passes=0;const remainingTossers=tossers();if(!remainingTossers.length||game.round.pairs.length>=game.round.limit){closeRound();return true;}const nextTosser=remainingTossers.find(j=>(j-game.round.attacker+game.count)%game.count>(i-game.round.attacker+game.count)%game.count)??remainingTossers[0];game.round.cursor=remainingTossers.indexOf(nextTosser);render();scheduleBot();return true;}
+function pass(){if(game.phase!=='toss')return false;const all=tossers();if(!all.length){closeRound();return true;}const who=actor();game.round.cursor++;game.round.passes++;if(who===0)event('pass',{p:0});if(game.round.passes>=all.length){closeRound();return true;}render();scheduleBot();return true;}
+function closeRound(){const round=game.round;if(!round)return;const cards=tableCards();
+ if(round.taking){game.players[round.defender].hand.push(...cards);game.known[round.defender].push(...cards.map(c=>c.id));if(round.defender===0){game.stats.taken++;game.stats.takenCards+=cards.length;}event('took',{p:round.defender,n:cards.length});}
+ else{game.discard.push(...cards);event('discard',{n:cards.length});}
+ // Draw back to six: the player who started the bout first, then the others clockwise, the defender last.
+ const first=round.origAttacker??round.attacker,order=[];for(let d=0;d<game.count;d++){const i=(first+d)%game.count;if(i!==round.defender)order.push(i)}order.push(round.defender);
+ for(const i of order)while(game.deck.length&&game.players[i].hand.length<6)game.players[i].hand.push(game.deck.pop());
+ const attackNext=round.taking?next(round.defender):active(round.defender)?round.defender:next(round.defender);game.bouts++;game.round=null;game.selected=null;game.target=null;
+ if(game.deck.length===0&&(remaining().length<=1||humanEscaped())){finishGame();return;}
+ if(attackNext<0){finishGame();return;}
+ game.attacker=attackNext;game.phase='lead';beginRound();}
+function resultDetails(reason){return {v:1,reason:reason==='abandon'?'abandon':'normal',level:game.difficulty,mode:game.mode,players:game.count,taken:game.stats.taken,bouts:boutsPlayed()};}
+function finishGame(reason){cancelBot();if(game.phase==='over')return;const rest=remaining();reason=reason==='abandon'?'abandon':'normal';
+ game.phase='over';game.selected=null;game.target=null;game.endReason=reason;game.durak=-1;
+ if(reason==='abandon')game.outcome='lose';
+ else if(!game.players[0].hand.length){game.outcome=rest.length?'win':'draw';game.durak=rest.length===1?rest[0]:-1;}
+ else if(rest.length===1){game.outcome='lose';game.durak=0;}
+ else game.outcome='draw';
+ score[game.outcome==='lose'?'loss':game.outcome]++;saveScore();
+ const details=resultDetails(reason),result=game.outcome==='lose'?'loss':game.outcome,token=wowMatchToken;wowMatchToken=null;
+ lastFinish={result,details,status:token?wowFinish(token,result,details):'no-token'};
+ refreshHostStats();
+ event('end',{outcome:game.outcome,reason,durak:game.durak});render();}
+// ---- opponents ----
+// Public knowledge only: own hand, discard, table, the face-up trump card and cards seen picked up. Never other hands or the deck order.
+function possibleFor(me,p){const ex=new Set([...game.players[me].hand.map(c=>c.id),...game.discard.map(c=>c.id),...tableCards().map(c=>c.id)]);if(game.deck.length)ex.add(game.deck[0].id);
+ game.known.forEach((ids,q)=>{if(q!==p)ids.forEach(id=>ex.add(id))});
+ return suits.flatMap(s=>ranks.map(v=>s+'-'+v)).filter(id=>!ex.has(id)).map(id=>{const k=id.indexOf('-');return {id,suit:id.slice(0,k),rank:id.slice(k+1)};});}
+function hardLead(i,h){const def=game.round.defender,poss=possibleFor(i,def),known=new Set(game.known[def]),kc=poss.filter(c=>known.has(c.id));let best=null,bs=Infinity;
+ for(const c of h){let s=value(c);if(trump(c))s+=game.deck.length?8:1;const dup=h.filter(x=>x.rank===c.rank).length;if(!trump(c))s-=(dup-1)*1.6;
+  if(!poss.some(x=>beats(x,c)))s-=game.deck.length?3:9;else if(kc.length&&!kc.some(x=>beats(x,c))&&game.deck.length<=6)s-=1.5;
+  if(s<bs){bs=s;best=c;}}
+ return best;}
+function bestBotLead(i){const h=byValue(game.players[i].hand);if(!h.length)return null;const non=h.filter(c=>!trump(c));
+ if(game.difficulty==='easy')return h[Math.floor(Math.random()*Math.min(h.length,4))];
+ if(game.difficulty==='hard')return hardLead(i,h);
+ return non[0]||h[0];}
+function bestBotDefense(i){const x=game.round,lvl=game.difficulty,hand=game.players[i].hand,open=openPairs();if(!open.length){startToss();return;}
+ const tr=byValue(hand.filter(canTransfer))[0];
+ if(lvl==='easy'){const p=open[0],b=byValue(hand.filter(h=>beats(h,p.a)))[0];
+  if(tr&&(!b||trump(b))&&Math.random()<.5){transfer(tr.id);return;}
+  if(!b||Math.random()<.17){take();return;}
+  defend(b.id,x.pairs.indexOf(p));return;}
+ const cover=bestCover(hand,open,lvl==='hard');
+ if(tr){let go=!cover||(cover.some(trump)&&!trump(tr));
+  if(!go&&lvl==='normal'&&Math.random()<.2)go=true;
+  if(!go&&lvl==='hard'&&!trump(tr))go=true;
+  if(go){transfer(tr.id);return;}}
+ if(!cover){take();return;}
+ if(lvl==='hard'&&game.deck.length>8&&x.pairs.length<=2&&open.every(p=>!trump(p.a)&&r(p.a)<=3)&&cover.some(c=>trump(c)&&r(c)>=5)){take();return;}
+ defend(cover[0].id,x.pairs.indexOf(open[0]));}
+function bestBotToss(i){const x=game.round,lvl=game.difficulty,avail=byValue(game.players[i].hand.filter(canToss));let pool=avail.filter(c=>!trump(c));if(!pool.length&&!game.deck.length)pool=avail;
+ if(lvl==='hard'){const poss=possibleFor(i,x.defender),late=game.deck.length<=4,safe=c=>!poss.some(p=>beats(p,c));
+  pool=(late&&!x.taking?avail:pool).filter(c=>x.taking?(late||r(c)<=5):true).sort((a,b)=>(safe(b)-safe(a))||value(a)-value(b));
+  if(pool[0]){toss(pool[0].id);return;}pass();return;}
+ const c=pool[0],p=x.taking?(lvl==='easy'?.6:.93):(lvl==='easy'?.42:.72);if(c&&Math.random()<p){toss(c.id);return;}pass();}
+function scheduleBot(){if(timer!==null)clearTimeout(timer);timer=null;const i=actor();if(i<0){if(game&&game.phase==='toss'&&game.round)closeRound();return;}if(i===0||game.phase==='over')return;const stamp=epoch;timer=setTimeout(()=>{timer=null;if(stamp!==epoch||!game||game.phase==='over')return;const n=actor();if(n<1)return;if(game.phase==='lead'){const c=bestBotLead(n);if(c)lead(c.id);}else if(game.phase==='defend')bestBotDefense(n);else if(game.phase==='toss')bestBotToss(n);},game.difficulty==='easy'?670:520);}
+/*</logic>*/
+function sceneSvg(v,side,rank,suit){
+ const images=Object.keys(heroArt).filter(k=>k.startsWith(side+'_'));const ix=(r({rank})+suits.indexOf(suit)*2+(side==='BY'?2:0))%images.length;
+ return `<span class="proxy-paint" style="background-image:url('${heroArt[images[ix]]}')"><span class="proxy-emblem">${escapeHtml(v.icon)}</span><span class="proxy-insignia">${side==='RU'?'Z':'✦'}</span></span>`;}
+/*<human>*/
+// target: undefined = tap (ambiguous card is selected first), pair index = beat that attack, 'auto' = beat (auto-chosen attack), 'transfer'.
+function playHumanCard(id,target){if(!game||actor()!==0)return false;const c=game.players[0].hand.find(x=>x.id===id);if(!c||!validHuman(c))return false;
+ if(game.phase==='lead')return lead(id);
+ if(game.phase==='toss')return toss(id);
+ if(game.phase!=='defend')return false;
+ const canB=!!defendablePair(c),canT=canTransfer(c);
+ if(target==='transfer')return canT?transfer(id):false;
+ if(Number.isInteger(target)){const p=game.round.pairs[target];return p&&!p.d&&beats(c,p.a)?defend(id,target):false;}
+ if(target===undefined&&Number.isInteger(game.target)){const p=game.round.pairs[game.target];if(p&&!p.d)return beats(c,p.a)?defend(id,game.target):false;}
+ if(target===undefined&&canB&&canT&&game.selected!==id){game.selected=id;render();return 'selected';}
+ if(canB)return defend(id);
+ return canT?transfer(id):false;}
+function handleAction(a){if(!game)return false;if(a==='restart'){requestNewGame();return true;}if(a==='level'){openSettings();return true;}if(actor()!==0)return false;
+ if(a==='transfer'){const h=game.players[0].hand,sel=h.find(c=>c.id===game.selected&&canTransfer(c)),c=sel||byValue(h.filter(canTransfer))[0];return c?transfer(c.id):false;}
+ if(a==='take')return take();if(a==='pass')return pass();return false;}
+/*</human>*/
+
+// ---------- rendering ----------
+function cardTitle(side,suit,rank){return locale==='en'?EN_CATALOG[side][suit][rank]:catalog[side][suit][rank].title;}
+function sideName(s){return locale==='en'?{UA:'AFU',RU:'Russia',BY:'Belarus'}[s]:labels[s];}
+function faceCard(c,side,o={}){const s=side||c.art,v=catalog[s][c.suit][c.rank],art=heroArt[s+'_'+c.suit+'_'+c.rank],title=cardTitle(s,c.suit,c.rank),tag=o.tag||'span';
+ const scene=art?`<img src="${art}" alt="" draggable="false">`:sceneSvg(v,s,c.rank,c.suit);
+ const at=[`class="card ${s.toLowerCase()} ${['♥','♦'].includes(c.suit)?'red':''} ${o.cls||''}"`,`data-preview="${s}|${c.suit}|${escapeHtml(c.rank)}"`,`aria-label="${escapeHtml(o.label||name(c)+', '+title)}"`];
+ if(tag==='button')at.push('type="button"','draggable="false"');else at.push('role="img"');
+ if(o.cardid)at.push(`data-cardid="${escapeHtml(o.cardid)}"`);if(o.disabled)at.push('aria-disabled="true"');
+ const tagLabel=locale==='en'?(s==='UA'?'✦ AFU':s==='RU'?'Z · RUSSIA':'✦ BELARUS'):(s==='UA'?'✦ ЗСУ':s==='RU'?'Z · РФ':'✦ БІЛОРУСЬ');
+ return `<${tag} ${at.join(' ')}><span class="cardframe"><span class="cardrank">${escapeHtml(c.rank)}<br>${c.suit}</span><span class="cardscene">${scene}</span><span class="cardtag">${tagLabel}</span><span class="cardlabel">${escapeHtml(title)}</span></span></${tag}>`;}
+function humanDefending(){return !!game&&game.phase==='defend'&&actor()===0}
+function playerStatus(i,a){if(game.phase==='over')return 'done';if(game.phase==='lead'&&game.attacker===i)return 'attack';if(game.phase==='defend'&&game.round.defender===i)return 'defend';if(game.phase==='toss'&&a===i)return 'toss';if(!active(i)&&!game.deck.length)return 'out';return 'wait';}
+function renderPlayers(){const a=actor(),order=game.count===3?[1,2,0]:[1,0];const el=$('players');el.style.setProperty('--np',game.count);
+ el.innerHTML=order.map(i=>{const p=game.players[i],st=playerStatus(i,a);return `<div class="player ${p.faction.toLowerCase()} ${i===a?'current':''} ${st==='out'?'out':''}"><div class="portrait"><img src="${PORTRAITS[p.faction]}" alt=""><span class="portrait-mark">${picons[p.faction]}</span></div><div class="person"><strong>${escapeHtml(P(i,true))}</strong><small>${T('st_'+st)}</small></div><span class="n" aria-label="${escapeHtml(T('inHand',p.hand.length))}">▤ ${p.hand.length}<i class="turn-led"></i></span></div>`;}).join('');}
+let wowSeen=new Set();
+function renderTable(){const core=$('tablecore'),pairs=game.round?.pairs||[];
+ if(!pairs.length){wowSeen.clear();core.innerHTML=`<div class="empty-table"><span class="suits">♠ ♥ ♦ ♣</span>${escapeHtml(game.phase==='over'?T('emptyOver'):actor()===0?T('emptyYou'):T('emptyThem'))}</div>`;return;}
+ const mine=humanDefending(),sel=mine&&game.selected?game.players[0].hand.find(c=>c.id===game.selected):null;
+ const xfer=mine&&game.mode==='transfer'&&game.players[0].hand.some(canTransfer);
+ const html=pairs.map((p,i)=>{const open=!p.d,tgt=mine&&open,cls=['pair',open?'open':'',tgt?'targetable':'',tgt&&game.target===i?'targeted':'',tgt&&sel&&beats(sel,p.a)?'can-cover':''].join(' ');
+  const enter=c=>wowSeen.has(c.id)?'':' wow-arrive';
+  return `<div class="${cls}" data-pair="${i}"${tgt?` role="button" tabindex="0" aria-label="${escapeHtml(name(p.a)+' · '+T('open'))}"`:''}>${faceCard(p.a,p.a.art,{cls:'small'+enter(p.a)})}${p.d?faceCard(p.d,p.d.art,{cls:'small'+enter(p.d)}):''}</div>`;}).join('');
+ const slot=xfer?`<div class="xfer-slot${sel&&canTransfer(sel)?' armed':''}" data-xfer="1" role="button" tabindex="0" aria-label="${escapeHtml(T('transfer'))}"><b>↪</b>${escapeHtml(T('transferSlot'))}</div>`:'';
+ core.innerHTML=`<div class="table-pairs">${html}${slot}</div>`;wowSeen=new Set(tableCards().map(c=>c.id));}
+function renderHand(){const hand=ordered(game.players[0].hand),wrap=$('userHand');
+ wrap.innerHTML=hand.length?hand.map(c=>{const ok=validHuman(c);return faceCard(c,'UA',{tag:'button',cardid:c.id,disabled:!ok,cls:(ok?'selectable':'blocked')+(game.selected===c.id?' selected':'')});}).join(''):`<span class="empty-hand">${escapeHtml(T('noCards'))}</span>`;
+ $('handCount').textContent='('+hand.length+')';$('handNote').textContent=game.phase==='over'?'':T('handHelp');}
+function renderDeck(){const n=game.deck.length;$('deckLine').innerHTML=n?T('deck',n):escapeHtml(T('deckEmpty'));$('deckCountBig').textContent=n||'';$('trumpLabel').textContent=T('trumpLabel');
+ $('trump').textContent=game.trump;$('trump').classList.toggle('black',game.trump==='♣'||game.trump==='♠');$('discardLine').textContent=T('discard',game.discard.length);
+ $('deckPile').classList.toggle('empty',!n);$('trumpCard').innerHTML=n?faceCard(game.deck[0],game.deck[0].art,{label:(locale==='en'?'Trump card: ':'Козирна карта: ')+name(game.deck[0])}):'';
+ $('logText').textContent=game.logs.slice(0,2).map(logText).join(' · ');}
+let flash=null;
+function hintText(){const a=actor(),p=game.phase;if(a!==0)return T('hintWait');if(p==='lead')return T('hintLead');if(p==='toss')return game.round.taking?T('hintTossTake'):T('hintToss');
+ const sel=game.selected&&game.players[0].hand.find(c=>c.id===game.selected);if(sel)return T('hintChoose',name(sel));
+ if(Number.isInteger(game.target)&&game.round.pairs[game.target])return T('hintTarget',name(game.round.pairs[game.target].a));
+ return openPairs().length>1?T('hintDefendMulti'):T('hintDefend');}
+function button(action,icon,label,enabled,cls='',sfx=''){return `<button type="button" class="action ${cls}" data-action="${action}" ${enabled?'':'disabled'}><span class="icon" aria-hidden="true">${icon}</span><span>${escapeHtml(label)}${sfx?` <span class="sfx">${escapeHtml(sfx)}</span>`:''}</span></button>`}
+function renderActions(){const my=actor()===0,p=game.phase;let h='';
+ if(p==='over')h=button('restart','⟳',T('again'),true,'main wide')+button('level','★',T('changeLevel'),true);
+ else{const f=flash&&flash.until>Date.now()?flash.text:null;h=`<div class="move-hint${f?' flash':''}" id="moveHint" aria-live="polite">${escapeHtml(f||hintText())}</div>`;
+  if(p==='defend'&&game.mode==='transfer'){const sel=game.players[0].hand.find(c=>c.id===game.selected&&canTransfer(c));h+=button('transfer','↪',T('transfer'),my&&game.players[0].hand.some(canTransfer),'',sel?name(sel):'');}
+  if(p==='defend')h+=button('take','✋',T('take'),my);
+  if(p==='toss')h+=button('pass','✓',game.round.taking?T('passTake'):T('pass'),my,'main');}
+ $('actions').innerHTML=h;}
+function renderNotice(){const a=actor(),el=$('aggression');let cls='active',title,detail,sym=a===0?'♆':a===2?'🥔':'Z';
+ if(game.phase==='over'){cls=game.outcome;title=endTitleFor(game);detail=endDetailFor({outcome:game.outcome,reason:game.endReason,durak:game.durak});sym=game.outcome==='win'?'♆':game.outcome==='lose'?'✖':'✦';}
+ else if(game.bouts===0&&a===1&&!game.round?.pairs.length){cls='';title=T('aggrTitle');detail=T('aggrDetail');}
+ else{title=a===0?T('turnYou'):game.players[a]?.faction==='RU'?T('turnRU'):T('turnBY');detail=T('ph_'+game.phase);}
+ el.className='aggression '+cls;$('alertSymbol').textContent=sym;$('alertHeading').textContent=title;$('alertDetail').textContent=detail;
+ $('statusText').textContent=game.phase==='over'?T('gameOver'):logText(game.logs[0]||{k:''});
+ $('roundNote').textContent=game.round&&game.phase!=='over'?T('round',game.bouts+1,game.round.pairs.length,game.round.limit):T('boutsPlayed',boutsPlayed());
+ $('navSettingsHint').textContent=T('modeHint',game.count,game.mode,game.difficulty);}
+function renderStats(){const d=hostStats||score;$('winsCount').textContent=d.win;$('lossesCount').textContent=d.loss;$('drawsCount').textContent=d.draw;$('clearStats').hidden=!!hostStats;$('statsNote').textContent=hostStats?T('statsHost'):T('statsLocal');}
+function render(){if(!game)return;renderNotice();renderPlayers();renderTable();renderHand();renderDeck();renderActions();
+ wowTable.update({language:locale,deck:game.deck.length,discard:game.discard.length,pairs:(game.round?.pairs||[]).map(p=>({attack:{id:p.a.id,rank:p.a.rank,suit:p.a.suit},defense:p.d?{id:p.d.id,rank:p.d.rank,suit:p.d.suit}:null}))});
+ renderStats();if(!$('historyPanel').hidden)renderHistory();queueLayout();notifyHost('STATE');maybeShowEnd();}
+function renderHistory(){$('historyList').innerHTML=game.logs.map((e,i)=>`<li><b>${game.logs.length-i}.</b> ${escapeHtml(logText(e))}</li>`).join('');}
+function flashHint(text){flash={text,until:Date.now()+1800};renderActions();setTimeout(()=>{if(flash&&flash.until<=Date.now()){flash=null;if(game)renderActions();}},1850);}
+
+// ---------- end of game, confirmation, settings ----------
+let endTimer=null;
+function maybeShowEnd(){if(game.phase!=='over'||game.endShown||game.endReason==='abandon')return;game.endShown=true;const g=game;clearTimeout(endTimer);endTimer=setTimeout(()=>{if(game===g)showEnd();},500);}
+function showEnd(){const g=game;$('endDialog').className='modal end-dialog '+g.outcome;$('endSymbol').textContent=g.outcome==='win'?'🏆':g.outcome==='lose'?'🃏':'🤝';
+ $('endTitle').textContent=endTitleFor(g);$('endDetail').textContent=endDetailFor({outcome:g.outcome,reason:g.endReason,durak:g.durak});$('endConfig').textContent=T('endConfig',g.count,g.mode,g.difficulty);
+ $('endBouts').textContent=boutsPlayed();$('endTaken').textContent=g.stats.taken;$('endTakenLabel').textContent=T('takenLabel',g.stats.takenCards);
+ hidePanels();$('endDialog').hidden=false;try{$('endAgain').focus({preventScroll:true});}catch(_){}}
+function hideEnd(){clearTimeout(endTimer);$('endDialog').hidden=true;}
+let confirmAction=null;
+function confirmNewGame(onYes){const loss=!!game&&game.phase!=='over'&&game.bouts>=1;$('confirmBody').textContent=loss?T('confirmLoss'):T('confirmReset');confirmAction=onYes;$('confirmDialog').hidden=false;try{$('confirmNo').focus({preventScroll:true});}catch(_){}}
+function closeConfirm(){$('confirmDialog').hidden=true;confirmAction=null;}
+// Leaving a running game: after the first finished bout it counts as a loss (reason 'abandon').
+function abandonCurrent(){if(game&&game.phase!=='over'&&game.bouts>=1)finishGame('abandon');}
+// Called by the host app when the player leaves the durak screen mid-game.
+window.wowLeaveGame=()=>{try{abandonCurrent()}catch(e){}};
+function restartGame(){abandonCurrent();hideEnd();hidePanels();newGame();}
+function requestNewGame(){if(inProgress())confirmNewGame(restartGame);else restartGame();}
+let pending=null;const CFG=['playersCount','gameMode','botLevel'];
+function currentCfg(){return Object.fromEntries(CFG.map(k=>[k,$(k).value]));}
+function updateChoices(){const cfg=pending||currentCfg();document.querySelectorAll('[data-choice]').forEach(b=>{const yes=cfg[b.dataset.choice]===b.dataset.value;b.classList.toggle('picked',yes);b.setAttribute('aria-pressed',String(yes));});}
+function openSettings(){pending=currentCfg();updateChoices();hideEnd();showPanel('settingsPanel');}
+function applySettings(){const cfg=pending||currentCfg(),changed=CFG.some(k=>$(k).value!==cfg[k]);const go=()=>{for(const k of CFG)$(k).value=cfg[k];pending=null;restartGame();};
+ if(!game||game.phase==='over'){go();return;}
+ if(!changed){pending=null;hidePanels();return;}
+ if(inProgress())confirmNewGame(go);else go();}
+const PANELS=['settingsPanel','rulesPanel','historyPanel','statistics'];
+function hidePanels(){for(const id of PANELS)$(id).hidden=true;pending=null;}
+function showPanel(id){for(const p of PANELS)if(p!==id)$(p).hidden=true;$(id).hidden=false;if(id==='historyPanel')renderHistory();if(id==='statistics')renderStats();try{$(id).querySelector('.closer').focus({preventScroll:true});}catch(_){}}
+function togglePanel(id){if(!$(id).hidden){hidePanels();return;}if(id==='settingsPanel'){openSettings();return;}showPanel(id);}
+
+// ---------- language ----------
+function localizeStatic(){const html=document.documentElement;html.lang=locale;document.title=T('title');
+ document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=T(el.dataset.i18n);});
+ document.querySelectorAll('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',T(el.dataset.i18nAria));});
+ $('heroArt').alt=T('heroAlt');$('rulesBody').innerHTML=T('rules').map(p=>`<p>${p}</p>`).join('');$('versionLine').textContent=T('version');
+ $('langUk').setAttribute('aria-pressed',String(locale==='uk'));$('langEn').setAttribute('aria-pressed',String(locale==='en'));}
+function gameState(){return game?{version:GAME_VERSION,language:locale,mode:game.mode,players:game.count,difficulty:game.difficulty,phase:game.phase,turn:actor(),deck:game.deck.length,trump:game.trump,hands:game.players.map(x=>x.hand.length),round:game.bouts+1,outcome:game.outcome||null}:null;}
+function notifyHost(type){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'WAR_DURAK_'+type,state:gameState()},'*');}catch(_){}}
+function setLanguage(lang){if(!['uk','en'].includes(lang))return false;locale=lang;try{if(!window.WOW_DEMO)localStorage.setItem('war_durak_language_wowVisualPreview',locale);}catch(_){}
+ localizeStatic();render();if(!$('endDialog').hidden)showEnd();notifyHost('LANGUAGE');return true;}
+
+// ---------- layout: everything fits the viewport, no page scrolling ----------
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let layoutFrame=0;
+function queueLayout(){if(layoutFrame)cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;applyLayout();});}
+function applyLayout(){const w=innerWidth,h=innerHeight,html=document.documentElement,st=root.style;
+ const wide=w>=600&&w/h>=1.15,hero=wide?h>=700:h>=860&&h/w>=1.5;
+ html.classList.toggle('lay-wide',wide);html.classList.toggle('lay-short',wide&&h<=420);html.classList.toggle('lay-tall',!wide);html.classList.toggle('hero-on',hero);
+ const foot=document.querySelector('.field-foot');if(wide&&foot.parentElement!==document.querySelector('.side'))document.querySelector('.side').insertBefore(foot,document.querySelector('.nav'));else if(!wide&&foot.parentElement!==document.querySelector('.arena'))document.querySelector('.arena').append(foot);
+ st.setProperty('--heroh',Math.round(wide?clamp(h*.12,72,112):Math.min(w*445/1640,h*.12,124))+'px');
+ st.setProperty('--handh',Math.round(wide?clamp(h*.27,92,232):clamp(h*.2,104,232))+'px');
+ st.setProperty('--sidew',Math.round(clamp(w*.26,220,300))+'px');
+ layoutHand();layoutTable();}
+function layoutHand(){const wrap=$('userHand'),cards=[...wrap.querySelectorAll('.card')],n=cards.length;if(!n)return;
+ const cs=getComputedStyle(wrap),H=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),W=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+ let cw=Math.min(H*.69,150),ov=n>1&&n*cw>W?(n*cw-W)/(n-1):0;
+ const rows=n>6&&cw-ov<Math.max(24,cw*.3);
+ wrap.classList.toggle('rows',rows);
+ if(rows){const m=Math.ceil(n/2),off=.4,ch=H/(1+off);cw=Math.min(ch*.69,150);ov=m>1&&m*cw>W?(m*cw-W)/(m-1):0;const step=cw-ov,padT=parseFloat(cs.paddingTop),padL=parseFloat(cs.paddingLeft);
+  cards.forEach((c,i)=>{const row=i<m?0:1,col=row?i-m:i,cnt=row?n-m:m,x0=padL+(W-(cnt-1)*step-cw)/2;c.style.zIndex=String((row+1)*40+col);c.style.setProperty('--card-left',(x0+col*step)+'px');c.style.setProperty('--card-top',(padT+row*ch*off)+'px');});}
+ else cards.forEach((c,i)=>{c.style.zIndex=String(i+1);});
+ wrap.style.setProperty('--cardw',cw+'px');wrap.style.setProperty('--overlap',ov+'px');wrap.classList.toggle('small-cards',cw<80);wrap.classList.toggle('tight',cw-ov<cw*.72);}
+function layoutTable(){const core=$('tablecore'),tp=core.querySelector('.table-pairs');if(!tp)return;const n=tp.children.length;if(!n)return;
+ const W=core.clientWidth-16,H=core.clientHeight-10,max=clamp(Math.min(W,H)*.42,52,118);let best=null;
+ for(let cols=1;cols<=Math.min(6,n);cols++){const rows=Math.ceil(n/cols),cw=Math.min((W/cols-10)/1.52,(H/rows-8-14)/1.62,max);if(!best||cw>best.cw+.5)best={cols,cw};}
+ tp.style.setProperty('--tcols',best.cols);tp.style.setProperty('--tcw',Math.max(30,Math.floor(best.cw))+'px');}
+addEventListener('resize',queueLayout,{passive:true});try{visualViewport?.addEventListener('resize',queueLayout,{passive:true});}catch(_){}
+try{if(typeof ResizeObserver==='function')new ResizeObserver(queueLayout).observe(root);}catch(_){}
+
+// ---------- input: tap, drag onto a specific attack / transfer slot, long-press preview ----------
+let suppressClickUntil=0,dragInfo=null,pressTimer=null,press=null,inspectOpen=false;
+function cardClicked(id){if(!game)return;const c=game.players[0].hand.find(x=>x.id===id);if(!c)return;const res=playHumanCard(id);
+ if(res===false&&actor()===0){if(Number.isInteger(game.target)&&game.round?.pairs[game.target]&&game.phase==='defend')flashHint(T('hintNoBeat',name(game.round.pairs[game.target].a)));else flashHint(T('hintCant'));}}
+function pairClicked(i){if(!humanDefending())return;const p=game.round.pairs[i];if(!p||p.d)return;const sel=game.selected&&game.players[0].hand.find(c=>c.id===game.selected);
+ if(sel&&beats(sel,p.a)){playHumanCard(sel.id,i);return;}
+ game.selected=null;game.target=game.target===i?null:i;render();if(game.target===i&&!game.players[0].hand.some(c=>beats(c,p.a)))flashHint(T('hintNoBeater'));}
+function xferClicked(){if(!humanDefending())return;handleAction('transfer');}
+function dropTarget(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;const pr=el.closest('#tablecore [data-pair]');if(pr)return {pair:+pr.dataset.pair,el:pr};const xf=el.closest('#tablecore [data-xfer]');if(xf)return {xfer:true,el:xf};if(el.closest('#tablecore'))return {table:true};return null;}
+function clearDropMarks(){document.querySelectorAll('.drop-hover').forEach(e=>e.classList.remove('drop-hover'));$('tablecore').classList.remove('drop-ready');}
+function cleanupDrag(){if(!dragInfo)return;dragInfo.ghost?.remove();clearDropMarks();dragInfo=null;}
+function clearPress(){press=null;if(pressTimer!==null){clearTimeout(pressTimer);pressTimer=null;}}
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;const pv=e.target.closest('[data-preview]');
+ if(pv&&!pv.closest('#cardInspect')){clearPress();const key=pv.dataset.preview;press={x:e.clientX,y:e.clientY};pressTimer=setTimeout(()=>{pressTimer=null;press=null;if(!dragInfo||!dragInfo.moved){cleanupDrag();inspectCard(key);}},520);}
+ const btn=e.target.closest('#userHand [data-cardid]');if(!btn||!game||actor()!==0)return;const c=game.players[0].hand.find(x=>x.id===btn.dataset.cardid);if(!validHuman(c))return;
+ dragInfo={id:c.id,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,pointerId:e.pointerId,source:btn,ghost:null,moved:false};try{btn.setPointerCapture(e.pointerId);}catch(_){}});
+document.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>9)clearPress();const d=dragInfo;if(!d||d.pointerId!==e.pointerId)return;d.x=e.clientX;d.y=e.clientY;if(!d.moved&&Math.hypot(d.x-d.startX,d.y-d.startY)<10)return;
+ if(!d.moved){d.moved=true;clearPress();}if(e.cancelable)e.preventDefault();
+ if(!d.ghost){const g=d.source.cloneNode(true);g.removeAttribute('data-cardid');g.removeAttribute('data-preview');g.classList.add('drag-ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);d.ghost=g;}
+ const b=d.ghost.getBoundingClientRect();d.ghost.style.left=(d.x-b.width/2)+'px';d.ghost.style.top=(d.y-b.height*.8)+'px';
+ clearDropMarks();const t=dropTarget(d.x,d.y),c=game.players[0].hand.find(x=>x.id===d.id);let ok=false;
+ if(t?.pair!==undefined){const p=game.round?.pairs[t.pair];ok=!!(p&&!p.d&&c&&game.phase==='defend'&&beats(c,p.a))||(game.phase!=='defend');if(ok&&game.phase==='defend')t.el.classList.add('drop-hover');}
+ else if(t?.xfer){ok=!!c&&canTransfer(c);if(ok)t.el.classList.add('drop-hover');}
+ else ok=!!t?.table||d.startY-d.y>45;
+ d.ghost.classList.toggle('can-drop',ok);$('tablecore').classList.toggle('drop-ready',ok);});
+document.addEventListener('pointerup',e=>{clearPress();const d=dragInfo;if(!d||d.pointerId!==e.pointerId)return;const t=d.moved?dropTarget(e.clientX,e.clientY):null,up=d.startY-e.clientY>45,id=d.id,moved=d.moved;cleanupDrag();
+ if(!moved)return;suppressClickUntil=Date.now()+400;
+ if(game.phase==='defend'){if(t?.pair!==undefined){if(!playHumanCard(id,t.pair)){const p=game.round?.pairs[t.pair];if(p)flashHint(T('hintNoBeat',name(p.a)));}return;}if(t?.xfer){playHumanCard(id,'transfer');return;}if(t?.table||up)playHumanCard(id,'auto');return;}
+ if(t||up)playHumanCard(id,'auto');});
+document.addEventListener('pointercancel',()=>{clearPress();if(dragInfo){suppressClickUntil=Date.now()+350;cleanupDrag();}});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-preview]'))e.preventDefault();});
+function inspectCard(key){const [side,suit,rank]=key.split('|');if(!catalog[side]?.[suit]?.[rank])return;const src=heroArt[side+'_'+suit+'_'+rank]||heroArt['UA_'+suit+'_'+rank];
+ $('inspectArt').src=src;$('inspectRank').innerHTML=escapeHtml(rank)+'<span>'+escapeHtml(suit)+'</span>';$('inspectRank').classList.toggle('red',['♥','♦'].includes(suit));
+ $('inspectFaction').textContent=(side==='UA'?'🇺🇦 ':side==='RU'?'Z · ':'🥔 ')+sideName(side)+' — '+cardTitle(side,suit,rank);
+ $('cardInspect').hidden=false;inspectOpen=true;suppressClickUntil=Date.now()+700;}
+function closeInspect(){clearPress();$('cardInspect').hidden=true;inspectOpen=false;}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#userHand [data-cardid]')){if(Date.now()<suppressClickUntil)return;cardClicked(t.closest('[data-cardid]').dataset.cardid);return;}
+ if(t.closest('#tablecore [data-pair]')){if(Date.now()<suppressClickUntil)return;pairClicked(+t.closest('[data-pair]').dataset.pair);return;}
+ if(t.closest('#tablecore [data-xfer]')){if(Date.now()<suppressClickUntil)return;xferClicked();return;}
+ if(t===$('cardInspect')){closeInspect();return;}
+ const b=t.closest('button');if(!b)return;
+ if(b.dataset.choice){if(!pending)pending=currentCfg();pending[b.dataset.choice]=b.dataset.value;updateChoices();return;}
+ if(b.dataset.action){handleAction(b.dataset.action);return;}
+ if(b.dataset.close){if(b.dataset.close==='settingsPanel')pending=null;$(b.dataset.close).hidden=true;return;}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('#tablecore [data-pair],#tablecore [data-xfer]')){e.preventDefault();e.target.click();return;}
+ if(e.key!=='Escape')return;if(inspectOpen){closeInspect();return;}if(!$('confirmDialog').hidden){closeConfirm();return;}if(!$('endDialog').hidden){hideEnd();return;}hidePanels();});
+$('navNew').addEventListener('click',()=>{hidePanels();requestNewGame();});
+$('navSettings').addEventListener('click',()=>togglePanel('settingsPanel'));$('topMenu').addEventListener('click',()=>togglePanel('settingsPanel'));$('topSettings').addEventListener('click',()=>togglePanel('settingsPanel'));
+$('topStats').addEventListener('click',()=>togglePanel('statistics'));$('navStats').addEventListener('click',()=>togglePanel('statistics'));
+$('navRules').addEventListener('click',()=>togglePanel('rulesPanel'));$('navHistory').addEventListener('click',()=>togglePanel('historyPanel'));
+$('applySettings').addEventListener('click',applySettings);
+$('confirmYes').addEventListener('click',()=>{const f=confirmAction;closeConfirm();if(f)f();});$('confirmNo').addEventListener('click',closeConfirm);
+$('endAgain').addEventListener('click',()=>{hideEnd();restartGame();});$('endLevel').addEventListener('click',()=>{hideEnd();openSettings();});$('endClose').addEventListener('click',hideEnd);
+$('cardInspectClose').addEventListener('click',closeInspect);
+$('clearStats').addEventListener('click',()=>{if(hostStats)return;score={win:0,loss:0,draw:0};saveScore();renderStats();});
+$('langUk').addEventListener('click',()=>setLanguage('uk'));$('langEn').addEventListener('click',()=>setLanguage('en'));
+// Host messages are accepted only from the embedding app window.
+window.addEventListener('message',e=>{if(window.parent===window||e.source!==window.parent)return;const data=e.data||{};if(typeof data.type!=='string'||!data.type.startsWith('WAR_DURAK_'))return;
+ if(data.type==='WAR_DURAK_SET_LANGUAGE')setLanguage(data.language);
+ if(data.type==='WAR_DURAK_NEW_GAME')restartGame();
+ if(data.type==='WAR_DURAK_SET_PLAYERS')api.setPlayers(data.players);
+ if(data.type==='WAR_DURAK_SET_MODE')api.setMode(data.mode);
+ if(data.type==='WAR_DURAK_SET_DIFFICULTY')api.setDifficulty(data.difficulty);
+ if(data.type==='WAR_DURAK_GET_STATE')notifyHost('STATE');});
+const api={version:GAME_VERSION,setLanguage,getState:gameState,newGame:restartGame,getLanguage:()=>locale,
+ setMode:m=>{if(!['classic','transfer'].includes(m))return false;$('gameMode').value=m;restartGame();return true;},
+ setDifficulty:l=>{if(!['easy','normal','hard'].includes(l))return false;$('botLevel').value=l;restartGame();return true;},
+ setPlayers:n=>{if(n!==2&&n!==3)return false;$('playersCount').value=String(n);restartGame();return true;}};
+window.WarDurakGame=api;
+// Test hook: only for local files or an explicit debug flag, never in the shipped embed.
+if(location.protocol==='file:'||window.WOW_DEBUG){window.__warGameTest={summary:()=>game&&({phase:game.phase,count:game.count,mode:game.mode,difficulty:game.difficulty,deck:game.deck.length,discard:game.discard.length,handSizes:game.players.map(x=>x.hand.length),table:tableCards().map(c=>c.id),open:openPairs().length,actor:actor(),bouts:game.bouts,outcome:game.outcome,endReason:game.endReason,selected:game.selected,target:game.target,stats:{...game.stats},firstAttacker:1}),
+ integrity:()=>{if(!game)return false;const a=[...game.deck,...game.discard,...game.players.flatMap(x=>x.hand),...tableCards()];return a.length===36&&new Set(a.map(x=>x.id)).size===36;},
+ artCount:()=>Object.keys(heroArt).length,newGame:restartGame,playHumanCard,tryAction:handleAction,lastFinish:()=>lastFinish,
+ gameConfig:()=>({count:game.count,mode:game.mode,difficulty:game.difficulty}),game:()=>game,render,
+ handGeometry:()=>({scroll:$('userHand').scrollWidth,width:$('userHand').clientWidth,cards:game.players[0].hand.length}),
+ forceBot:()=>{if(game&&actor()>0){cancelBot();const a=actor();if(game.phase==='lead')lead(bestBotLead(a).id);else if(game.phase==='defend')bestBotDefense(a);else if(game.phase==='toss')bestBotToss(a);}}};}
+
+const wowTable=window.WowDurakTable.mount(document);
+try{const fx=document.querySelector('.wow-table-settings');if(fx)$('effectsGroup').append(fx);}catch(_){}
+refreshHostStats();localizeStatic();applyLayout();newGame();notifyHost('READY');
+})();
+</script></body></html>

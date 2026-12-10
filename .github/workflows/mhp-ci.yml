@@ -1,0 +1,380 @@
+# MHP (МГП / IHL) — temporary public test and build repository (10.12.2026).
+# One snapshot of the code, no history. Runs every test, builds the files for testers and for
+# Google Play, and puts the results into the «builds» branch so they can be taken back into the
+# private repository. Standard GitHub-hosted runners: free in public repositories.
+name: MHP full test round and builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mhp-round
+  cancel-in-progress: false
+
+jobs:
+  # Unit tests, the whole browser regression (Chromium) and the layout audit in a wide font.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit tests
+        run: node --test tests/unit/*.test.mjs
+      - name: Playwright (Chromium)
+        run: |
+          pip install --quiet playwright==1.49.1 pillow
+          python -m playwright install --with-deps chromium
+      - name: End-to-end regression (all tests)
+        run: |
+          set -o pipefail
+          sh tests/e2e/run_all.sh | tee e2e.log
+          ! grep -qi "failed" e2e.log
+      - name: Layout audit — every screen, 320/360/412 px, landscape, tablet, UA/EN (CI fonts are wide)
+        run: |
+          node tools/build-web.mjs --out /tmp/mhp.html
+          OUT=/tmp/layout python3 tools/layout-audit.py /tmp/mhp.html | tee layout.log
+          python3 - <<'EOF'
+          import json, sys
+          m = json.load(open('/tmp/layout/metrics.json'))
+          bad = {k: {a: v[a] for a in ('hs', 'off', 'clip', 'broken', 'navTouch', 'noname') if v.get(a)} for k, v in m.items() if isinstance(v, dict)}
+          bad = {k: v for k, v in bad.items() if v}
+          print(len(m), 'screens checked;', len(bad), 'with layout faults')
+          for k, v in bad.items(): print('FAIL', k, v)
+          sys.exit(1 if bad else 0)
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-check
+          path: |
+            e2e.log
+            layout.log
+          retention-days: 7
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+          cache-disabled: true
+      - name: Web builds (single HTML file, web version) and the app's web bundle
+        run: |
+          CODE=$(grep -oE '^versionCode=[0-9]+' android/version.properties | cut -d= -f2)
+          echo "CODE=$CODE" >> "$GITHUB_ENV"
+          mkdir -p out android/app/src/main/assets
+          node tools/build-web.mjs --out "out/MHP-v$CODE.html"
+          node tools/build-pwa.mjs "out/MHP-v$CODE-web"
+          (cd out && zip -qr "MHP-v$CODE-web.zip" "MHP-v$CODE-web" && rm -rf "MHP-v$CODE-web")
+          node tools/build-web.mjs --dir android/app/src/main/assets
+      - name: Android — tester APK (release code, test key), Play bundle without signature, lint
+        working-directory: android
+        run: |
+          gradle --no-daemon lintDebug assembleQa bundleQa bundleRelease
+          ls -la app/build/outputs/apk/qa app/build/outputs/bundle/qa app/build/outputs/bundle/release
+          cp app/build/outputs/apk/qa/app-qa.apk ../out/app-qa.apk
+          cp app/build/outputs/bundle/qa/*.aab ../out/app-qa.aab
+          cp app/build/outputs/bundle/release/*.aab "../out/MHP-v$CODE-release-UNSIGNED.aab"
+          cp app/build/outputs/mapping/release/mapping.txt "../out/MHP-v$CODE-mapping.txt" || true
+      - name: Builds testers already had (21, 24, 25, 26, 27) for the upgrade checks
+        run: |
+          for D in prev/v*; do
+            V=${D#prev/v}
+            (cd "$D" && mkdir -p android/app/src/main/assets && node tools/build-web.mjs --dir android/app/src/main/assets >/dev/null)
+            if [ -f "$D/android/version.properties" ]; then
+              (cd "$D/android" && gradle --no-daemon -q assembleQa)
+            else
+              (cd "$D/android" && gradle --no-daemon -q assembleQa -PwowVersionCode=$V)
+            fi
+            cp "$D/android/app/build/outputs/apk/qa/app-qa.apk" "out/app-v$V.apk"
+          done
+          cp "$(ls out/app-v*.apk | sort -V | tail -1)" out/app-previous.apk
+      - name: Checks of every APK — package, version, no permissions
+        run: |
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          for APK in out/*.apk; do
+            echo "$APK: $("$AAPT2" dump badging "$APK" | grep -E '^package:')"
+            ! "$AAPT2" dump permissions "$APK" | grep -q "uses-permission" || { echo "::error::$APK declares permissions"; exit 1; }
+          done
+          "$AAPT2" dump badging out/app-qa.apk | grep -q "versionCode='$CODE'" || { echo "::error::app-qa.apk is not versionCode $CODE"; exit 1; }
+          curl -fsSL -o out/bundletool.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
+          java -jar out/bundletool.jar validate --bundle="out/MHP-v$CODE-release-UNSIGNED.aab" | head -20
+          sha256sum out/*.apk out/*.aab out/*.html out/*.zip | tee out/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: builds
+          path: out/
+          retention-days: 7
+
+  # Ten free emulator configurations: Android 10–16, 2–8 GB, AOSP / Google APIs / Google Play / ATD
+  # images, phone, 320 dp phone, tablet. Screenshots by the app's WebView renderer; GPU inside Android.
+  android:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: 'A10 AOSP 2GB', api: 29, target: default, ram: 2048M, profile: pixel_6 }
+          - { label: 'A11 GoogleAPIs 3GB', api: 30, target: google_apis, ram: 3072M, profile: pixel_6 }
+          - { label: 'A11 small 320dp 2GB', api: 30, target: default, ram: 2048M, profile: 'Nexus S' }
+          - { label: 'A12 AOSP 4GB', api: 31, target: default, ram: 4096M, profile: pixel_6 }
+          - { label: 'A13 GooglePlay 6GB', api: 33, target: google_apis_playstore, ram: 6144M, profile: pixel_6 }
+          - { label: 'A14 ATD 4GB AAB', api: 34, target: aosp_atd, ram: 4096M, profile: pixel_6, aab: '1' }
+          - { label: 'A14 tablet 4GB', api: 34, target: default, ram: 4096M, profile: 'Nexus 7' }
+          - { label: 'A15 GoogleAPIs 2GB', api: 35, target: google_apis, ram: 2048M, profile: pixel_6 }
+          - { label: 'A16 AOSP 8GB', api: 36, target: default, ram: 8192M, profile: pixel_6 }
+          - { label: 'A16 GoogleAPIs 8GB AAB', api: 36, target: google_apis, ram: 8192M, profile: pixel_6, aab: '1' }
+    name: android (${{ matrix.label }})
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tests
+            android/app/wow-test.keystore
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: builds
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk
+      - name: Tools
+        run: python3 -m pip install --user --break-system-packages --quiet websocket-client==1.8.0 pillow
+      - name: ${{ matrix.label }}
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          WOW_SHOT_MODE: cdp
+          QA_AAB: ${{ matrix.aab }}
+          SHOT_DIR: shots
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.target }}
+          profile: ${{ matrix.profile }}
+          ram-size: ${{ matrix.ram }}
+          disk-size: 6144M
+          emulator-options: -no-window -gpu guest -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: python3 tests/android/qa_round.py "${{ matrix.label }}" > round.log 2>&1 || touch round.failed; cat round.log
+      - name: Round result
+        run: test ! -f round.failed
+      - name: Results for the report
+        if: always()
+        run: |
+          mkdir -p "report/${{ matrix.label }}"
+          grep -E "^(PASS|FAIL|BLOCKED|NOT RUN|INFO|SUMMARY)" round.log > "report/${{ matrix.label }}/results.txt" || true
+          [ -d shots ] && mv shots "report/${{ matrix.label }}/shots" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-android-${{ strategy.job-index }}
+          path: report/
+          retention-days: 7
+
+  # Redroid: Android in a container on the runner's kernel — a different engine from the emulator.
+  redroid:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['redroid/redroid:12.0.0_64only-latest', 'redroid/redroid:14.0.0_64only-latest']
+    name: redroid (${{ matrix.image }})
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tests
+            android/app/wow-test.keystore
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: builds
+      - name: Kernel binder, adb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" >/dev/null || true
+          sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" && echo "binder loaded"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Start Redroid
+        run: |
+          docker run -d --privileged --name redroid -p 5555:5555 ${{ matrix.image }} \
+            androidboot.redroid_width=1080 androidboot.redroid_height=2400 androidboot.redroid_dpi=420 androidboot.redroid_gpu_mode=guest
+          for i in $(seq 1 60); do adb connect 127.0.0.1:5555 >/dev/null 2>&1; [ "$(adb -s 127.0.0.1:5555 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done
+          adb devices
+      - name: Tools
+        run: python3 -m pip install --user --break-system-packages --quiet websocket-client==1.8.0 pillow
+      - name: Test round on Redroid
+        env:
+          WOW_SHOT_MODE: cdp
+          ANDROID_SERIAL: 127.0.0.1:5555
+          SHOT_DIR: shots
+        run: |
+          set -o pipefail
+          python3 tests/android/qa_round.py "Redroid ${{ matrix.image }}" 2>&1 | tee round.log
+      - name: Results for the report
+        if: always()
+        run: |
+          L="Redroid $(echo '${{ matrix.image }}' | sed 's#redroid/redroid:##; s#[^A-Za-z0-9._-]#_#g')"
+          mkdir -p "report/$L"
+          grep -E "^(PASS|FAIL|BLOCKED|NOT RUN|INFO|SUMMARY)" round.log > "report/$L/results.txt" || true
+          [ -d shots ] && mv shots "report/$L/shots" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-redroid-${{ strategy.job-index }}
+          path: report/
+          retention-days: 7
+
+  # The HTML file and the web version in Chromium, Firefox and WebKit (the engine of Safari):
+  # every screen, and upgrades from the builds testers had, with progress earned by playing.
+  engines:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    name: engine (${{ matrix.engine }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Playwright and ${{ matrix.engine }}
+        run: |
+          pip install --quiet playwright==1.49.1 pillow
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Builds of this snapshot
+        run: |
+          node tools/build-web.mjs --out /tmp/new.html
+          node tools/build-pwa.mjs /tmp/new-pwa
+      - name: Every screen (320/360 px, landscape 740; UA/EN), browser storage
+        env:
+          ENGINE: ${{ matrix.engine }}
+          NOBRIDGE: '1'
+          ONLY: p320,p360,l740
+          OUT: /tmp/layout
+        run: python3 tools/layout-audit.py /tmp/new.html | tee layout.log
+      - name: Upgrades of the HTML file and the web version from builds 21, 24, 25, 26, 27
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          set -o pipefail
+          python3 tests/e2e/test_web_upgrade.py /tmp/new.html /tmp/new-pwa prev/v21 prev/v24 prev/v25 prev/v26 prev/v27 | tee upgrade.log
+      - name: Results for the report
+        if: always()
+        run: |
+          D="report/Browser ${{ matrix.engine }}"
+          mkdir -p "$D/shots"
+          grep -E "^(PASS|FAIL|NOT RUN|INFO|ALL|SOME)|with issues|^\s+\w" layout.log upgrade.log > "$D/results.txt" || true
+          python3 - "$D/shots" <<'EOF'
+          import glob, os, sys
+          from PIL import Image
+          out = sys.argv[1]
+          for f in sorted(glob.glob('/tmp/layout/p360-*.png') + glob.glob('/tmp/layout/l740-uk-*.png') + glob.glob('/tmp/webup-shots/*.png')):
+              im = Image.open(f).convert('RGB'); im.thumbnail((540, 1100))
+              im.save(os.path.join(out, os.path.basename(f)[:-4] + '.jpg'), quality=70)
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-engine-${{ matrix.engine }}
+          path: report/
+          retention-days: 7
+
+  # Everything into the «builds» branch: files for testers and for Google Play, results and
+  # screenshots of every device and browser, and a short report.
+  publish:
+    needs: [check, build, android, redroid, engines]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docs
+            android/version.properties
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Assemble the release folder
+        env:
+          R_CHECK: ${{ needs.check.result }}
+          R_ANDROID: ${{ needs.android.result }}
+          R_REDROID: ${{ needs.redroid.result }}
+          R_ENGINES: ${{ needs.engines.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          CODE=$(grep -oE '^versionCode=[0-9]+' android/version.properties | cut -d= -f2)
+          R="release/v$CODE"
+          mkdir -p "$R/testers" "$R/google-play/play-assets" "$R/qa"
+          cp art/builds/app-qa.apk "$R/testers/MHP-v$CODE.apk"
+          cp art/builds/MHP-v$CODE.html "$R/testers/"
+          cp art/builds/MHP-v$CODE-web.zip "$R/testers/"
+          cp art/builds/MHP-v$CODE-release-UNSIGNED.aab "$R/google-play/"
+          cp art/builds/MHP-v$CODE-mapping.txt "$R/google-play/" || true
+          cp docs/release/*.md docs/release/*.html "$R/google-play/"
+          cp docs/release/play-assets/* "$R/google-play/play-assets/"
+          cp art/builds/SHA256SUMS.txt "$R/"
+          for d in art/report-*/*; do [ -d "$d" ] && cp -r "$d" "$R/qa/"; done
+          {
+            echo "# MHP v$CODE — test round"
+            echo
+            echo "Run: $RUN_URL"
+            echo
+            echo "| Part | Result |"
+            echo "|---|---|"
+            echo "| Unit, end-to-end regression, layout audit | $R_CHECK |"
+            echo "| Android emulators (10 configurations) | $R_ANDROID |"
+            echo "| Redroid | $R_REDROID |"
+            echo "| Browsers: Chromium, Firefox, WebKit + upgrades | $R_ENGINES |"
+            echo
+            for f in "$R"/qa/*/results.txt; do
+              n=$(dirname "$f"); n=${n##*/}
+              p=$(grep -c "^PASS" "$f" || true); x=$(grep -c "^FAIL" "$f" || true); b=$(grep -c "^BLOCKED" "$f" || true)
+              echo "- **$n**: PASS $p, FAIL $x, BLOCKED $b"
+              grep -E "^(FAIL|BLOCKED)" "$f" | head -8 | sed 's/^/    - /'
+            done
+          } > "$R/REPORT.md"
+          cat "$R/REPORT.md"
+          du -sh "$R"/*
+      - name: Commit into the «builds» branch
+        run: |
+          git config user.name "MHP CI"
+          git config user.email "mhp-ci@users.noreply.github.com"
+          git checkout --orphan builds-new
+          git rm -rq --cached . || true
+          find . -mindepth 1 -maxdepth 1 ! -name release ! -name .git -exec rm -rf {} +
+          git add release
+          git commit -qm "Builds and test results, run ${{ github.run_id }}"
+          git push -f origin HEAD:builds

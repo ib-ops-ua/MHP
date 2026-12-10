@@ -1,0 +1,630 @@
+/* ==========================================================================
+   WOW 0.7 "game feel" layer: chunky 3D buttons, colour-coded modules, the learning
+   path of round step buttons, the start page. One display face (Montserrat ExtraBold)
+   for everything you press or read as a heading; system Roboto for body text.
+   ========================================================================== */
+@font-face {
+  font-family: 'WOW Display';
+  src: url('@@WOW:datauri:font/woff:assets/fonts/montserrat-800.woff@@') format('woff');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'WOW Display';
+  src: url('@@WOW:datauri:font/woff:assets/fonts/montserrat-700.woff@@') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --display: 'WOW Display', Montserrat, Roboto, system-ui, sans-serif;
+  --c-blue: #2e8bff;
+  --c-blue-d: #1c5fb5;
+  --c-sun: #ffc531;
+  --c-sun-d: #c48d12;
+  --c-green: #3ccb6e;
+  --c-green-d: #24934c;
+  --c-red: #ff6b6b;
+  --c-red-d: #c74646;
+  --c-slate: #22374d;
+  --c-slate-d: #13243a;
+  --lift: 5px;
+}
+h1,
+h2,
+h3,
+.tit,
+.brand,
+button,
+.tab {
+  font-family: var(--display);
+}
+h1 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* ---- the 3D button: a coloured face sitting on a darker edge; it presses down ---- */
+.bigbutton,
+.btn3d,
+.outline,
+.secondary-bar .back,
+.iconbtn,
+#levelBtn,
+#langBtn,
+#rankBtn,
+.cardbtn,
+.choice,
+.tile3d,
+.continue3d,
+.unit-banner,
+.exam-finale {
+  position: relative;
+  border-radius: 16px;
+  border: 2px solid var(--edge, var(--c-slate-d));
+  box-shadow: 0 var(--lift) 0 var(--edge, var(--c-slate-d));
+  transform: translateY(0);
+  transition:
+    transform 0.08s ease-out,
+    box-shadow 0.08s ease-out,
+    filter 0.12s;
+  font-weight: 800;
+}
+.bigbutton:active:not(:disabled),
+.btn3d:active,
+.outline:active:not(:disabled),
+.secondary-bar .back:active,
+.iconbtn:active,
+#levelBtn:active,
+#langBtn:active,
+#rankBtn:active,
+.cardbtn:active:not(:disabled),
+.choice:active:not(:disabled),
+.tile3d:active,
+.continue3d:active,
+.unit-banner:active,
+.exam-finale:active {
+  transform: translateY(var(--lift));
+  box-shadow: 0 0 0 var(--edge, var(--c-slate-d));
+}
+.bigbutton,
+.btn3d.primary {
+  background: var(--c-sun);
+  color: #2a1d00;
+  --edge: var(--c-sun-d);
+  border-color: var(--c-sun-d);
+  min-height: 56px;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+.outline,
+.secondary-bar .back,
+.iconbtn,
+#levelBtn,
+#langBtn,
+#rankBtn {
+  background: var(--c-slate);
+  color: #fff;
+  --edge: var(--c-slate-d);
+}
+.secondary-bar .back {
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 1rem;
+}
+.cardbtn {
+  background: var(--c-surface);
+  --edge: #0a1726;
+  border-color: #2b4762;
+}
+.choice {
+  background: var(--c-surface);
+  --edge: #0a1726;
+  border-color: #2b4762;
+  font-family: Roboto, system-ui, sans-serif;
+  font-weight: 600;
+}
+.choice.good,
+.choice.reveal {
+  --edge: var(--c-green-d);
+}
+.choice.bad {
+  --edge: var(--c-red-d);
+}
+.choice.picked {
+  --edge: var(--c-blue-d);
+  border-color: var(--c-blue);
+}
+.choice:disabled,
+.bigbutton:disabled,
+.outline:disabled {
+  transform: none;
+}
+.bigbutton:disabled,
+.outline:disabled {
+  filter: grayscale(0.7) brightness(0.8);
+}
+
+/* ---- result screens: room between the actions ---- */
+.result-actions {
+  display: grid;
+  gap: 18px;
+  margin-top: 20px;
+}
+.result-actions .buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 0;
+}
+.result-actions .buttons > :only-child {
+  grid-column: 1 / -1;
+}
+
+/* ---- header ---- */
+.rank-badge {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+.rank-badge.big {
+  width: 64px;
+  height: 64px;
+}
+.rank-badge.huge {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 8px;
+}
+#rankBtn {
+  padding: 2px;
+  min-width: 48px;
+  display: grid;
+  place-items: center;
+}
+#rankBtn > span,
+#rankBtn > svg {
+  display: none;
+}
+
+/* ---- icons ---- */
+.ico,
+.card-ico {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+.practice-card .cardrow {
+  gap: 14px;
+}
+
+/* ---- start page ---- */
+.start-hero {
+  margin: 8px 0 18px;
+}
+.start-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.start-id h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.start-id p {
+  margin: 2px 0 0;
+  color: var(--c-muted);
+}
+.start-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+.stat {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: var(--c-surface);
+  border: 2px solid #22394f;
+}
+.stat-ico {
+  width: 30px;
+  height: 30px;
+}
+.stat b {
+  font-family: var(--display);
+  font-size: 1.25rem;
+}
+.stat small {
+  color: var(--c-muted);
+  font-size: 0.75rem;
+}
+.continue3d {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  padding: 0 0 16px;
+  overflow: hidden;
+  text-align: left;
+  color: #fff;
+  background: var(--mod);
+  --edge: color-mix(in srgb, var(--mod) 62%, #000);
+  border-color: var(--edge);
+  border-radius: 22px;
+  --lift: 7px;
+}
+.continue-art {
+  width: 100%;
+  aspect-ratio: 360 / 200;
+  display: block;
+  object-fit: cover;
+}
+.continue-text {
+  display: grid;
+  gap: 2px;
+  padding: 12px 18px 12px;
+}
+.continue-text small {
+  opacity: 0.9;
+  font-weight: 700;
+}
+.continue-text b {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.continue-go {
+  margin: 0 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  pointer-events: none;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 22px 0 8px;
+}
+.tile3d {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 14px;
+  min-height: 118px;
+  text-align: left;
+  background: var(--c-surface);
+  --edge: #0a1726;
+  border-color: #2b4762;
+  color: #fff;
+}
+.tile-ico {
+  width: 40px;
+  height: 40px;
+}
+.tile3d b {
+  font-size: 1rem;
+}
+.tile3d small {
+  color: var(--c-muted);
+  font-family: Roboto, system-ui, sans-serif;
+  font-weight: 500;
+}
+.tile3d.done {
+  border-color: var(--c-green);
+}
+.tile3d.locked .tile-ico {
+  filter: grayscale(1) opacity(0.6);
+}
+@media (min-width: 840px) {
+  .tiles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .continue3d {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    padding: 0;
+  }
+  .continue-art {
+    grid-row: 1 / span 2;
+    height: 100%;
+  }
+  .continue-go {
+    margin: 0 18px 18px;
+  }
+}
+
+/* ---- learning path: units with three round step buttons on a winding line ---- */
+.learn-title {
+  margin-bottom: 4px;
+}
+.units {
+  display: grid;
+  gap: 28px;
+  margin-top: 16px;
+}
+.unit-banner {
+  display: grid;
+  grid-template-columns: 1fr 42%;
+  align-items: center;
+  width: 100%;
+  padding: 0 0 0 16px;
+  overflow: hidden;
+  text-align: left;
+  color: #fff;
+  background: var(--mod);
+  --edge: color-mix(in srgb, var(--mod) 62%, #000);
+  border-color: var(--edge);
+  border-radius: 20px;
+  min-height: 96px;
+}
+.unit-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+.unit-text {
+  display: grid;
+  gap: 2px;
+  padding: 12px 8px 12px 0;
+}
+.unit-text small {
+  font-weight: 700;
+  opacity: 0.9;
+}
+.unit-text b {
+  font-size: 1.02rem;
+  line-height: 1.25;
+}
+.nodes {
+  position: relative;
+  display: grid;
+  gap: 26px;
+  padding: 26px 0 6px;
+  justify-items: center;
+}
+.nodes::before {
+  /* the dotted path the steps sit on */
+  content: '';
+  position: absolute;
+  top: 26px;
+  bottom: 30px;
+  left: 50%;
+  border-left: 4px dotted color-mix(in srgb, var(--mod) 55%, transparent);
+}
+.node {
+  position: relative;
+  width: 76px;
+  height: 70px;
+  border-radius: 50%;
+  border: 0;
+  background: color-mix(in srgb, var(--mod) 30%, #1a2c40);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--mod) 25%, #0a1522);
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.08s ease-out,
+    box-shadow 0.08s ease-out;
+}
+.node:active:not(:disabled) {
+  transform: translateY(7px);
+  box-shadow: 0 0 0 transparent;
+}
+.node.n1 {
+  translate: -64px 0;
+}
+.node.n3 {
+  translate: 64px 0;
+}
+.node.done,
+.node.current {
+  background: var(--mod);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--mod) 60%, #000);
+}
+.node.locked {
+  background: #2a3a4a;
+  box-shadow: 0 7px 0 #172331;
+}
+.node.locked .node-ico {
+  filter: grayscale(1) opacity(0.55);
+}
+.node-ico {
+  width: 40px;
+  height: 40px;
+}
+.node-check {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c-sun);
+  color: #2a1d00;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  border: 2px solid #0e1b2c;
+}
+.node-label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 12px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--c-text);
+}
+.node.n3 .node-label {
+  left: auto;
+  right: calc(100% + 12px);
+}
+.node.current::after {
+  /* the one moving thing on the page: where to go next */
+  content: '';
+  position: absolute;
+  top:-9px;right:-9px;bottom:-9px;left:-9px;
+  border-radius: 50%;
+  border: 4px solid var(--c-sun);
+  animation: wow-pulse 1.6s ease-in-out infinite;
+}
+@keyframes wow-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+.exam-finale {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 30px 0 8px;
+  padding: 16px;
+  text-align: left;
+  color: #2a1d00;
+  background: var(--c-sun);
+  --edge: var(--c-sun-d);
+  border-color: var(--c-sun-d);
+}
+.exam-finale span {
+  display: grid;
+  gap: 2px;
+}
+.exam-finale small {
+  font-family: Roboto, system-ui, sans-serif;
+  font-weight: 600;
+}
+.exam-finale.locked {
+  background: var(--c-slate);
+  color: #fff;
+  --edge: var(--c-slate-d);
+  border-color: var(--c-slate-d);
+}
+.finale-ico {
+  width: 52px;
+  height: 52px;
+}
+@media (min-width: 840px) {
+  .units {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+}
+
+/* ---- theory: each module has its own picture ---- */
+.lesson-art {
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--mod);
+  margin: 8px 0 14px;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--mod) 60%, #000);
+}
+.lesson-art img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 360 / 200;
+  max-height: 260px;
+  object-fit: cover;
+}
+
+/* ---- tab bar: five tabs ---- */
+#nav {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#nav .tab {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+#nav .tab.active {
+  background: color-mix(in srgb, var(--c-sun) 14%, transparent);
+  border-radius: 14px;
+}
+
+/* ---- celebration after a success (skipped with reduced motion) ---- */
+.confetti {
+  position: fixed;
+  top:0;right:0;bottom:0;left:0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 60;
+}
+.confetti i {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: wow-fall 1.6s ease-in forwards;
+}
+@keyframes wow-fall {
+  to {
+    transform: translateY(105vh) rotate(540deg);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+  .node.current::after {
+    animation: none;
+    opacity: 1;
+  }
+}
+.shell.reduce .confetti {
+  display: none;
+}
+
+/* ---- result card: a friendly burst instead of a symbol ---- */
+.result-burst {
+  width: 112px;
+  height: 112px;
+  margin: 4px auto 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(255, 197, 49, 0.28), rgba(255, 197, 49, 0) 70%);
+}
+.result-card.is-retry .result-burst {
+  background: radial-gradient(circle, rgba(61, 139, 255, 0.28), rgba(61, 139, 255, 0) 70%);
+}
+.result-ico {
+  width: 84px;
+  height: 84px;
+}
+.result-card.is-pass .result-ico {
+  animation: wow-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes wow-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---- games page: same display face as the rest of the app ---- */
+.wow-library h1,
+.wow-game-info h2,
+.wow-medal span {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.wow-library h1 {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+}

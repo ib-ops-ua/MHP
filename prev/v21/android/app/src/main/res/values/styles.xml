@@ -1,0 +1,11 @@
+<resources>
+    <!-- Dark theme: the whole UI is dark navy, so system bars use light icons. -->
+    <style name="MhpTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/game_background</item>
+        <item name="android:colorBackground">@color/game_background</item>
+        <item name="android:statusBarColor">@color/game_background</item>
+        <item name="android:navigationBarColor">@color/game_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

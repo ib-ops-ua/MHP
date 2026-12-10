@@ -1,0 +1,489 @@
+/* ==========================================================================
+   WOW 0.7 layer: design tokens, responsive shell (6–12"), navigation,
+   readable answer feedback, accessibility. Loaded last; overrides older rules.
+   ========================================================================== */
+:root {
+  --c-bg: #0b1620;
+  --c-surface: #13212d;
+  --c-surface-2: #1b2d3b;
+  --c-text: #eef3f6;
+  --c-muted: #a9bac7;
+  --c-border: #5b7a90;
+  --c-primary: #f2b33d;
+  --c-on-primary: #1a1306;
+  --c-accent: #6cc4f0;
+  --c-focus: #8fd3ff;
+  --c-success: #4cc38a;
+  --c-success-bg: #12382a;
+  --c-danger: #f07a7a;
+  --c-danger-bg: #3d1c20;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --tap: 48px;
+  --rail: 88px;
+  --content: 760px;
+}
+
+/* Typography follows the system font size (Android textZoom) and the in-app "large text". */
+html {
+  font-size: 100%;
+}
+body {
+  font-family: Roboto, 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  background: var(--c-bg);
+}
+.shell.big {
+  font-size: 1.15rem;
+}
+h1 {
+  line-height: 1.25;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+#stage h1:focus,
+#stage h2:focus {
+  outline: none;
+}
+
+/* ---- shell: full width on every screen, readable column for content ---- */
+.shell {
+  max-width: none;
+  width: 100%;
+  border: 0;
+  box-shadow: none;
+}
+#stage {
+  width: 100%;
+  max-width: var(--content);
+  margin: 0 auto;
+  padding-left: max(var(--space-4), env(safe-area-inset-left));
+  padding-right: max(var(--space-4), env(safe-area-inset-right));
+}
+#top > * {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---- navigation: 4 tabs at the bottom; a rail on wide or short screens ---- */
+#nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#nav:empty {
+  display: none;
+}
+#nav .tab {
+  min-height: 60px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+#nav .tab .sym {
+  font-size: 1.4rem;
+}
+#nav .tab.active {
+  color: var(--c-primary);
+}
+.iconbtn {
+  min-width: var(--tap);
+  min-height: 40px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-border);
+  background: transparent;
+  color: var(--c-text);
+  font-size: 1.2rem;
+}
+@media (min-width: 840px), (max-height: 500px) {
+  .shell.has-nav {
+    padding-left: var(--rail);
+  }
+  #nav {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--rail);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+    border-top: 0;
+    border-right: 1px solid #2b4558;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #nav .tab {
+    min-height: 68px;
+  }
+}
+/* Phone landscape: compact header so the content keeps its height */
+@media (max-height: 500px) {
+  .rank-mobile {
+    display: none !important;
+  }
+  #top {
+    min-height: 0;
+  }
+  .secondary-bar {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+}
+
+/* ---- answer feedback: full contrast, icon + colour, never colour alone ---- */
+.choice:disabled,
+.truth-row button:disabled,
+.match-card:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.choice.good,
+.choice.reveal {
+  border-color: var(--c-success);
+  background: var(--c-success-bg);
+  color: var(--c-text);
+}
+.choice.bad {
+  border-color: var(--c-danger);
+  background: var(--c-danger-bg);
+  color: var(--c-text);
+}
+.choice.good::after,
+.choice.reveal::after,
+.choice.bad::after {
+  margin-left: auto;
+  padding-left: var(--space-2);
+  font-weight: 700;
+}
+.choice.good::after {
+  content: '✓';
+  color: var(--c-success);
+}
+.choice.reveal:not(.good)::after {
+  content: '✓';
+  color: var(--c-success);
+  font-size: 0.8rem;
+}
+:root:lang(en) .choice.reveal:not(.good)::after {
+  content: '✓';
+}
+.choice.bad::after {
+  content: '✕';
+  color: var(--c-danger);
+}
+.choice:not(:disabled):not(.picked):not(.good) {
+  opacity: 1;
+}
+
+/* ---- learning path ---- */
+.learn-head h1 {
+  margin: 0 0 var(--space-2);
+}
+.continue-card {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: var(--space-4) calc(var(--space-6) + var(--space-4)) var(--space-4) var(--space-4);
+  margin: var(--space-4) 0;
+  border-radius: var(--r-lg);
+  border: 0;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  min-height: 72px;
+}
+.continue-card .overline {
+  color: var(--c-on-primary);
+  opacity: 0.8;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.continue-card b {
+  font-size: 1.15rem;
+}
+.continue-card .go {
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.6rem;
+}
+.level-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--c-muted);
+  font-size: 0.9rem;
+}
+.linkbtn {
+  background: none;
+  border: 0;
+  color: var(--c-accent);
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.section-title {
+  font-size: 1rem;
+  color: var(--c-muted);
+  margin: var(--space-5) 0 var(--space-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.path {
+  display: grid;
+  gap: var(--space-3);
+}
+.path-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  min-height: 72px;
+  border-radius: var(--r-lg);
+  border: 1px solid #2f4a5e;
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+.path-item.current {
+  border-color: var(--c-primary);
+}
+.path-item .orb {
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+}
+.path-item.done .orb {
+  background: var(--c-success-bg);
+  border-color: var(--c-success);
+  color: var(--c-success);
+}
+.path-text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.path-text small {
+  color: var(--c-muted);
+}
+.path-item .arrow,
+.cardbtn .arrow {
+  font-size: 1.5rem;
+  color: var(--c-muted);
+}
+.chip {
+  justify-self: start;
+  font-size: 0.75rem;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
+}
+.chip.ok {
+  border-color: var(--c-success);
+  color: var(--c-success);
+}
+.chip.muted {
+  color: var(--c-muted);
+}
+.exam-card {
+  margin-top: var(--space-4);
+}
+@media (min-width: 840px) {
+  .path {
+    grid-template-columns: 1fr 1fr;
+  }
+  :root {
+    --content: 980px;
+  }
+}
+
+/* ---- touch targets ---- */
+.exam-nav button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.cw-cell {
+  min-width: 36px;
+  min-height: 36px;
+}
+.cardbtn,
+.outline,
+.bigbutton {
+  min-height: var(--tap);
+}
+
+/* ---- motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- desktop browsers (the HTML file opened on a PC): scale up gently ---- */
+@media (min-width: 1440px) {
+  html {
+    font-size: 106.25%;
+  }
+  :root {
+    --content: 1080px;
+    --rail: 104px;
+  }
+}
+@media (min-width: 1920px) {
+  html {
+    font-size: 118.75%;
+  }
+  :root {
+    --content: 1240px;
+  }
+  .path {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .path-item:hover,
+  .cardbtn:hover,
+  .continue-card:hover {
+    filter: brightness(1.08);
+  }
+}
+
+/* Keyboard focus is never hidden under the bottom tab bar */
+html {
+  scroll-padding-bottom: 96px;
+  scroll-padding-top: 24px;
+}
+/* Settings switches and the crossword mode toggle: active state is not "disabled" */
+.buttons [data-crossmode]:disabled {
+  opacity: 1;
+  background: var(--c-surface-2);
+  border-color: var(--c-primary);
+  color: var(--c-text);
+}
+
+/* Crossword: cells fill the width available (no hidden sideways scroll), 30–48 px */
+.cw-grid {
+  --cw: clamp(26px, calc((min(100vw, var(--content)) - 40px) / var(--cols)), 48px);
+  justify-content: center;
+  max-width: 100%;
+}
+.cw-cell {
+  width: var(--cw);
+  height: var(--cw);
+  min-width: 0;
+  min-height: 0;
+}
+.cw-cell input {
+  font-size: calc(var(--cw) * 0.5);
+}
+.cw-cell .num {
+  font-size: max(10px, calc(var(--cw) * 0.28));
+}
+@media (min-width: 840px), (max-height: 500px) {
+  .cw-grid {
+    --cw: clamp(26px, calc((min(100vw - var(--rail), var(--content)) - 40px) / var(--cols)), 48px);
+  }
+}
+
+/* Header controls: at least 44 px tall */
+.topright > button,
+#brand,
+.secondary-bar .outline {
+  min-height: 44px;
+}
+
+/* Question and answer text scale with the user's font size */
+.question,
+.choice,
+.notice,
+.lead {
+  font-size: 1rem;
+}
+.question {
+  font-size: 1.125rem;
+}
+
+/* High contrast: real black/white with strong borders */
+.shell.contrast {
+  --c-bg: #000;
+  --c-surface: #000;
+  --c-surface-2: #111;
+  --c-text: #fff;
+  --c-muted: #e6e6e6;
+  --c-border: #fff;
+  background: #000 !important;
+  color: #fff;
+}
+.shell.contrast .panel,
+.shell.contrast .cardbtn,
+.shell.contrast .path-item,
+.shell.contrast .choice,
+.shell.contrast .battle,
+.shell.contrast .notice {
+  background: #000 !important;
+  border: 2px solid #fff !important;
+  color: #fff !important;
+}
+.shell.contrast .muted,
+.shell.contrast small {
+  color: #e6e6e6 !important;
+}
+.shell.contrast .choice.good,
+.shell.contrast .choice.reveal {
+  border-color: #6dff9e !important;
+}
+.shell.contrast .choice.bad {
+  border-color: #ff8a8a !important;
+}
+.shell.contrast .continue-card {
+  background: #ffc94d;
+  color: #000;
+}
+
+/* Phone landscape: the intro card fits the height, buttons stay on screen */
+@media (max-height: 500px) {
+  .intro {
+    min-height: 0 !important;
+    padding: 14px 18px !important;
+  }
+  .intro h1 {
+    font-size: 1.35rem;
+    margin: 4px 0;
+  }
+}

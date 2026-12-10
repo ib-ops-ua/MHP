@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="uk"><head><script>/* WebView 80–85 (Android 10–11 without updates) lacks replaceChildren. */if(!Element.prototype.replaceChildren){Element.prototype.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);for(var i=0;i<arguments.length;i++)this.append(arguments[i]);};}const wowHost=()=>{try{return window.parent!==window?window.parent.WOWMatchBridge:null}catch(e){return null}};const wowEpoch=()=>{try{return wowHost()?.epoch(window,'chess')??0}catch(e){return 0}};const wowInitialEpoch=wowEpoch();const wowScopedKey=k=>wowInitialEpoch===0?k:k+':epoch:'+wowInitialEpoch;const wowBegin=()=>{try{return wowHost()?.begin(window,'chess')??null}catch(e){return null}};const wowFinish=(token,result,details)=>{try{return wowHost()?.finish(window,token,result,details)??'discarded'}catch(e){return 'error'}};</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#070f17"/><meta name="description" content="Лінія фронту — офлайн військові шахи. Росія ходить першою, ЗСУ відповідають."/>
+<title>Лінія фронту — Військові шахи 0.6.0</title><style>:root{color-scheme:dark;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#f7f1db;background:#07111b;--gold:#e1b76e;--blue:#227dbe;--green:#68e23d}*{box-sizing:border-box}body{margin:0;min-width:280px;background:radial-gradient(ellipse at 50% 24%,#293037 0%,#07111b 70%),#07111b}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff59b;outline-offset:2px}button:disabled{opacity:.40;cursor:not-allowed}.game{width:min(100%,760px);margin:0 auto;padding:0 clamp(3px,1.5vw,14px) 20px;background:linear-gradient(145deg,#0c1b22 0%,#141616 68%,#071117 100%);box-shadow:0 0 80px #0009}.hero{position:relative;width:100%;overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero-hit{position:absolute;top:1%;height:26%;width:12%;border:0;background:transparent}.hero-hit.left{left:0}.hero-hit.right{right:0}.message{margin:3px 6px 6px;border:1px solid #bb423b;background:linear-gradient(90deg,#520f10,#1d0c0b,#5a0a0a);text-shadow:0 1px 2px #000;text-align:center;line-height:1.3;padding:7px;font-weight:850;font-size:clamp(11px,2.8vw,16px);letter-spacing:.1px;border-radius:5px;box-shadow:inset 0 0 9px #ff413644,0 1px 5px #000}.scoreline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px;margin:2px 5px 8px}.player{border:1px solid #835e3c;border-radius:6px;background:linear-gradient(145deg,#252a27,#10141a);display:flex;align-items:center;justify-content:space-around;gap:4px;padding:7px 5px;font-size:clamp(12px,2.6vw,17px);font-weight:800;min-width:0;white-space:nowrap;box-shadow:0 1px 6px #000}.player small{display:block;font-size:10px;font-weight:550;color:#c8c6b9}.player strong{font-variant-numeric:tabular-nums;font-size:clamp(10px,2.9vw,17px)}.player.ru{border-color:#9c3b3a}.player.ua{border-color:#2375aa}.emblem{font-size:23px;color:#efcc33}.flag{font-size:21px}.difficulty{background:#24201a;border:1px solid #ad7e39;color:#e7c67f;border-radius:7px;font-size:clamp(11px,2.5vw,14px);font-weight:800;padding:9px 6px;white-space:nowrap}.board-shell{padding:0 7px 4px;background:linear-gradient(110deg,#624328,#1c160e 13%,#836040 50%,#312213 86%,#a37f4b);border:2px solid #ab7445;border-radius:8px;box-shadow:inset 0 1px 2px #e8d8b877,inset 0 -4px 12px #090501,0 6px 20px #000e}.board-wrap{display:flex;align-items:stretch;gap:2px}.file-ruler{display:grid;grid-template-columns:repeat(8,1fr);margin-left:20px;height:17px;text-align:center;font-size:11px;letter-spacing:.5px;color:#f9d9a2;font-weight:800;text-shadow:0 2px 2px #000}.rank-ruler{display:grid;grid-template-rows:repeat(8,1fr);width:18px;font-size:12px;text-align:center;color:#f9d9a2;font-weight:850;text-shadow:0 1px 2px #000}.rank-ruler span{display:flex;align-items:center;justify-content:center}.board{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);box-shadow:0 0 0 1px #ddae6b,0 1px 5px #000;overflow:hidden;isolation:isolate;position:relative}.square{border:none;border-radius:0;margin:0;padding:0;aspect-ratio:1;display:block;position:relative;min-width:0;overflow:visible;box-shadow:inset 0 0 1px #0005}.square.light{background-color:#baa88c;background-image:radial-gradient(circle at 30% 21%,#ffffff16 0 1px,transparent 2px),linear-gradient(125deg,#b8aa95 0%,#e8d4b7 62%,#b1a08a 100%)}.square.dark{background-color:#302e2a;background-image:radial-gradient(circle at 20% 30%,#ffffff14 0 1px,transparent 3px),linear-gradient(125deg,#181b20 0%,#3d3430 65%,#242124 100%)}.square:active{filter:brightness(1.10)}.square.selected{box-shadow:inset 0 0 0 3px #7fef3b,inset 0 0 22px #3dec4788;z-index:4}.square.from-last,.square.to-last{box-shadow:inset 0 0 0 3px #d98435b3,inset 0 0 17px #c681236b}.square.legal::after{content:'';position:absolute;left:39%;top:39%;width:22%;height:22%;border-radius:50%;background:#63ff49a8;box-shadow:0 0 11px #19ff4d;z-index:9;pointer-events:none}.square.capture-target::after{content:'';position:absolute;top:5%;right:5%;bottom:5%;left:5%;border:3px solid #ee5547;border-radius:50%;background:transparent;box-shadow:0 0 8px #df3727;z-index:9;pointer-events:none}.square.check{box-shadow:inset 0 0 18px #ff1616,inset 0 0 0 2px #f33}.square.hint{box-shadow:inset 0 0 0 3px #40e7ff,inset 0 0 25px #33cafa}.square img.piece{position:absolute;width:100%;height:100%;max-width:none;object-fit:contain;left:0;top:0;filter:drop-shadow(0 1px 2px #000b);pointer-events:none;z-index:5;image-rendering:auto}.square .placeholder{position:absolute;top:20%;right:20%;bottom:20%;left:20%;display:grid;place-items:center;font-size:32px;pointer-events:none}.square .square-name{position:absolute;bottom:2px;right:3px;font-size:8px;font-weight:bold;color:#babcb2;opacity:0;pointer-events:none}.board.grid-only .square img.piece{filter:contrast(1.2)}.board.flat .square img.piece{transform:scale(.86);filter:drop-shadow(0 2px 0 #0008)}.board.flat .square.light{background:#e6d2b3}.board.flat .square.dark{background:#48382e}.board .square:nth-child(8n+1){z-index:auto}.gamebar{display:flex;justify-content:space-between;gap:8px;margin:8px 5px 0}.turn-pill,.move-pill{border:1px solid #83714c;box-shadow:0 1px 6px #0009;border-radius:5px;background:#1c2328;padding:7px 12px;font-size:clamp(12px,2.8vw,16px);font-weight:850;min-width:0}.turn-pill{border-color:#246e8e;color:#b4e9ff;flex:1}.move-pill{min-width:28%;text-align:center;color:#f5d499}.instructions{text-align:center;min-height:25px;margin:8px 4px 8px;color:#decea8;font-size:clamp(11px,2.5vw,14px)}.controls{display:grid;grid-template-columns:1fr 1fr 1.45fr 1fr 1fr;gap:4px;padding:0 5px}.controls button{min-width:0;min-height:70px;border-radius:10px;border:1px solid #a58753;background:linear-gradient(#382f25,#161a1c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 2px 0 #d0b18344,0 3px 9px #000b}.controls button span{font-size:clamp(19px,5.3vw,30px)}.controls button small{font-size:clamp(9px,2.4vw,13px);font-weight:800;line-height:1.08}.controls .confirm{border-color:#78e537;background:linear-gradient(160deg,#348b19,#14501b 62%,#102415);box-shadow:inset 0 0 9px #9eff7066,0 0 12px #19ce3370}.controls .confirm span{font-size:32px}.secondary{display:flex;justify-content:center;gap:16px;margin:13px 8px 0}.secondary button{background:#191e22;border:1px solid #6b6a58;border-radius:6px;padding:7px 10px;font-size:12px;color:#bfc2bd}.effects{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:90}.moving-piece{position:fixed;pointer-events:none;object-fit:contain;z-index:100;filter:drop-shadow(0 0 4px #fff6)}.impact{position:fixed;width:80px;height:80px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#ffffa5ee 0 4%,#ff940bbc 19%,#a3232870 43%,transparent 65%);transform:translate(-50%,-50%);animation:impact .45s ease-out forwards;z-index:101}@keyframes impact{from{opacity:1;scale:.45}to{opacity:0;scale:1.7}}dialog{border:1px solid #b69454;border-radius:12px;max-width:min(95vw,520px);width:92%;background:linear-gradient(165deg,#233037,#10151c);color:#fff;padding:19px;box-shadow:0 8px 70px #000f}dialog::backdrop{background:#000b}.modal-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #766a50;padding:0 0 8px}.modal-head h2{margin:0;font-size:21px}.modal-head button{border:1px solid #9d8559;background:#272a2b;border-radius:6px;padding:5px 10px;font-size:20px}#modalContent{max-height:65vh;overflow:auto;padding:12px 0 0}#modalContent p{line-height:1.5;color:#e0dfd4}#modalContent button,#modalContent select{background:#302921;border:1px solid #ae8e59;border-radius:6px;color:#fff;padding:11px;margin:4px;min-height:42px}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.log-row{display:flex;gap:12px;padding:8px 10px;background:#101923;border-bottom:1px solid #444;color:#efe8d7}.log-row small{color:#9dbaaa}.promotion-options{display:flex;gap:10px;justify-content:center}.promotion-options button{width:24%;max-width:112px;aspect-ratio:1;background:#242c32;border:1px solid #8ba26c;border-radius:8px;padding:4px}.promotion-options img{width:100%}.toast{position:fixed;z-index:150;bottom:12px;left:50%;transform:translateX(-50%);max-width:90vw;background:#203d27;border:1px solid #8bd362;border-radius:8px;padding:10px 14px;box-shadow:0 2px 18px #000;color:#fff;text-align:center;font-size:13px}@media(min-width:550px){.square img.piece{width:100%;height:100%;left:0;top:0}.controls button{min-height:83px}.hero{max-height:290px}}@media(prefers-reduced-motion:reduce){.impact{animation:none;opacity:0}*{scroll-behavior:auto!important}} 
+
+/* v0.5: full-width mobile board, readable pieces, independent click layers */
+.hero{height:auto;aspect-ratio:1672/525;background:#08111c}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:top}
+.hero-hit{height:43%;width:11%;top:2%;display:block;cursor:pointer;background:linear-gradient(145deg,#302d22d8,#090d13e6);border:1px solid #ba974a;border-radius:10px;box-shadow:0 2px 8px #000b;color:#fcebc2}
+.hero-hit.left{left:1.2%}.hero-hit.right{right:1.2%}
+.hero-hit.left::before{content:'☰';font-size:clamp(17px,4vw,30px)}.hero-hit.right::before{content:'⚙';font-size:clamp(17px,4vw,30px)}
+.square{isolation:isolate}.square img.piece{z-index:4}.square.legal::after,.square.capture-target::after{z-index:8}
+.turn-pill{cursor:default}.turn-pill.result-ready{cursor:pointer;border-color:#e4b755;background:#313024;color:#fff5cb}
+.result-dialog{padding:0;border:1px solid #ad824c;border-radius:12px;width:min(94%,520px);max-height:90%;overflow:auto;background:#07121c;box-shadow:0 10px 40px #000e}
+.result-card{text-align:center;padding-bottom:15px}.result-card img{width:100%;max-height:250px;object-fit:cover;object-position:center top;display:block}
+.result-card h2{font-size:clamp(26px,7vw,40px);letter-spacing:.5px;margin:12px 10px 4px;color:#eed54d;text-shadow:0 2px 4px #000}
+.result-card.defeat h2{color:#ef807b}.result-card.draw h2{color:#bcd2d8}
+.result-card p{margin:7px 14px;color:#ecdfbe;font-size:15px;line-height:1.4}.result-score{font-weight:800;color:#fff}
+.result-actions{display:flex;align-items:stretch;justify-content:center;gap:7px;flex-wrap:wrap;padding:12px}
+.result-actions button{font-weight:750;flex:1;min-width:120px;min-height:48px;background:linear-gradient(#372c20,#12191d);color:#ffe5b4;border:1px solid #a6834d;border-radius:8px;padding:7px}
+.result-actions #resultReplay{background:linear-gradient(#387d25,#184a1d);border-color:#88d752;color:white}
+@media(max-width:430px){.game{padding:0 1px 12px}.board-shell{padding:0 2px 3px}.board-wrap{gap:0}.rank-ruler{width:14px}.file-ruler{margin-left:14px}.hero-hit{border-radius:6px}.message{margin:3px 3px 6px}.scoreline{margin:2px 2px 6px;gap:2px}.player{padding:5px 2px}.difficulty{padding:6px 3px}.gamebar{margin:6px 3px 0}.controls{padding:0 2px}.controls button{min-height:60px}}
+
+.piece-fallback{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font-size:clamp(19px,6.5vw,62px);color:#ebd9b7;text-shadow:0 2px 4px #000;pointer-events:none}
+
+/* v0.5.1: high-contrast figure edges on LIGHT and dark squares.
+   Source images now have genuine RGBA transparency rather than GrabCut matte holes. */
+.square img.piece {
+  -webkit-filter: drop-shadow(0 1px 1px rgba(0,0,0,.88))
+                  drop-shadow(0 2px 2px rgba(0,0,0,.62));
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.88))
+          drop-shadow(0 2px 2px rgba(0,0,0,.62));
+  backface-visibility:hidden;
+  transform: translateZ(0);
+}
+.board.flat .square img.piece {
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.85));
+}
+
+/* v0.5.2: language selector ONLY. The approved board, sprites, and controls remain untouched. */
+.language-switch{position:absolute;left:50%;top:37%;transform:translateX(-50%);display:flex;gap:5px;z-index:3;align-items:center}
+.language-switch .lang-flag{display:flex;align-items:center;justify-content:center;width:clamp(27px,5.5vw,38px);height:clamp(24px,4.8vw,32px);font-size:clamp(16px,3vw,24px);padding:0;background:#080e19cc;border:1px solid #ad8846;border-radius:5px;box-shadow:0 2px 5px #0008;line-height:1}
+.language-switch .lang-flag[aria-pressed="true"]{border:2px solid #ffd565;box-shadow:0 0 6px #fbc652aa}
+.language-switch .lang-flag:focus-visible{outline:2px solid white;outline-offset:2px}
+
+/* Stone hall visual theme; no engine changes. */
+html,body{background:radial-gradient(ellipse at 50% 10%,#52616a,#0d1724 52%,#060a12);color:#efe8d8}.game{background:radial-gradient(ellipse at 50% 20%,#66727c33,transparent 65%),linear-gradient(155deg,#18232e,#0b1019);box-shadow:0 0 40px #000a}.hero{border-bottom:1px solid #b99c6b;background:radial-gradient(ellipse at 50% 0%,#7f8d8c66,#111a28 74%);isolation:isolate}.hero img{opacity:.45;filter:saturate(.35) contrast(1.12)}.hero::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(90deg,#08101be0,transparent 45%,#08101b77);z-index:0}.hero-hit,.language-switch{z-index:4}.wow-chess-heading{position:absolute;top:auto;right:14%;bottom:6%;left:14%;z-index:2;color:#ffebc0;text-align:center;font:700 clamp(15px,5vw,29px)/1.1 Georgia,serif;text-shadow:0 2px 7px #000;pointer-events:none;letter-spacing:.045em}.wow-chess-heading small{display:block;font:800 9px system-ui;letter-spacing:.20em;text-transform:uppercase;color:#c7b99e;margin-top:4px}.message{border-color:#92674e;background:linear-gradient(90deg,#41221c,#19212a,#3e211d);color:#ffe8ca}.player{border-radius:8px;background:linear-gradient(150deg,#3d464e,#131b25);border-color:#ac9c80}.player.ua{border-color:#7ba7bc}.player.ru{border-color:#c19f7a}.difficulty{border-color:#a49167;background:linear-gradient(#35414b,#161c24)}.board-shell{padding:4px 7px 7px;background:linear-gradient(125deg,#b0a18a,#594b3c 20%,#c8b48e 45%,#473f37 78%,#ae9c7d);border:3px double #d9c397;border-radius:9px;box-shadow:inset 0 0 0 2px #3f3023,inset 0 -5px 10px #141012,0 9px 22px #000c}.board{border:1px solid #ddd0b0;box-shadow:0 0 0 2px #3d3026,0 3px 9px #000b}.square.light,.board.flat .square.light{background:linear-gradient(150deg,#d9d0be,#b8b2a8 45%,#e5dbc8 70%,#c6beb0);background-image:linear-gradient(123deg,transparent 24%,#867b6b22 25%,transparent 26%,transparent 61%,#f9f6e052 62%,transparent 64%),linear-gradient(150deg,#d9d0be,#b8b2a8 45%,#e5dbc8 70%,#c6beb0)}.square.dark,.board.flat .square.dark{background:linear-gradient(148deg,#495660,#23313c 48%,#3a454d 72%,#202b36);background-image:linear-gradient(33deg,transparent 25%,#d8dbe121 26%,transparent 28%,transparent 63%,#0b111745 64%,transparent 65%),linear-gradient(148deg,#495660,#23313c 48%,#3a454d 72%,#202b36)}.square{box-shadow:inset 0 0 0 1px #2929272b,inset 0 1px #ffffff29}.square.selected{box-shadow:inset 0 0 0 3px #d2eb9e,inset 0 0 18px #c8ea6c88}.square.from-last,.square.to-last{box-shadow:inset 0 0 0 2px #efbc54,inset 0 0 17px #f1c36c69}.square img.piece{filter:drop-shadow(0 2px 2px #000b);object-fit:contain}.square[data-side="b"] img.piece{filter:drop-shadow(0 1px 1px #e2f4fa88) drop-shadow(0 2px 2px #000c)}.square.check{box-shadow:inset 0 0 0 3px #f45c55,inset 0 0 20px #c92828aa}.square.hint{box-shadow:inset 0 0 0 3px #61d7ff}.square.legal::after{background:#efffa9c9;box-shadow:0 0 9px #7bd93b;border:1px solid #2b733c}.square.capture-target::after{border-color:#ff6860}.board.flat .square img.piece{transform:scale(.85);filter:drop-shadow(0 1px 1px #0008)}.controls button,.secondary button{border-color:#b49a68;background:linear-gradient(#3a454e,#1a222b);box-shadow:inset 0 1px #e5dfbb44,0 3px 8px #0008}.controls .confirm{border-color:#a4ce8b;background:linear-gradient(#416f5a,#1e392e);box-shadow:0 0 9px #7ab56d50}.wow-board-options{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:5px 0 7px}.wow-board-options button{flex:1;max-width:190px;padding:7px 6px;min-height:34px;border-radius:6px;border:1px solid #9b8864;color:#ffebc4;background:linear-gradient(#34414b,#1a232b);font-size:11px;font-weight:800}.impact{background:radial-gradient(circle,#fff6dc 0 5%,#c2d8e0cc 16%,#9fb8b74a 38%,transparent 68%)}@media(max-width:430px){.board-shell{padding:2px 3px 4px}.hero img{object-position:center}.wow-chess-heading{bottom:4%}}
+
+.hero{background:radial-gradient(ellipse at 50% 16%,#6c7b7d80 0%,#253442 46%,#0a1524 85%)}.hero img{visibility:hidden}.hero:before{content:'';position:absolute;left:32%;right:32%;height:130%;top:-28%;border:6px double #d2b98655;border-radius:50% 50% 0 0;box-shadow:0 0 0 14px #adb0aa0a,0 0 28px #efdba515;pointer-events:none}.hero::after{background:linear-gradient(90deg,#08101b77,transparent 45%,#08101b77),repeating-linear-gradient(90deg,transparent 0 14%,#a4ada719 14.5% 15%,#030b1522 16% 18%,transparent 19% 22%);z-index:0}.wow-chess-heading{bottom:8%;}.language-switch{top:10%}.hero-hit.left,.hero-hit.right{top:8%;height:41%}.board.flat .square.light{background:#d6c8ac}.board.flat .square.dark{background:#455665}.board.flat .square img.piece{transform:scale(.85)}
+
+/* Military tactical map: original units, faction accents and move effects. */
+.hero img{visibility:visible;opacity:.92;filter:saturate(.85) contrast(1.1)}.hero:before{display:none}.hero::after{background:linear-gradient(0deg,#07101be8,transparent 65%)}.wow-chess-heading{bottom:3%;font-size:clamp(13px,4vw,23px)}.hero{border-color:#b9a36b}.game{background:radial-gradient(ellipse at 50% 45%,#283d45,#101820 70%)}.player.ua{border-color:#49aaf4;background:linear-gradient(120deg,#123b62,#172a38);box-shadow:inset 0 -3px #f6d14a,0 0 12px #3898f32a}.player.ru{border-color:#bf7268;background:linear-gradient(120deg,#492c2d,#252b32);box-shadow:inset 0 -3px #b66058}.board-shell{background:linear-gradient(145deg,#778782,#252e31 35%,#a1a58c 55%,#202c30);border-color:#b0b7a2;box-shadow:0 10px 20px #000b,inset 0 0 8px #000}.square.light,.board.flat .square.light{background:linear-gradient(135deg,#adbaa0,#889981)}.square.dark,.board.flat .square.dark{background:linear-gradient(145deg,#455b51,#263b39)}.square::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 12px,#ffffff08 12px 13px),repeating-linear-gradient(90deg,transparent 0 12px,#ffffff08 12px 13px)}.square[data-side=b]{border-bottom:2px solid #51a9ef}.square[data-side=w]{border-top:2px solid #be756b}.square[data-side=b] img.piece{filter:drop-shadow(0 2px 2px #000b) drop-shadow(0 0 3px #59b6ff70)}.square[data-side=w] img.piece{filter:drop-shadow(0 2px 2px #000b) drop-shadow(0 0 3px #ff907070)}.square.to-last{animation:landing .48s ease-out}.square.check{animation:checkpulse 1s ease-in-out infinite alternate}.impact{width:100px;height:100px;background:radial-gradient(circle,#fff7c7 0 5%,#ffa846 12%,#ec5b2688 25%,transparent 55%);box-shadow:none}.impact:after{content:'';position:absolute;top:10%;right:10%;bottom:10%;left:10%;border:3px solid #f7d398;border-radius:50%;animation:ringout .46s ease-out both}.wow-spark{position:fixed;z-index:10000;width:4px;height:4px;border-radius:50%;background:#ffe0a1;box-shadow:0 0 7px #ff9d40;pointer-events:none;animation:sparkout .45s ease-out forwards}@keyframes sparkout{to{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}@keyframes ringout{from{transform:scale(.15);opacity:1}to{transform:scale(1.4);opacity:0}}@keyframes landing{from{box-shadow:inset 0 0 22px #fff0a0}to{box-shadow:inset 0 0 0 2px #efbc54}}@keyframes checkpulse{to{box-shadow:inset 0 0 0 3px #ff7564,inset 0 0 25px #ee2010}}@media(prefers-reduced-motion:reduce){.square,.impact,.wow-spark{animation:none!important}}
+
+/* v0.6: board sized from the visible viewport, side panel on wide screens, 48px touch targets. Art and theme unchanged. */
+.game{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "msg" "score" "board" "opts" "bar" "inst" "ctrl" "sec";align-content:start}
+.hero{grid-area:hero}.message{grid-area:msg}.scoreline{grid-area:score}.board-shell{grid-area:board;justify-self:center;max-width:100%}.wow-board-options{grid-area:opts}.gamebar{grid-area:bar}.instructions{grid-area:inst}.controls{grid-area:ctrl}.secondary{grid-area:sec}
+.board{width:var(--bs,320px);height:var(--bs,320px);aspect-ratio:auto;flex:none}
+.board-wrap{justify-content:center}
+.game .hero{max-height:clamp(64px,calc(var(--avh,100vh)*.16),240px)}
+.game .hero-hit.left,.game .hero-hit.right{top:6px;width:clamp(48px,11%,76px);height:clamp(48px,41%,80px);min-width:48px;min-height:48px}
+.game .language-switch{top:8px}
+.language-switch .lang-flag{width:48px;height:48px;font-size:24px}
+.difficulty{min-height:48px}
+.wow-board-options button{min-height:48px;font-size:12px}
+.secondary button{min-height:48px;min-width:96px;padding:7px 14px;font-size:13px}
+.turn-pill{min-height:44px}
+.modal-head button{min-width:48px;min-height:48px}
+#modalContent button,#modalContent select{min-height:48px}
+#modalContent button[aria-pressed=true]{border-color:#ffd565;box-shadow:0 0 0 2px #ffd56577}
+#modalContent h3{margin:16px 0 4px;font-size:16px;color:#ffe7bb}
+#modalContent .note{color:#d7dcc8;font-size:14px;margin:6px 0}
+.modal-grid.one{grid-template-columns:1fr;margin-top:8px}.modal-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+#modalContent button.danger,.result-actions button.danger{border-color:#d0675c;background:linear-gradient(#6a2c27,#2e1615)}
+.controls{grid-template-columns:repeat(5,minmax(0,1fr))}.controls.with-confirm{grid-template-columns:repeat(6,minmax(0,1fr))}
+.controls button[hidden]{display:none}
+.draw-pill{border:1px solid #e4b755;border-radius:5px;background:#313024;color:#fff5cb;padding:5px 10px;font-weight:850;font-size:clamp(11px,2.6vw,15px);min-height:33px;min-width:28%;box-shadow:0 1px 6px #0009}.draw-pill[hidden]{display:none}.draw-pill.armed{background:#5a4a12;box-shadow:0 0 0 2px #e4b755}
+.controls .resign{border-color:#c98a74}
+.player strong.low{color:#ff9a8f}
+dialog{position:fixed;margin:0;top:auto;right:auto;bottom:auto;left:auto;left:50%;top:calc(var(--vis-top,0px) + var(--vis-h,100vh)/2);transform:translate(-50%,-50%);max-height:calc(var(--vis-h,100vh) - 16px);overflow:auto}
+.result-dialog{max-height:calc(var(--vis-h,100vh) - 16px)}
+.result-card img{max-height:min(250px,calc(var(--vis-h,100vh)*.3))}
+.result-card h2{font-size:clamp(24px,6vw,38px)}
+.toast{bottom:auto;top:calc(var(--vis-top,0px) + var(--vis-h,100vh) - 70px)}
+#promotionDialog h2{margin:0 0 4px;font-size:20px}
+.promotion-options button{display:flex;flex-direction:column;align-items:center;gap:2px;aspect-ratio:auto;min-width:64px;min-height:96px;font-weight:800;font-size:13px;color:#fff}
+.promotion-options img{width:100%;aspect-ratio:1;object-fit:contain}
+.promo-cancel{display:block;margin:14px auto 0;min-height:48px;padding:8px 22px;border-radius:8px;border:1px solid #9d8559;background:#272a2b;color:#fff;font-weight:700}
+/* Wide screens (landscape phones, tablets, desktops): the board on the left, the panel next to it. */
+.game.wide{width:100%;max-width:1600px;min-height:var(--avh,100vh);padding:8px;column-gap:14px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(8,auto) 1fr;grid-template-areas:"board hero" "board msg" "board score" "board bar" "board inst" "board ctrl" "board opts" "board sec" "board .";box-shadow:none}
+.game.wide .board-shell{align-self:start;justify-self:start}
+.game.wide .hero{border-radius:8px;border:1px solid #b9a36b}
+.game.wide .message{margin:6px 0}
+.game.wide .scoreline{margin:2px 0 6px}
+.game.wide .gamebar{margin:4px 0 0}
+.game.wide .controls{padding:0}
+.game.wide .secondary{margin-top:8px}
+.game.wide.short .instructions{display:none}
+.game.wide.short .message{padding:5px;margin:5px 0 4px;font-size:13px}
+.game.wide.short .controls{margin-top:6px}
+.game.wide.short .controls button{min-height:54px}
+.game.wide.short .wow-board-options{margin:6px 0 0}
+.game.wide.short .secondary{margin-top:6px}
+.game.wide.short .secondary,.game.wide.short .wow-board-options{gap:6px}
+/* A short hero becomes a slim header bar: menu, flags, title, settings in one row. */
+.game.slim .hero-hit.left,.game.slim .hero-hit.right{top:50%;transform:translateY(-50%);height:48px}
+.game.slim .language-switch{left:calc(clamp(48px,11%,76px) + 12px);top:50%;transform:translateY(-50%)}
+.game.slim .wow-chess-heading{display:none} /* the hero art already carries the title */
+.result-card img.crop{aspect-ratio:3.4/1;object-fit:cover;object-position:center 6%}
+
+@media (orientation:portrait){.game .hero{max-height:clamp(56px,calc(var(--avh,100vh)*.09),120px)}.game .message{margin:4px 4px 6px;padding:6px 10px;font-size:14px}}
+
+.game:not(.wide){padding:2px 5px 5px;row-gap:2px;grid-template-areas:"hero" "msg" "score" "board" "bar" "ctrl" "opts" "sec" "inst"}.game:not(.wide) .hero{height:49px;max-height:49px;min-height:49px;border-radius:8px}.game:not(.wide) .hero img{height:49px;object-fit:cover;object-position:center 36%;opacity:.4}.game:not(.wide) .hero-hit.left,.game:not(.wide) .hero-hit.right{width:42px;min-width:42px;height:41px;min-height:41px;top:50%;transform:translateY(-50%)}.game:not(.wide) .language-switch{top:50%;transform:translateY(-50%);left:51px}.game:not(.wide) .language-switch .lang-flag{width:39px;height:39px;font-size:20px}.game:not(.wide) .message{font-size:12px;margin:2px;padding:5px}.game:not(.wide) .scoreline{margin:1px 2px 3px;gap:4px}.game:not(.wide) .difficulty{min-height:38px;padding:5px;font-size:11px}.game:not(.wide) .player{padding:4px 3px;min-height:38px}.game:not(.wide) .player small{font-size:9px}.game:not(.wide) .gamebar{margin:3px 2px 0}.game:not(.wide) .turn-pill,.game:not(.wide) .move-pill{min-height:33px;padding:5px;font-size:11px}.game:not(.wide) .controls{padding:0 2px;gap:4px;margin:2px 0}.game:not(.wide) .controls button{min-height:47px;box-shadow:none}.game:not(.wide) .controls button span{font-size:20px}.game:not(.wide) .controls button small{font-size:10px}.game:not(.wide) .wow-board-options{margin:2px 0;gap:5px}.game:not(.wide) .wow-board-options button{min-height:37px;padding:4px;font-size:11px}.game:not(.wide) .secondary{margin:2px 0;gap:6px}.game:not(.wide) .secondary button{min-height:35px;padding:5px 9px;font-size:11px}.game:not(.wide) .instructions{margin:2px 0;min-height:0;font-size:10px}.game:not(.wide) .file-ruler{height:13px;font-size:10px}.game:not(.wide) .rank-ruler{font-size:10px}.game:not(.wide) .board-shell{padding:2px 3px 3px}.controls button,.secondary button,.wow-board-options button{background:linear-gradient(135deg,#263b50,#172838);border-color:#52687b;color:#f2e7ca;box-shadow:none}.game{background:radial-gradient(ellipse at 50% 45%,#263f4a,#0e1c2a 78%)}
+@media(max-height:590px) and (orientation:portrait){.game:not(.wide) .instructions{font-size:9px}.game:not(.wide) .hero{height:44px;min-height:44px;max-height:44px}.game:not(.wide) .controls button{min-height:42px}.game:not(.wide) .wow-board-options button,.game:not(.wide) .secondary button{min-height:32px}.game:not(.wide) .message{padding:3px}.game:not(.wide) .player{min-height:31px}.game:not(.wide) .difficulty{min-height:31px}.game:not(.wide) .scoreline .flag,.game:not(.wide) .scoreline .emblem{font-size:17px}}
+
+/* Embedded portrait: board first. Hidden here, reachable through «Ще»: banner, view/pieces, rules/sound, tip line. */
+.more-btn{display:none}
+html.embedded .game:not(.wide){grid-template-areas:"msg" "score" "board" "bar" "ctrl"}
+html.embedded .game:not(.wide) .hero,html.embedded .game:not(.wide) .wow-board-options,html.embedded .game:not(.wide) .secondary{display:none!important}
+html.embedded .game:not(.wide) .instructions{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.embedded .game:not(.wide) .more-btn{display:flex}
+html.embedded .game:not(.wide) .controls{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+html.embedded .game:not(.wide) .controls button{padding-left:2px!important;padding-right:2px!important}html.embedded .game:not(.wide) .controls button small{font-size:10.5px!important;white-space:normal!important;line-height:1.1;overflow-wrap:anywhere;text-align:center}html.embedded .controls #moreBtn>span:first-child{font-size:24px!important;line-height:25px;color:#f4c979;background:none!important}
+html.embedded .game:not(.wide) .message{padding:4px 8px;font-size:13px;min-height:0}
+/* landscape phone inside the app: no banner, so the board and all buttons fit the height; settings stay under «Ще» */
+@media (max-height:500px){html.embedded .game.wide .hero,html.embedded .game.wide .wow-board-options,html.embedded .game.wide .secondary{display:none!important}}
+
+/* WebView before 88 has no aspect-ratio: square cells by padding (Android 10–11 without updates). */@supports not (aspect-ratio:1/1){.board{grid-template-rows:none}.square{height:0;padding-bottom:100%}.promotion-options button{height:72px}}</style>
+</head><body>
+<div id="game" class="game">
+  <section class="hero" aria-label="Лінія фронту — Військові шахи. Росія розпочинає агресію, РФ робить перший хід">
+    <img id="heroImage" src="@@WOW:datauri:image/webp:games/chess/img/801bae89.webp@@" alt="Лінія фронту. Росія розпочинає агресію! РФ робить перший хід…"/>
+    <button id="menuTop" class="hero-hit left" type="button" aria-label="Відкрити меню" title="Меню"></button>
+    <button id="settingsTop" class="hero-hit right" type="button" aria-label="Налаштування" title="Налаштування"></button>
+    <div class="language-switch" role="group" aria-label="Мова / Language">
+      <button id="langUk" class="lang-flag" type="button" lang="uk" aria-label="Українська мова" aria-pressed="true" title="Українська">🇺🇦</button>
+      <button id="langEn" class="lang-flag" type="button" lang="en" aria-label="English language" aria-pressed="false" title="English">🇬🇧</button>
+    </div>
+  <div class="wow-chess-heading"><span id="wowChessTitle">Військові шахи</span><small id="wowChessSub">WOW · УКРАЇНА / РФ</small></div></section>
+  <div id="message" class="message" aria-live="polite">Росія розпочинає агресію! РФ робить перший хід…</div>
+  <section class="scoreline" id="scoreline" aria-label="Учасники партії">
+   <div class="player ru"><span class="flag">🇷🇺</span><span><span id="ruName">РФ</span> <small id="ruRole">комп’ютер</small></span><strong id="clockRu">15:00</strong></div>
+   <button id="difficultyBtn" class="difficulty" type="button">⚙ <span id="diffName">Тактик · 3/4</span></button>
+   <div class="player ua"><span class="emblem">♆</span><span><span id="uaName">ЗСУ</span> <small id="uaRole">ви</small></span><strong id="clockUa">15:00</strong></div>
+  </section>
+  <section class="board-shell" aria-label="Шахова дошка 8 на 8">
+   <div class="file-ruler" aria-hidden="true" id="fileTop"></div>
+   <div class="board-wrap"><div class="rank-ruler" id="rankLeft" aria-hidden="true"></div><div id="board" class="board" role="grid" aria-label="ЗСУ грають чорними фігурами з нижнього краю; РФ білими зверху"></div></div>
+   <div class="file-ruler bottom" aria-hidden="true" id="fileBottom"></div>
+  </section>
+  <div class="wow-board-options"><button id="viewBtn" type="button">Вигляд: 3D</button><button id="wowStyleBtn" type="button">Фігури: військові</button></div>
+  <section class="gamebar"><button id="turnLabel" type="button" title="Переглянути результат після завершення партії" class="turn-pill" aria-live="polite">РФ розпочинає агресію…</button><span id="lastMove" class="move-pill">1. —</span><button type="button" id="drawBtn" class="draw-pill" hidden>Заявити нічию</button></section>
+  <p id="instructions" class="instructions" aria-live="polite">Оберіть свою фігуру, а потім підсвічену клітинку.</p>
+  <nav id="gameControls" class="controls" aria-label="Керування грою">
+    <button type="button" id="newBtn"><span>⚑</span><small id="newLabel">Нова гра</small></button>
+    <button type="button" id="undoBtn"><span>↶</span><small id="undoLabel">Назад</small></button>
+    <button type="button" id="confirmBtn" class="confirm" hidden><span>✓</span><small id="confirmLabel">Зробити хід</small></button>
+    <button type="button" id="resignBtn" class="resign"><span>⚐</span><small id="resignLabel">Здатися</small></button>
+    <button type="button" id="hintBtn"><span>♧</span><small id="hintLabel">Підказка</small></button>
+    <button type="button" id="journalBtn"><span>▤</span><small id="journalLabel">Журнал</small></button>
+    <button type="button" id="moreBtn" class="more-btn" aria-haspopup="dialog"><span>⋯</span><small id="moreLabel">Ще</small></button>
+  </nav>
+  <div class="secondary"><button type="button" id="rulesBtn">Правила</button><button type="button" id="soundBtn">Звук: увімкнено</button></div>
+</div>
+<dialog id="modal"><div class="modal-head"><h2 id="modalTitle">Меню</h2><button id="closeModal" type="button" aria-label="Закрити">✕</button></div><div id="modalContent"></div></dialog>
+<dialog id="resultDialog" class="result-dialog" aria-labelledby="resultTitle">
+ <div class="result-card">
+  <img id="resultImage" alt="" src="@@WOW:datauri:image/webp:games/chess/img/d1ef5f2e.webp@@"/>
+  <h2 id="resultTitle">Результат партії</h2>
+  <p id="resultText"></p>
+  <p id="resultScore" class="result-score"></p>
+  <div class="result-actions">
+   <button id="resultReplay" type="button">↻ Грати ще раз</button>
+   <button id="resultJournal" type="button">▤ Журнал ходів</button>
+   <button id="resultClose" type="button">До дошки</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="promotionDialog"><h2 id="promotionTitle">Перетворення пішака</h2><p id="promotionDesc">Оберіть нову фігуру ЗСУ</p><div class="promotion-options" id="promotionOptions"></div><button id="promotionCancel" type="button" class="promo-cancel">Скасувати</button></dialog>
+<div id="effects" class="effects" aria-hidden="true"></div>
+<script>
+try{if(window.parent!==window)document.documentElement.classList.add('embedded')}catch(e){document.documentElement.classList.add('embedded')}
+const ASSETS={"./assets/pieces/ru_p.webp": "@@WOW:datauri:image/webp:games/chess/img/70b24a85.webp@@", "./assets/pieces/ru_b.webp": "@@WOW:datauri:image/webp:games/chess/img/f7a02335.webp@@", "./assets/pieces/ru_k.webp": "@@WOW:datauri:image/webp:games/chess/img/84d40868.webp@@", "./assets/pieces/ua_k.webp": "@@WOW:datauri:image/webp:games/chess/img/ea90e15e.webp@@", "./assets/pieces/ua_p.webp": "@@WOW:datauri:image/webp:games/chess/img/9fa17d42.webp@@", "./assets/pieces/ua_q.webp": "@@WOW:datauri:image/webp:games/chess/img/1c638104.webp@@", "./assets/pieces/ua_b.webp": "@@WOW:datauri:image/webp:games/chess/img/ee0a1a03.webp@@", "./assets/pieces/ru_q.webp": "@@WOW:datauri:image/webp:games/chess/img/be9d81ed.webp@@", "./assets/pieces/ua_r.webp": "@@WOW:datauri:image/webp:games/chess/img/468696ec.webp@@", "./assets/pieces/ua_n.webp": "@@WOW:datauri:image/webp:games/chess/img/66916a75.webp@@", "./assets/pieces/ru_n.webp": "@@WOW:datauri:image/webp:games/chess/img/a72be840.webp@@", "./assets/pieces/ru_r.webp": "@@WOW:datauri:image/webp:games/chess/img/2c8a4868.webp@@"};
+/** Military Chess: self-contained chess rules, 0 dependencies. 
+ * Array indices 0=a8, 7=h8, 56=a1, 63=h1. 
+ */
+const FILES='abcdefgh';
+const INITIAL_FEN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const VALUES={p:100,n:325,b:340,r:510,q:950,k:20000};
+function sqName(i){return FILES[i%8]+(8-Math.floor(i/8));}
+function sqIndex(s){if(!/^[a-h][1-8]$/.test(s))return -1;return (8-Number(s[1]))*8+FILES.indexOf(s[0]);}
+function other(c){return c==='w'?'b':'w';}
+function newGame(){return fromFEN(INITIAL_FEN);}
+function fromFEN(fen){
+ const parts=fen.trim().split(/\s+/),rows=parts[0].split('/');
+ if(rows.length!==8)throw Error('Invalid FEN');
+ const board=Array(64).fill(null);
+ rows.forEach((row,r)=>{let f=0;for(const ch of row){if(/\d/.test(ch))f+=+ch;else {if(!/[prnbqkPRNBQK]/.test(ch)||f>=8)throw Error('Invalid FEN piece');board[r*8+f++]={c:ch===ch.toUpperCase()?'w':'b',t:ch.toLowerCase()};}}if(f!==8)throw Error('Invalid FEN rank');});
+ const castle={w:{k:parts[2]?.includes('K')||false,q:parts[2]?.includes('Q')||false},b:{k:parts[2]?.includes('k')||false,q:parts[2]?.includes('q')||false}};
+ const state={board,turn:parts[1]||'w',castle,ep:parts[3]&&parts[3]!=='-'?sqIndex(parts[3]):-1,halfmove:Number(parts[4]||0),fullmove:Number(parts[5]||1),last:null,history:[],rep:{}};
+ state.rep[positionKey(state)]=1;return state;
+}
+function toFEN(s){let rows=[];for(let r=0;r<8;r++){let row='',n=0;for(let f=0;f<8;f++){const p=s.board[r*8+f];if(!p)n++;else{if(n){row+=n;n=0;}row+=p.c==='w'?p.t.toUpperCase():p.t;}}if(n)row+=n;rows.push(row);}
+ const c=(s.castle.w.k?'K':'')+(s.castle.w.q?'Q':'')+(s.castle.b.k?'k':'')+(s.castle.b.q?'q':'')||'-';return `${rows.join('/')} ${s.turn} ${c} ${s.ep===-1?'-':sqName(s.ep)} ${s.halfmove} ${s.fullmove}`;
+}
+function positionKey(s){const parts=toFEN(s).split(' ').slice(0,4);if(s.ep!==-1&&!legalMoves(s).some(m=>m.flags.includes('ep')))parts[3]='-';return parts.join(' ');}
+function at(r,f){return r*8+f;}
+function bounds(r,f){return r>=0&&r<8&&f>=0&&f<8;}
+function kingSquare(board,c){for(let i=0;i<64;i++)if(board[i]?.t==='k'&&board[i].c===c)return i;return -1;}
+function attacked(board,sq,by){
+ if(sq===-1)return true;
+ const r=Math.floor(sq/8),f=sq%8;
+ const pawnRow=r+(by==='w'?1:-1);
+ for(const df of [-1,1])if(bounds(pawnRow,f+df)){const p=board[at(pawnRow,f+df)];if(p?.c===by&&p.t==='p')return true;}
+ for(const [dr,df] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){if(bounds(r+dr,f+df)){const p=board[at(r+dr,f+df)];if(p?.c===by&&p.t==='n')return true;}}
+ for(let dr=-1;dr<=1;dr++)for(let df=-1;df<=1;df++)if((dr||df)&&bounds(r+dr,f+df)){const p=board[at(r+dr,f+df)];if(p?.c===by&&p.t==='k')return true;}
+ for(const [dr,df] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+  let rr=r+dr,ff=f+df;while(bounds(rr,ff)){const p=board[at(rr,ff)];if(p){if(p.c===by&&(p.t==='q'||(dr&&df?p.t==='b':p.t==='r')))return true;break;}rr+=dr;ff+=df;}
+ }return false;
+}
+function inCheck(s,c=s.turn){return attacked(s.board,kingSquare(s.board,c),other(c));}
+function pseudoMoves(s,c=s.turn){
+ const result=[],b=s.board,push=(from,to,flags='',promotion=null)=>result.push({from,to,flags,promotion});
+ for(let from=0;from<64;from++){
+  const p=b[from];if(!p||p.c!==c)continue;
+  const r=from>>3,f=from%8;
+  if(p.t==='p'){
+   const dr=c==='w'?-1:1,next=r+dr,pr=c==='w'?0:7,start=c==='w'?6:1;
+   if(bounds(next,f)&&!b[at(next,f)]){
+    if(next===pr)for(const t of ['q','r','b','n'])push(from,at(next,f),'prom',t);else push(from,at(next,f));
+    if(r===start&&!b[at(next+dr,f)])push(from,at(next+dr,f),'double');
+   }
+   for(const df of [-1,1])if(bounds(next,f+df)){
+    const to=at(next,f+df),target=b[to];
+    if(target?.c===other(c)&&target.t!=='k'){
+     if(next===pr)for(const t of ['q','r','b','n'])push(from,to,'capture prom',t);else push(from,to,'capture');
+    }else if(to===s.ep&&!target){const cap=b[at(r,f+df)];if(cap?.c===other(c)&&cap.t==='p')push(from,to,'ep capture');}
+   }
+  } else if(p.t==='n'||p.t==='k'){
+   const ds=p.t==='n'?[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+   for(const [dr,df] of ds){const rr=r+dr,ff=f+df;if(!bounds(rr,ff))continue;const to=at(rr,ff),q=b[to];if(!q)push(from,to);else if(q.c!==c&&q.t!=='k')push(from,to,'capture');}
+   if(p.t==='k'){
+    const home=c==='w'?7:0;
+    if(r===home&&f===4&&!inCheck(s,c)){
+     if(s.castle[c].k&&b[at(home,7)]?.t==='r'&&b[at(home,7)].c===c&&!b[at(home,5)]&&!b[at(home,6)]&&!attacked(b,at(home,5),other(c))&&!attacked(b,at(home,6),other(c)))push(from,at(home,6),'castleK');
+     if(s.castle[c].q&&b[at(home,0)]?.t==='r'&&b[at(home,0)].c===c&&!b[at(home,1)]&&!b[at(home,2)]&&!b[at(home,3)]&&!attacked(b,at(home,3),other(c))&&!attacked(b,at(home,2),other(c)))push(from,at(home,2),'castleQ');
+    }
+   }
+  }else{
+   const dirs=p.t==='b'?[[1,1],[1,-1],[-1,1],[-1,-1]]:p.t==='r'?[[1,0],[-1,0],[0,1],[0,-1]]:[[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+   for(const [dr,df] of dirs){let rr=r+dr,ff=f+df;while(bounds(rr,ff)){const to=at(rr,ff),q=b[to];if(!q)push(from,to);else {if(q.c!==c&&q.t!=='k')push(from,to,'capture');break;}rr+=dr;ff+=df;}}
+  }
+ }return result;
+}
+function makeMove(s,m,record=false){
+ const board=s.board.slice(),p=board[m.from];if(!p)throw Error('No piece at '+m.from);
+ const captured=m.flags.includes('ep')?board[m.to+(p.c==='w'?8:-8)]:board[m.to];
+ const castle={w:{...s.castle.w},b:{...s.castle.b}};
+ board[m.from]=null;board[m.to]=m.promotion?{t:m.promotion,c:p.c}:p;
+ if(m.flags.includes('ep'))board[m.to+(p.c==='w'?8:-8)]=null;
+ if(m.flags==='castleK'){const r=p.c==='w'?7:0;board[at(r,5)]=board[at(r,7)];board[at(r,7)]=null;}
+ if(m.flags==='castleQ'){const r=p.c==='w'?7:0;board[at(r,3)]=board[at(r,0)];board[at(r,0)]=null;}
+ if(p.t==='k'){castle[p.c].k=false;castle[p.c].q=false;}
+ if(p.t==='r'){
+  if(m.from===0)castle.b.q=false;if(m.from===7)castle.b.k=false;if(m.from===56)castle.w.q=false;if(m.from===63)castle.w.k=false;
+ }
+ if(captured?.t==='r'){
+  const capSq=m.flags.includes('ep')?-1:m.to;
+  if(capSq===0)castle.b.q=false;if(capSq===7)castle.b.k=false;if(capSq===56)castle.w.q=false;if(capSq===63)castle.w.k=false;
+ }
+ const next={board,turn:other(p.c),castle,ep:m.flags==='double'?(m.from+m.to)>>1:-1,halfmove:(p.t==='p'||captured)?0:s.halfmove+1,fullmove:s.fullmove+(p.c==='b'?1:0),last:m,history:s.history,rep:s.rep};
+ if(record){next.history=[...s.history,{...m,color:p.c,piece:p.t,captured:captured?.t||null}];next.rep={...s.rep};const key=positionKey(next);next.rep[key]=(next.rep[key]||0)+1;}
+ return next;
+}
+function legalMoves(s,c=s.turn){return pseudoMoves(s,c).filter(m=>{const v=makeMove(s,m);return !attacked(v.board,kingSquare(v.board,c),other(c));});}
+function status(s){
+ const moves=legalMoves(s),check=inCheck(s);
+ if(!moves.length)return {over:true,reason:check?'checkmate':'stalemate',winner:check?other(s.turn):null,check};
+ // FIDE 9.6: fivefold repetition and 75 moves end the game automatically (a mate on the last move wins).
+ if(s.halfmove>=150)return {over:true,reason:'seventyfive',winner:null,check};
+ if((s.rep[positionKey(s)]||0)>=5)return {over:true,reason:'fivefold',winner:null,check};
+ const pieces=s.board.filter(Boolean).filter(p=>p.t!=='k');
+ if(!pieces.length||pieces.length===1&&['n','b'].includes(pieces[0].t))return {over:true,reason:'insufficient',winner:null,check};
+ if(pieces.length>=2&&pieces.every(p=>p.t==='b')&&s.board.reduce((a,p,i)=>p?.t==='b'?[...a,i]:a,[]).every((sq,i,arr)=>(Math.floor(sq/8)+sq%8)%2===(Math.floor(arr[0]/8)+arr[0]%8)%2))return {over:true,reason:'insufficient',winner:null,check};
+ return {over:false,reason:check?'check':'ongoing',winner:null,check};
+}
+// FIDE 9.2/9.3: threefold repetition and 50 moves give a right to claim a draw; they do not end the game.
+function claimable(s){if(status(s).over)return null;if((s.rep[positionKey(s)]||0)>=3)return 'repetition';if(s.halfmove>=100)return 'fifty';return null}
+// FIDE 9.2.1.1 / 9.3.1: the right also exists for a move the player is about to make, if that move
+// produces the third repetition or completes 50 moves (audit QA-016).
+function claimableByMove(s,m){return claimable(makeMove(s,m,true))}
+function claimRight(s){const now=claimable(s);if(now)return {now};if(s.halfmove<99&&!Object.values(s.rep).some(v=>v>=2))return null; // cheap: no move can give the right
+ const m=legalMoves(s).find(x=>claimableByMove(s,x));return m?{byMove:claimableByMove(s,m)}:null}
+function movesFrom(s,sq){return legalMoves(s).filter(m=>m.from===sq);}
+function findMove(s,uci){const from=sqIndex(uci.slice(0,2)),to=sqIndex(uci.slice(2,4)),promotion=uci[4]||null;return legalMoves(s).find(m=>m.from===from&&m.to===to&&(m.promotion||null)===promotion)||null;}
+function moveUCI(m){return sqName(m.from)+sqName(m.to)+(m.promotion||'');}
+function moveLabel(m){const signs={k:'Кр',q:'Ф',r:'Т',b:'С',n:'К',p:''};const typ=signs[m.piece]||'';if(m.flags==='castleK')return 'O-O';if(m.flags==='castleQ')return 'O-O-O';return `${typ}${sqName(m.from)}${m.captured?'×':'–'}${sqName(m.to)}${m.promotion?'='+signs[m.promotion]:''}`;}
+/*RULES-END*/
+/*AICORE-BEGIN*/
+// Self-contained search engine (0x88 board, make/unmake, Zobrist TT, PVS, quiescence).
+// It must not reference anything outside this function: it is also stringified into a Blob Worker.
+function wowChessAI(){
+ var P=1,N=2,B=3,R=4,Q=5,K=6,CAP=1,EPF=2,DBL=4,CST=8,INF=32000,MATE=31000,MAXPLY=64,HIST=4096;
+ var EXACT=1,LOWER=2,UPPER=3,ABORT={abort:1};
+ var board=new Int8Array(128),kingSq=[0,0],side=0,castle=0,ep=-1,half=0,hp=0,hLo=0,hHi=0;
+ var uMove=new Int32Array(HIST),uCap=new Int8Array(HIST),uCastle=new Int8Array(HIST),uEp=new Int16Array(HIST),uHalf=new Int16Array(HIST),uLo=new Int32Array(HIST),uHi=new Int32Array(HIST),histLo=new Int32Array(HIST+1),histHi=new Int32Array(HIST+1);
+ var mv=new Int32Array(MAXPLY*256),msc=new Int32Array(MAXPLY*256);
+ var seed=0x2545F491;function r32(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed|0;}
+ var zLo=new Int32Array(16*128),zHi=new Int32Array(16*128),zcLo=new Int32Array(16),zcHi=new Int32Array(16),zeLo=new Int32Array(8),zeHi=new Int32Array(8),zsLo=r32(),zsHi=r32();
+ for(var i=0;i<16*128;i++){zLo[i]=r32();zHi[i]=r32();}for(i=0;i<16;i++){zcLo[i]=r32();zcHi[i]=r32();}for(i=0;i<8;i++){zeLo[i]=r32();zeHi[i]=r32();}
+ var TTBITS=18,TTMASK=(1<<TTBITS)-1,ttKey=new Int32Array(1<<TTBITS),ttMv=new Int32Array(1<<TTBITS),ttSc=new Int16Array(1<<TTBITS),ttDp=new Int8Array(1<<TTBITS),ttFl=new Int8Array(1<<TTBITS);
+ var killers=new Int32Array(MAXPLY*2),hist=new Int32Array(16*128);
+ var cmask=new Int8Array(128);for(i=0;i<128;i++)cmask[i]=15;cmask[116]=12;cmask[119]=14;cmask[112]=13;cmask[4]=3;cmask[7]=11;cmask[0]=7;
+ var NOFF=[-33,-31,-18,-14,14,18,31,33],KOFF=[-17,-16,-15,-1,1,15,16,17],BOFF=[-17,-15,15,17],ROFF=[-16,-1,1,16];
+ var VAL=[0,100,320,330,500,950,0];
+ // Tapered material + piece-square tables built from simple formulas (white view, index row*8+col, row 0 = rank 8).
+ var MGV=[0,82,337,365,477,1025,0],EGV=[0,94,281,297,512,936,0],PH=[0,0,1,1,2,4,0];
+ var pstMg=[],pstEg=[];
+ (function(){
+  for(var t=0;t<7;t++){pstMg[t]=new Int16Array(64);pstEg[t]=new Int16Array(64);}
+  var pAdvMg=[0,4,10,20,35,60,0],pAdvEg=[0,8,18,32,55,90,0],kMg7=[20,30,10,-5,0,10,30,20],kMg6=[0,0,-15,-25,-25,-15,0,0];
+  for(var r=0;r<8;r++)for(var c=0;c<8;c++){
+   var j=r*8+c,cen=(3.5-Math.abs(c-3.5))+(3.5-Math.abs(r-3.5)),adv=6-r;
+   if(r>0&&r<7){pstMg[P][j]=MGV[P]+pAdvMg[adv]+((c===3||c===4)?(adv>=1&&adv<=3?12:adv===0?-8:4):(c===2||c===5)?(adv>=1&&adv<=2?5:0):0);pstEg[P][j]=EGV[P]+pAdvEg[adv];}
+   pstMg[N][j]=MGV[N]+Math.round((cen-4)*9)-(r===7?8:0);pstEg[N][j]=EGV[N]+Math.round((cen-4)*6);
+   pstMg[B][j]=MGV[B]+Math.round((cen-4)*4)-(r===7?8:0);pstEg[B][j]=EGV[B]+Math.round((cen-4)*3);
+   pstMg[R][j]=MGV[R]+(r===1?18:0)+((c===3||c===4)?4:0);pstEg[R][j]=EGV[R]+(r===1?12:0);
+   pstMg[Q][j]=MGV[Q]+Math.round((cen-4)*2);pstEg[Q][j]=EGV[Q]+Math.round((cen-4)*5);
+   pstMg[K][j]=r===7?kMg7[c]:r===6?kMg6[c]:-35-(5-r)*6;pstEg[K][j]=Math.round((cen-4)*9);
+  }
+ })();
+ var PASSMG=[0,4,8,15,28,50,0],PASSEG=[0,10,18,35,60,100,0];
+ var wpf=new Int8Array(8),bpf=new Int8Array(8),bMin=new Int8Array(8),wMax=new Int8Array(8);
+ function to64(s){return (s>>4)*8+(s&7);}
+ function sqn(s){return 'abcdefgh'[s&7]+(8-(s>>4));}
+ function uci(m){var pr=(m>>14)&7;return sqn(m&127)+sqn((m>>7)&127)+(pr?' pnbrqk'[pr]:'');}
+ function attacked(sq,by){
+  var bb=by?8:0,s,d,p,k;
+  if(by){s=sq-15;if(!(s&0x88)&&board[s]===9)return true;s=sq-17;if(!(s&0x88)&&board[s]===9)return true;}
+  else{s=sq+15;if(!(s&0x88)&&board[s]===1)return true;s=sq+17;if(!(s&0x88)&&board[s]===1)return true;}
+  for(k=0;k<8;k++){s=sq+NOFF[k];if(!(s&0x88)&&board[s]===(N|bb))return true;s=sq+KOFF[k];if(!(s&0x88)&&board[s]===(K|bb))return true;}
+  for(k=0;k<4;k++){d=BOFF[k];s=sq+d;while(!(s&0x88)){p=board[s];if(p){if(p===(B|bb)||p===(Q|bb))return true;break;}s+=d;}
+   d=ROFF[k];s=sq+d;while(!(s&0x88)){p=board[s];if(p){if(p===(R|bb)||p===(Q|bb))return true;break;}s+=d;}}
+  return false;
+ }
+ function gen(base,caps){
+  var n=base,us=side,ub=us?8:0,them=us^1,sq,pc,t,to,tp,k,d,dir,pr,st;
+  for(sq=0;sq<120;sq++){
+   if(sq&0x88){sq+=7;continue;}
+   pc=board[sq];if(!pc||(pc&8)!==ub)continue;t=pc&7;
+   if(t===P){
+    dir=us?16:-16;pr=us?7:0;st=us?1:6;to=sq+dir;
+    if(!board[to]){
+     if((to>>4)===pr){mv[n++]=sq|to<<7|Q<<14;if(!caps){mv[n++]=sq|to<<7|R<<14;mv[n++]=sq|to<<7|B<<14;mv[n++]=sq|to<<7|N<<14;}}
+     else if(!caps){mv[n++]=sq|to<<7;if((sq>>4)===st&&!board[to+dir])mv[n++]=sq|(to+dir)<<7|DBL<<17;}
+    }
+    for(k=-1;k<=1;k+=2){to=sq+dir+k;if(to&0x88)continue;tp=board[to];
+     if(tp&&(tp&8)!==ub){if((tp&7)===K)continue;if((to>>4)===pr){mv[n++]=sq|to<<7|Q<<14|CAP<<17;if(!caps){mv[n++]=sq|to<<7|R<<14|CAP<<17;mv[n++]=sq|to<<7|B<<14|CAP<<17;mv[n++]=sq|to<<7|N<<14|CAP<<17;}}else mv[n++]=sq|to<<7|CAP<<17;}
+     else if(to===ep&&!tp)mv[n++]=sq|to<<7|(CAP|EPF)<<17;}
+   }else if(t===N||t===K){
+    var offs=t===N?NOFF:KOFF;
+    for(k=0;k<8;k++){to=sq+offs[k];if(to&0x88)continue;tp=board[to];
+     if(!tp){if(!caps)mv[n++]=sq|to<<7;}else if((tp&8)!==ub&&(tp&7)!==K)mv[n++]=sq|to<<7|CAP<<17;}
+    if(t===K&&!caps){
+     if(us===0&&sq===116){
+      if((castle&1)&&board[119]===R&&!board[117]&&!board[118]&&!attacked(116,1)&&!attacked(117,1)&&!attacked(118,1))mv[n++]=116|118<<7|CST<<17;
+      if((castle&2)&&board[112]===R&&!board[115]&&!board[114]&&!board[113]&&!attacked(116,1)&&!attacked(115,1)&&!attacked(114,1))mv[n++]=116|114<<7|CST<<17;
+     }else if(us===1&&sq===4){
+      if((castle&4)&&board[7]===(R|8)&&!board[5]&&!board[6]&&!attacked(4,0)&&!attacked(5,0)&&!attacked(6,0))mv[n++]=4|6<<7|CST<<17;
+      if((castle&8)&&board[0]===(R|8)&&!board[3]&&!board[2]&&!board[1]&&!attacked(4,0)&&!attacked(3,0)&&!attacked(2,0))mv[n++]=4|2<<7|CST<<17;
+     }
+    }
+   }else{
+    var dirs=t===B?BOFF:t===R?ROFF:KOFF,nd=dirs.length;
+    for(k=0;k<nd;k++){d=dirs[k];to=sq+d;
+     while(!(to&0x88)){tp=board[to];if(!tp){if(!caps)mv[n++]=sq|to<<7;}else{if((tp&8)!==ub&&(tp&7)!==K)mv[n++]=sq|to<<7|CAP<<17;break;}to+=d;}}
+   }
+  }
+  return n-base;
+ }
+ function xorPiece(pc,sq){hLo^=zLo[pc*128+sq];hHi^=zHi[pc*128+sq];}
+ function make(m){
+  var from=m&127,to=(m>>7)&127,pr=(m>>14)&7,fl=m>>>17,pc=board[from],us=side,ub=us?8:0,capSq=to,cap;
+  if(fl&EPF)capSq=to+(us?-16:16);
+  cap=board[capSq];
+  uMove[hp]=m;uCap[hp]=cap;uCastle[hp]=castle;uEp[hp]=ep;uHalf[hp]=half;uLo[hp]=hLo;uHi[hp]=hHi;
+  if(ep>=0){hLo^=zeLo[ep&7];hHi^=zeHi[ep&7];}
+  hLo^=zcLo[castle];hHi^=zcHi[castle];
+  xorPiece(pc,from);if(cap){xorPiece(cap,capSq);board[capSq]=0;}
+  board[from]=0;var np=pr?(pr|ub):pc;board[to]=np;xorPiece(np,to);
+  if(fl&CST){var rf,rt;if(to===118){rf=119;rt=117;}else if(to===114){rf=112;rt=115;}else if(to===6){rf=7;rt=5;}else{rf=0;rt=3;}
+   var rk=board[rf];board[rt]=rk;board[rf]=0;xorPiece(rk,rf);xorPiece(rk,rt);}
+  if((pc&7)===K)kingSq[us]=to;
+  castle&=cmask[from]&cmask[to];hLo^=zcLo[castle];hHi^=zcHi[castle];
+  ep=(fl&DBL)?(from+to)>>1:-1;if(ep>=0){hLo^=zeLo[ep&7];hHi^=zeHi[ep&7];}
+  half=((pc&7)===P||cap)?0:half+1;
+  side=us^1;hLo^=zsLo;hHi^=zsHi;hp++;histLo[hp]=hLo;histHi[hp]=hHi;
+  if(attacked(kingSq[us],side)){unmake();return false;}
+  return true;
+ }
+ function unmake(){
+  hp--;var m=uMove[hp],from=m&127,to=(m>>7)&127,pr=(m>>14)&7,fl=m>>>17;side^=1;var us=side,pc=board[to];
+  if(pr)pc=P|(us?8:0);
+  board[from]=pc;board[to]=0;
+  if(fl&EPF)board[to+(us?-16:16)]=uCap[hp];else board[to]=uCap[hp];
+  if(fl&CST){var rf,rt;if(to===118){rf=119;rt=117;}else if(to===114){rf=112;rt=115;}else if(to===6){rf=7;rt=5;}else{rf=0;rt=3;}board[rf]=board[rt];board[rt]=0;}
+  if((pc&7)===K)kingSq[us]=from;
+  castle=uCastle[hp];ep=uEp[hp];half=uHalf[hp];hLo=uLo[hp];hHi=uHi[hp];
+ }
+ function makeNull(){uMove[hp]=0;uCastle[hp]=castle;uEp[hp]=ep;uHalf[hp]=half;uLo[hp]=hLo;uHi[hp]=hHi;
+  if(ep>=0){hLo^=zeLo[ep&7];hHi^=zeHi[ep&7];}ep=-1;half=0;side^=1;hLo^=zsLo;hHi^=zsHi;hp++;histLo[hp]=hLo;histHi[hp]=hHi;}
+ function unmakeNull(){hp--;side^=1;castle=uCastle[hp];ep=uEp[hp];half=uHalf[hp];hLo=uLo[hp];hHi=uHi[hp];}
+ function unwind(to){while(hp>to){if(uMove[hp-1])unmake();else unmakeNull();}}
+ function isRep(){var stop=hp-half;if(stop<0)stop=0;for(var i=hp-2;i>=stop;i-=2)if(histLo[i]===hLo&&histHi[i]===hHi)return true;return false;}
+ function setFEN(fen){
+  var parts=String(fen).trim().split(/\s+/),rows=parts[0].split('/');if(rows.length!==8)return false;
+  board.fill(0);kingSq=[-1,-1];
+  for(var r=0;r<8;r++){var f=0;for(var ch of rows[r]){if(ch>='1'&&ch<='8'){f+=+ch;continue;}var t=' pnbrqk'.indexOf(ch.toLowerCase());if(t<1||f>7)return false;var c=ch===ch.toLowerCase()?1:0;board[r*16+f]=t|(c?8:0);if(t===K)kingSq[c]=r*16+f;f++;}if(f!==8)return false;}
+  if(kingSq[0]<0||kingSq[1]<0)return false;
+  side=parts[1]==='b'?1:0;var cs=parts[2]||'-';castle=(cs.indexOf('K')>=0?1:0)|(cs.indexOf('Q')>=0?2:0)|(cs.indexOf('k')>=0?4:0)|(cs.indexOf('q')>=0?8:0);
+  ep=-1;if(parts[3]&&/^[a-h][36]$/.test(parts[3]))ep=(8-+parts[3][1])*16+'abcdefgh'.indexOf(parts[3][0]);
+  half=+parts[4]||0;hp=0;
+  hLo=0;hHi=0;for(var s=0;s<128;s++)if(!(s&0x88)&&board[s])xorPiece(board[s],s);
+  hLo^=zcLo[castle];hHi^=zcHi[castle];if(ep>=0){hLo^=zeLo[ep&7];hHi^=zeHi[ep&7];}if(side){hLo^=zsLo;hHi^=zsHi;}
+  histLo[0]=hLo;histHi[0]=hHi;return true;
+ }
+ function legalList(){var n=gen(0,false),out=[];for(var i=0;i<n;i++){var m=mv[i];if(make(m)){unmake();out.push(m);}}return out;}
+ function playUci(u){var l=legalList();for(var i=0;i<l.length;i++)if(uci(l[i])===u){make(l[i]);return true;}return false;}
+ function setup(fen,moves){if(!setFEN(fen))return false;moves=moves||[];if(moves.length>=HIST-MAXPLY-8)return false;for(var i=0;i<moves.length;i++)if(!playUci(moves[i]))return false;return true;}
+ function perft(d){if(d===0)return 1;var base=(MAXPLY-1-d)*256,n=gen(base,false),c=0;for(var i=0;i<n;i++){if(make(mv[base+i])){c+=d===1?1:perft(d-1);unmake();}}return c;}
+ function evaluate(){
+  var mg0=0,mg1=0,eg0=0,eg1=0,ph=0,s,pc,t,c,j,r,f,bish0=0,bish1=0,mat0=0,mat1=0,pawns0=0,pawns1=0;
+  for(f=0;f<8;f++){wpf[f]=0;bpf[f]=0;bMin[f]=8;wMax[f]=-1;}
+  for(s=0;s<120;s++){if(s&0x88){s+=7;continue;}pc=board[s];if((pc&7)!==P)continue;r=s>>4;f=s&7;if(pc&8){bpf[f]++;if(r<bMin[f])bMin[f]=r;}else{wpf[f]++;if(r>wMax[f])wMax[f]=r;}}
+  for(s=0;s<120;s++){
+   if(s&0x88){s+=7;continue;}pc=board[s];if(!pc)continue;t=pc&7;r=s>>4;f=s&7;
+   if(pc&8){
+    j=(7-r)*8+f;mg1+=pstMg[t][j];eg1+=pstEg[t][j];ph+=PH[t];
+    if(t===P){pawns1++;var adv=r-1;
+     if(bpf[f]>1){mg1-=6;eg1-=12;}
+     if(!(f>0&&bpf[f-1])&&!(f<7&&bpf[f+1])){mg1-=8;eg1-=10;}
+     if((f===0||wMax[f-1]<=r)&&wMax[f]<=r&&(f===7||wMax[f+1]<=r)){mg1+=PASSMG[adv];eg1+=PASSEG[adv];}
+    }else if(t!==K){mat1+=VAL[t];if(t===B)bish1++;else if(t===R){if(!bpf[f]){mg1+=wpf[f]?8:18;eg1+=wpf[f]?4:8;}}}
+   }else{
+    j=r*8+f;mg0+=pstMg[t][j];eg0+=pstEg[t][j];ph+=PH[t];
+    if(t===P){pawns0++;var adv2=6-r;
+     if(wpf[f]>1){mg0-=6;eg0-=12;}
+     if(!(f>0&&wpf[f-1])&&!(f<7&&wpf[f+1])){mg0-=8;eg0-=10;}
+     if((f===0||bMin[f-1]>=r)&&bMin[f]>=r&&(f===7||bMin[f+1]>=r)){mg0+=PASSMG[adv2];eg0+=PASSEG[adv2];}
+    }else if(t!==K){mat0+=VAL[t];if(t===B)bish0++;else if(t===R){if(!wpf[f]){mg0+=bpf[f]?8:18;eg0+=bpf[f]?4:8;}}}
+   }
+  }
+  if(bish0>=2){mg0+=25;eg0+=45;}if(bish1>=2){mg1+=25;eg1+=45;}
+  // Pawn shield for a king still on its home ranks (middlegame only).
+  var wk=kingSq[0],bk=kingSq[1];
+  if((wk>>4)>=6){for(f=(wk&7)-1;f<=(wk&7)+1;f++)if(f>=0&&f<8){if(board[96+f]===1)mg0+=10;else if(board[80+f]===1)mg0+=5;else mg0-=8;}}
+  if((bk>>4)<=1){for(f=(bk&7)-1;f<=(bk&7)+1;f++)if(f>=0&&f<8){if(board[16+f]===9)mg1+=10;else if(board[32+f]===9)mg1+=5;else mg1-=8;}}
+  if(ph>24)ph=24;
+  var sc=((mg0-mg1)*ph+(eg0-eg1)*(24-ph))/24|0;
+  // Insufficient material: lone minor (or nothing) and no pawns on both sides.
+  if(!pawns0&&!pawns1&&mat0<=330&&mat1<=330)return 0;
+  // Mop-up: drive a lone king to the edge when clearly winning.
+  if(!pawns1&&mat1<=330&&mat0-mat1>=400){sc+=mop(wk,bk);}
+  else if(!pawns0&&mat0<=330&&mat1-mat0>=400){sc-=mop(bk,wk);}
+  else{if(!pawns0&&mat0-mat1<400&&sc>0)sc>>=1;if(!pawns1&&mat1-mat0<400&&sc<0)sc=-((-sc)>>1);}
+  return (side?-sc:sc)+10;
+ }
+ function mop(win,lose){var lr=lose>>4,lf=lose&7,cd=Math.max(3-lr,lr-4)+Math.max(3-lf,lf-4),kd=Math.abs((win>>4)-lr)+Math.abs((win&7)-lf);return 12*cd+5*(14-kd)+60;}
+ var nodes=0,deadline=0,useQ=true,useNull=true;
+ function timeUp(){if((++nodes&1023)===0&&Date.now()>deadline)throw ABORT;}
+ function scoreMoves(base,n,ttm,ply){
+  var k1=killers[ply*2],k2=killers[ply*2+1];
+  for(var i=base;i<base+n;i++){var m=mv[i],fl=m>>>17,pr=(m>>14)&7;
+   if(m===ttm)msc[i]=3000000;
+   else if(fl&CAP){var vic=fl&EPF?P:board[(m>>7)&127]&7;msc[i]=1000000+VAL[vic]*10-(board[m&127]&7)+(pr?VAL[pr]:0);}
+   else if(pr)msc[i]=900000+pr;
+   else if(m===k1)msc[i]=800000;else if(m===k2)msc[i]=700000;
+   else msc[i]=hist[board[m&127]*128+((m>>7)&127)];}
+ }
+ function pick(i,end){var b=i,bs=msc[i];for(var j=i+1;j<end;j++)if(msc[j]>bs){bs=msc[j];b=j;}if(b!==i){var t=mv[i];mv[i]=mv[b];mv[b]=t;t=msc[i];msc[i]=msc[b];msc[b]=t;}return mv[i];}
+ function qsearch(alpha,beta,ply){
+  timeUp();
+  var stand=evaluate();if(ply>=MAXPLY-1)return stand;
+  if(stand>=beta)return stand;if(stand>alpha)alpha=stand;
+  var base=ply*256,n=gen(base,true),best=stand;scoreMoves(base,n,0,ply);
+  for(var i=base;i<base+n;i++){var m=pick(i,base+n),fl=m>>>17,pr=(m>>14)&7;
+   if(!pr){var vic=fl&EPF?P:board[(m>>7)&127]&7;if(stand+VAL[vic]+200<alpha)continue;}
+   if(!make(m))continue;var s=-qsearch(-beta,-alpha,ply+1);unmake();
+   if(s>best){best=s;if(s>alpha){alpha=s;if(s>=beta)break;}}}
+  return best;
+ }
+ function hasPieces(us){var ub=us?8:0;for(var s=0;s<120;s++){if(s&0x88){s+=7;continue;}var p=board[s];if(p&&(p&8)===ub&&(p&7)!==P&&(p&7)!==K)return true;}return false;}
+ function search(depth,alpha,beta,ply,canNull){
+  if(ply>0&&(half>=100||isRep()))return 0;
+  if(ply>=MAXPLY-1)return evaluate();
+  var inChk=attacked(kingSq[side],side^1);
+  if(inChk)depth++;
+  if(depth<=0)return useQ?qsearch(alpha,beta,ply):evaluate();
+  timeUp();
+  var pv=beta-alpha>1,ti=hLo&TTMASK,ttm=0,s;
+  if(ttKey[ti]===hHi){ttm=ttMv[ti];if(!pv&&ttDp[ti]>=depth){s=ttSc[ti];if(s>MATE-MAXPLY)s-=ply;else if(s<-MATE+MAXPLY)s+=ply;var tf=ttFl[ti];if(tf===EXACT||(tf===LOWER&&s>=beta)||(tf===UPPER&&s<=alpha))return s;}}
+  if(canNull&&useNull&&!pv&&!inChk&&depth>=3&&beta<MATE-MAXPLY&&hasPieces(side)&&evaluate()>=beta){
+   makeNull();s=-search(depth-3,-beta,-beta+1,ply+1,false);unmakeNull();if(s>=beta)return s>=MATE-MAXPLY?beta:s;}
+  var base=ply*256,n=gen(base,false),best=-INF,bestM=0,legal=0,a0=alpha;scoreMoves(base,n,ttm,ply);
+  for(var i=base;i<base+n;i++){
+   var m=pick(i,base+n),fl=m>>>17,quiet=!(fl&CAP)&&!((m>>14)&7);
+   if(!make(m))continue;legal++;
+   if(legal===1)s=-search(depth-1,-beta,-alpha,ply+1,true);
+   else{
+    var red=0;
+    if(depth>=3&&legal>3&&quiet&&!inChk&&m!==killers[ply*2]&&m!==killers[ply*2+1]&&!attacked(kingSq[side],side^1))red=legal>8&&depth>=5?2:1;
+    s=-search(depth-1-red,-alpha-1,-alpha,ply+1,true);
+    if(s>alpha&&red)s=-search(depth-1,-alpha-1,-alpha,ply+1,true);
+    if(s>alpha&&s<beta)s=-search(depth-1,-beta,-alpha,ply+1,true);
+   }
+   unmake();
+   if(s>best){best=s;bestM=m;if(s>alpha){alpha=s;if(s>=beta){if(quiet){if(killers[ply*2]!==m){killers[ply*2+1]=killers[ply*2];killers[ply*2]=m;}var hi=board[m&127]*128+((m>>7)&127);hist[hi]+=depth*depth;if(hist[hi]>600000)for(var h=0;h<hist.length;h++)hist[h]>>=1;}break;}}}
+  }
+  if(!legal)return inChk?-MATE+ply:0;
+  var st=best;if(st>MATE-MAXPLY)st+=ply;else if(st<-MATE+MAXPLY)st-=ply;
+  ttKey[ti]=hHi;ttMv[ti]=bestM;ttSc[ti]=st;ttDp[ti]=depth;ttFl[ti]=best>=beta?LOWER:best>a0?EXACT:UPPER;
+  return best;
+ }
+ // Difficulty ladder. ms is a wall-clock budget per move; margin/noise/randomP add deliberate imprecision.
+ var LEVELS={
+  1:{maxDepth:1,ms:80,q:false,nul:false,margin:400,noise:220,randomP:0.30,blunderP:0.35},
+  2:{maxDepth:2,ms:200,q:true,nul:false,margin:35,noise:25,randomP:0,blunderP:0},
+  3:{maxDepth:4,ms:450,q:true,nul:true,margin:12,noise:8,randomP:0,blunderP:0},
+  4:{maxDepth:40,ms:750,q:true,nul:true,margin:0,noise:0,randomP:0,blunderP:0},
+  hint:{maxDepth:40,ms:550,q:true,nul:true,margin:0,noise:0,randomP:0,blunderP:0}
+ };
+ var BOOK={1:['e2e4','d2d4','c2c4','g1f3','b1c3','f2f4','g2g3','b2b3','a2a3','h2h4','g2g4','b1a3'],2:['e2e4','d2d4','c2c4','g1f3','b1c3','g2g3'],3:['e2e4','d2d4','c2c4','g1f3'],4:['e2e4','d2d4','c2c4','g1f3']};
+ var rnd=Math.random;
+ function start(req){
+  var cfg=LEVELS[req.mode==='hint'?'hint':(req.level|0)]||LEVELS[3];
+  if(req.ms)cfg=Object.assign({},cfg,{ms:req.ms});
+  if(req.maxDepth)cfg=Object.assign({},cfg,{maxDepth:req.maxDepth});
+  if(typeof req.seed==='number'){var sd=req.seed>>>0||1;rnd=function(){sd^=sd<<13;sd>>>=0;sd^=sd>>>17;sd^=sd<<5;sd>>>=0;return sd/4294967296;};}else rnd=Math.random;
+  var job={cfg:cfg,t0:Date.now(),done:false,move:null,score:0,depth:0,nodes:0,mode:req.mode||'ai'};
+  if(!setup(req.fen,req.moves)){job.done=true;job.error='bad position';return job;}
+  job.rootHp=hp;
+  var list=legalList();
+  if(!list.length){job.done=true;return job;}
+  if(req.mode!=='hint'&&!(req.moves&&req.moves.length)&&BOOK[req.level|0]&&/^rnbqkbnr\/pppppppp\/8\/8\/8\/8\/PPPPPPPP\/RNBQKBNR w/.test(req.fen)){
+   var bk=BOOK[req.level|0],u=bk[Math.floor(rnd()*bk.length)];for(var i=0;i<list.length;i++)if(uci(list[i])===u){job.done=true;job.move=u;job.book=true;return job;}
+  }
+  if(cfg.randomP&&rnd()<cfg.randomP){job.done=true;job.move=uci(list[Math.floor(rnd()*list.length)]);job.random=true;return job;}
+  // Initial order: captures/promotions first.
+  job.root=list.map(function(m){var fl=m>>>17,pr=(m>>14)&7;return {m:m,s:(fl&CAP?VAL[fl&EPF?P:board[(m>>7)&127]&7]*10-(board[m&127]&7):0)+(pr?VAL[pr]:0)};}).sort(function(a,b){return b.s-a.s;});
+  job.nextDepth=1;job.totalEnd=job.t0+cfg.ms;
+  killers.fill(0);for(var h=0;h<hist.length;h++)hist[h]>>=2;
+  return job;
+ }
+ function iterate(job,depth){
+  var cfg=job.cfg,root=job.root,bestS=-INF,scores=new Array(root.length);job.partial=null;
+  for(var i=0;i<root.length;i++){
+   var m=root[i].m,s;make(m);
+   var lower=bestS===-INF?-INF:(cfg.margin?bestS-cfg.margin:bestS);
+   if(i===0||lower===-INF)s=-search(depth-1,-INF,INF,1,true);
+   else{s=-search(depth-1,-lower-1,-lower,1,true);if(s>lower)s=-search(depth-1,-INF,-lower,1,true);}
+   unmake();scores[i]=s;if(i>0&&s>bestS)job.partial={m:m,s:s};if(s>bestS)bestS=s;
+  }
+  for(i=0;i<root.length;i++)root[i].s=scores[i];
+  root.sort(function(a,b){return b.s-a.s;});
+  job.depth=depth;job.best=root[0];
+ }
+ function finish(job){
+  var cfg=job.cfg,root=job.root;job.done=true;job.nodes=nodes;
+  if(!job.depth){job.move=uci(root[0].m);return;}
+  var best=root[0].s,pool=[];
+  for(var i=0;i<root.length;i++){var s=root[i].s;if(s>=best-(Math.abs(best)>=MATE-MAXPLY?0:cfg.margin))pool.push(root[i]);}
+  var choice=pool[0];
+  if(cfg.noise&&pool.length>1){var bv=-Infinity;for(i=0;i<pool.length;i++){var v=pool[i].s+(rnd()*2-1)*cfg.noise;if(v>bv){bv=v;choice=pool[i];}}}
+  // A beginner sometimes simply overlooks the best move and plays a plausible-looking alternative.
+  if(cfg.blunderP&&root.length>2&&rnd()<cfg.blunderP&&Math.abs(best)<MATE-MAXPLY){choice=root[1+Math.floor(rnd()*Math.min(root.length-1,6))];}
+  job.move=uci(choice.m);job.score=choice.s;
+ }
+ function step(job,slice){
+  if(job.done)return job;
+  var cfg=job.cfg;useQ=cfg.q;useNull=cfg.nul;
+  deadline=Math.min(job.totalEnd,slice===Infinity?Infinity:Date.now()+slice);
+  if(job.nextDepth===1)deadline=Infinity; // depth 1 always completes (it is tiny)
+  try{
+   while(job.nextDepth<=cfg.maxDepth){
+    iterate(job,job.nextDepth);job.nextDepth++;
+    if(Math.abs(job.best.s)>=MATE-MAXPLY&&job.depth>=MATE-Math.abs(job.best.s))break;
+    if(job.root.length===1&&job.depth>=1)break;
+    if(Date.now()>job.t0+(job.totalEnd-job.t0)*0.6)break;
+    deadline=Math.min(job.totalEnd,slice===Infinity?Infinity:Date.now()+slice);
+   }
+  }catch(e){
+   if(e!==ABORT)throw e;unwind(job.rootHp);
+   if(Date.now()<job.totalEnd)return job; // time slice ended: resume later (the TT keeps the work)
+   // Overall time is up: a better root move found in the unfinished iteration is still sound with margin 0.
+   if(!cfg.margin&&job.partial&&job.depth){
+    for(var i=0;i<job.root.length;i++)if(job.root[i].m===job.partial.m){var x=job.root.splice(i,1)[0];x.s=job.partial.s;job.root.unshift(x);break;}
+   }
+  }
+  finish(job);return job;
+ }
+ function think(req){var job=start(req);nodes=0;while(!job.done)step(job,Infinity);return result(job);}
+ function result(job){return {move:job.move,score:job.score,depth:job.depth,nodes:nodes,ms:Date.now()-job.t0,book:!!job.book,random:!!job.random,error:job.error||null};}
+ return {setup:setup,perft:perft,think:think,start:function(r){nodes=0;return start(r);},step:step,result:result,legal:function(){return legalList().map(uci);},evaluate:evaluate,levels:LEVELS};
+}
+/*AICORE-END*/
+// ---------- AI driver: Blob Web Worker, main-thread time-sliced fallback ----------
+const AI=(()=>{
+ let worker=null,broken=!!window.WOW_CHESS_NO_WORKER,pending=null,seq=0,core=null;
+ function spawn(){
+  if(broken)return null;if(worker)return worker;
+  try{
+   const src='var core=('+wowChessAI.toString()+')();onmessage=function(e){var r=e.data,o;try{o=core.think(r)}catch(err){o={error:String(err&&err.message||err)}}o.id=r.id;postMessage(o)};';
+   const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+   worker=new Worker(url);
+   worker.onmessage=e=>{try{URL.revokeObjectURL(url)}catch(_){}const d=e.data,p=pending;if(!p||d.id!==p.id)return;clearTimeout(p.watch);if(d.error){runMain(p);return}pending=null;p.resolve(d)};
+   worker.onerror=ev=>{ev.preventDefault?.();broken=true;try{worker.terminate()}catch(_){}worker=null;if(pending?.inWorker)runMain(pending)};
+   return worker;
+  }catch(e){broken=true;worker=null;return null}
+ }
+ function cancel(){const p=pending;if(!p)return;pending=null;clearTimeout(p.watch);if(p.inWorker&&worker){try{worker.terminate()}catch(_){}worker=null}p.resolve(null)}
+ function request(req){
+  cancel();
+  return new Promise(resolve=>{
+   const p={id:++seq,resolve,inWorker:false};p.req={...req,id:p.id};pending=p;
+   const w=spawn();
+   if(w){p.inWorker=true;try{w.postMessage(p.req)}catch(e){broken=true;runMain(p);return}
+    p.watch=setTimeout(()=>{if(pending===p){broken=true;try{worker?.terminate()}catch(_){}worker=null;runMain(p)}},3000+(req.mode==='hint'?600:1000));}
+   else runMain(p);
+  });
+ }
+ async function runMain(p){
+  p.inWorker=false;clearTimeout(p.watch);
+  try{core=core||wowChessAI();const job=core.start(p.req);
+   while(pending===p){core.step(job,24);if(job.done){pending=null;p.resolve(core.result(job));return}await new Promise(r=>setTimeout(r,0))}
+  }catch(e){if(pending===p){pending=null;p.resolve(null)}}
+ }
+ return {request,cancel,mode:()=>broken?'main':'worker'};
+})();
+
+const $=id=>document.getElementById(id);
+const FIG_UK={r:'тура',n:'кінь',b:'слон',q:'ферзь',k:'король',p:'пішак'};
+const FIG_EN={r:'rook',n:'knight',b:'bishop',q:'queen',k:'king',p:'pawn'};
+const FILE='abcdefgh';
+const TIME_CONTROLS=[0,300,600,900];
+// settings.level / settings.tc apply to the NEXT game; g.level / g.tc are locked for the current one.
+const settings={level:3,tc:0,sound:true,animations:true,confirm:false,flat:false,lang:'uk',style:'military'};
+const l=(uk,en)=>settings.lang==='en'?en:uk;
+const figName=t=>(settings.lang==='en'?FIG_EN:FIG_UK)[t];
+const localizedMoveLabel=m=>{if(settings.lang==='uk')return moveLabel(m);if(m.flags==='castleK')return 'O-O';if(m.flags==='castleQ')return 'O-O-O';const glyph={k:'K',q:'Q',r:'R',b:'B',n:'N',p:''};return (glyph[m.piece]||'')+sqName(m.from)+(m.captured?'×':'–')+sqName(m.to)+(m.promotion?'='+(glyph[m.promotion]||''):'')};
+const levelName=i=>['',l('Новачок','Beginner'),l('Боєць','Fighter'),l('Тактик','Tactician'),l('Стратег','Strategist')][i];
+const tcName=t=>t?l(`${t/60} хв`,`${t/60} min`):l('без ліміту','untimed');
+const SKEY=wowScopedKey('frontlineChessV051VisualPreview');let wowMatchToken=null;
+const g={start:INITIAL_FEN,state:newGame(),states:[],selected:-1,preview:null,aiBusy:false,aiTimer:0,busy:false,gen:0,hinted:null,hintBusy:false,
+ level:3,tc:0,time:{w:0,b:0},lastTick:Date.now(),timeout:null,resigned:false,claimed:null,claimBy:null,claimIntent:false,aiClaimWorse:false,undos:0,hints:0,reported:null,shownResult:null,lastSave:0};
+g.states=[g.state];
+let soundContext;
+const ucis=()=>g.state.history.map(moveUCI);
+function checkpoint(){
+ const r1=x=>Math.round(x*10)/10;
+ return {v:2,fen:g.start,moves:ucis(),time:{w:r1(g.time.w),b:r1(g.time.b)},tc:g.tc,timeout:g.timeout,resigned:g.resigned,claimed:g.claimed?{r:g.claimed,by:g.claimBy}:null,level:g.level,undos:g.undos,hints:g.hints,reported:!!g.reported,
+  settings:{level:settings.level,tc:settings.tc,lang:settings.lang,sound:settings.sound,animations:settings.animations,confirm:settings.confirm,flat:settings.flat,style:settings.style},wowMatchToken};
+}
+function safeStore(){if(window.WOW_DEMO)return;g.lastSave=Date.now();try{const raw=JSON.stringify(checkpoint());wowHost()?wowHost().writeCheckpoint(window,'chess',raw,wowMatchToken):localStorage.setItem(SKEY,raw)}catch(e){}}
+// Compact checkpoint v2: start FEN + UCI moves. Mirrors isValidChessCheckpoint() in the host gateway.
+function validCheckpointV2(d){
+ const rec=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),int=(v,a,b)=>Number.isSafeInteger(v)&&v>=a&&v<=b,num=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b,bool=v=>typeof v==='boolean';
+ if(!rec(d)||d.v!==2||typeof d.fen!=='string'||d.fen.length>100||!/^[pnbrqkPNBRQK1-8/]+ [wb] (?:-|K?Q?k?q?) (?:-|[a-h][36])(?: \d{1,4} \d{1,4})?$/.test(d.fen))return false;
+ if(!Array.isArray(d.moves)||d.moves.length>12000||!d.moves.every(u=>typeof u==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u)))return false;
+ if(!rec(d.time)||!num(d.time.w,0,3600)||!num(d.time.b,0,3600)||!TIME_CONTROLS.includes(d.tc))return false;
+ if(!(d.timeout===null||d.timeout==='w'||d.timeout==='b')||!bool(d.resigned)||!int(d.level,1,4)||!int(d.undos,0,1e6)||!int(d.hints,0,1e6)||(d.reported!==undefined&&!bool(d.reported)))return false;
+ if(!(d.claimed===undefined||d.claimed===null||rec(d.claimed)&&['fifty','repetition'].includes(d.claimed.r)&&['w','b'].includes(d.claimed.by)))return false;
+ const s=d.settings;
+ return rec(s)&&int(s.level,1,4)&&TIME_CONTROLS.includes(s.tc)&&['uk','en'].includes(s.lang)&&['sound','animations','confirm','flat'].every(k=>bool(s[k]))&&['military','stone'].includes(s.style);
+}
+// Replays moves through the rules engine: a forged or corrupt move list throws.
+function replay(fen,moves){let s=fromFEN(fen);const states=[s];for(const u of moves){if(status(s).over)throw Error('move after end');const m=findMove(s,u);if(!m)throw Error('illegal '+u);s=makeMove(s,m,true);states.push(s)}return states}
+// Pre-0.6 checkpoints stored every full state; only the move history is trusted and replayed.
+function fromLegacy(d){
+ const h=d?.state?.history,st=d?.settings||{};
+ if(!Array.isArray(h)||h.length>4000)throw Error('legacy shape');
+ const moves=h.map(m=>{if(!m||!Number.isInteger(m.from)||!Number.isInteger(m.to)||m.from<0||m.from>63||m.to<0||m.to>63)throw Error('legacy move');return sqName(m.from)+sqName(m.to)+(['q','r','b','n'].includes(m.promotion)?m.promotion:'')});
+ const lv=Number.isInteger(st.level)&&st.level>=1&&st.level<=4?st.level:3,t=d.time||{},clamp=v=>typeof v==='number'&&Number.isFinite(v)?Math.min(900,Math.max(0,v)):900;
+ return {v:2,fen:INITIAL_FEN,moves,time:{w:clamp(t.w),b:clamp(t.b)},tc:900,timeout:d.timeout==='w'||d.timeout==='b'?d.timeout:null,resigned:false,level:lv,undos:0,hints:0,reported:false,
+  settings:{level:lv,tc:0,lang:st.lang==='en'?'en':'uk',sound:st.sound!==false,animations:st.animations!==false,confirm:st.confirm===true,flat:st.flat===true,style:st.wowStyle==='stone'?'stone':'military'},wowMatchToken:d.wowMatchToken??null};
+}
+function restore(){
+ if(window.WOW_DEMO)return false;
+ let raw;try{raw=wowHost()?wowHost().readCheckpoint(window,'chess'):localStorage.getItem(SKEY);}catch{return false;}
+ if(!raw)return false;
+ try{
+  if(typeof raw!=='string'||raw.length>4*1024*1024)throw Error('checkpoint size');
+  let data=JSON.parse(raw);if(data?.v!==2)data=fromLegacy(data);
+  if(!validCheckpointV2(data))throw Error('checkpoint shape');
+  const states=replay(data.fen,data.moves);
+  const token=wowHost()?wowHost().resume(window,'chess',data.wowMatchToken):data.wowMatchToken??null;
+  if(wowHost()&&!token)return false;
+  Object.assign(settings,data.settings);
+  wowMatchToken=token;g.start=data.fen;g.states=states;g.state=states[states.length-1];g.time={...data.time};g.tc=data.tc;g.level=data.level;
+  g.timeout=data.timeout;g.resigned=data.resigned;
+  // A stored claim is honoured only if the replayed position really gives that right.
+  g.claimed=data.claimed&&claimable(g.state)===data.claimed.r?data.claimed.r:null;g.claimBy=g.claimed?data.claimed.by:null;
+  g.undos=data.undos;g.hints=data.hints;g.reported=data.reported?resultKey():null;return true;
+ }catch{if(!wowHost())try{localStorage.removeItem(SKEY)}catch{}return false;}
+}
+// ---------- outcome and host report ----------
+function outcome(){
+ if(g.resigned)return {over:true,result:'loss',reason:'resign'};
+ if(g.timeout){const winner=other(g.timeout),bare=!g.state.board.some(p=>p&&p.c===winner&&p.t!=='k');return {over:true,result:bare?'draw':winner==='b'?'win':'loss',reason:'timeout'}}
+ if(g.claimed)return {over:true,result:'draw',reason:g.claimed,by:g.claimBy,check:inCheck(g.state)};
+ const s=status(g.state);if(!s.over)return {over:false,check:s.check};
+ return {over:true,result:s.winner==='b'?'win':s.winner==='w'?'loss':'draw',reason:{checkmate:'mate',stalemate:'stalemate',seventyfive:'seventyfive',fivefold:'fivefold',insufficient:'material'}[s.reason],check:s.check};
+}
+function finished(){return outcome().over}
+function resultKey(){const o=outcome();return o.over?JSON.stringify(wowMatchToken)+'|'+o.result+'|'+o.reason:null}
+function reportResult(){
+ const o=outcome();if(!o.over||!wowMatchToken)return;const key=resultKey();if(g.reported===key)return;
+ const details={v:1,reason:o.reason,level:g.level,plies:g.state.history.length,undos:g.undos,hints:g.hints};
+ if(wowFinish(wowMatchToken,o.result,details)!=='error'){g.reported=key;safeStore()}
+}
+const restored=restore();if(!restored){g.level=settings.level;g.tc=settings.tc;g.time={w:g.tc,b:g.tc}}
+if(!restored||(!wowMatchToken&&!finished()))wowMatchToken=wowBegin();
+function applyLanguage(){
+ document.documentElement.lang=settings.lang;
+ document.title=l('Лінія фронту — Військові шахи 0.6.0','Frontline — Military Chess 0.6.0');
+ $('heroImage').src=settings.lang==='en'?'@@WOW:datauri:image/webp:games/chess/img/3e53c0b1.webp@@':'@@WOW:datauri:image/webp:games/chess/img/801bae89.webp@@';
+ $('heroImage').alt=l('Лінія фронту. Росія розпочинає агресію! РФ робить перший хід…','Frontline. Russia launches its aggression! Russia makes the first move…');
+ $('langUk').setAttribute('aria-pressed',String(settings.lang==='uk'));
+ $('langEn').setAttribute('aria-pressed',String(settings.lang==='en'));
+ const lines={ruName:['РФ','RU'],ruRole:['комп’ютер','computer'],uaName:['ЗСУ','AFU'],uaRole:['ви','you'],newLabel:['Нова гра','New game'],undoLabel:['Назад','Undo'],confirmLabel:['Зробити хід','Make move'],resignLabel:['Здатися','Resign'],promotionCancel:['Скасувати','Cancel'],hintLabel:['Підказка','Hint'],journalLabel:['Журнал','History'],moreLabel:['Ще','More'],rulesBtn:['Правила','Rules'],promotionTitle:['Перетворення пішака','Pawn promotion'],promotionDesc:['Оберіть нову фігуру ЗСУ','Choose your promoted piece'],resultReplay:['↻ Грати ще раз','↻ Play again'],resultJournal:['▤ Журнал ходів','▤ Move history'],resultClose:['До дошки','Back to board']};
+ for(const [id,labels] of Object.entries(lines))$(id).textContent=labels[settings.lang==='en'?1:0];
+ $('menuTop').setAttribute('aria-label',l('Відкрити меню','Open menu'));
+ $('menuTop').title=l('Меню','Menu');
+ $('settingsTop').setAttribute('aria-label',l('Налаштування','Settings'));
+ $('settingsTop').title=l('Налаштування','Settings');
+ $('closeModal').setAttribute('aria-label',l('Закрити','Close'));
+ $('board').setAttribute('aria-label',l('ЗСУ грають чорними з нижнього краю; РФ білими зверху','AFU play black pieces from the bottom; Russia plays white from the top'));
+ $('scoreline').setAttribute('aria-label',l('Учасники партії','Players'));
+ document.querySelector('.hero')?.setAttribute('aria-label',l('Лінія фронту — Військові шахи. Росія розпочинає агресію, РФ робить перший хід','Frontline — Military Chess. Russia starts the aggression and makes the first move'));document.querySelector('.board-shell')?.setAttribute('aria-label',l('Шахова дошка 8 на 8','8×8 chess board'));
+ $('gameControls').setAttribute('aria-label',l('Керування грою','Game controls'));
+ $('turnLabel').title=l('Переглянути результат після завершення партії','View the result after the game ends');
+}
+function setLanguage(lang){
+ if(!['uk','en'].includes(lang)||settings.lang===lang)return;
+ settings.lang=lang;
+ // No move, timer, player color, AI difficulty, animation or saved position is changed.
+ applyLanguage();safeStore();render();
+ if($('modal').open)$('modal').close();
+}
+// ---------- layout: size the board from the visible viewport (also when embedded in the host iframe) ----------
+function hostView(){
+ // The host (web/src/app/11-arcade.js) sizes the game frame to the visible screen, so the frame's own
+ // viewport is the space to lay out in.
+ let embedded=false;try{embedded=!!window.frameElement&&window.parent!==window}catch(e){}
+ return {avh:innerHeight,top:0,visH:innerHeight,embedded};
+}
+function syncVisible(){const v=hostView(),root=document.documentElement.style;root.setProperty('--vis-top',v.top+'px');root.setProperty('--vis-h',v.visH+'px');return v}
+function layout(){
+ const game=$('game'),shell=document.querySelector('.board-shell'),board=$('board'),v=syncVisible(),root=document.documentElement.style;
+ const vw=document.documentElement.clientWidth,avh=v.avh;
+ root.setProperty('--avh',avh+'px');
+ const wide=vw>=600&&vw>=avh*1.1;
+ game.classList.toggle('wide',wide);game.classList.toggle('short',wide&&avh<560);
+ const hExtra=shell.offsetWidth-board.offsetWidth,vExtra=shell.offsetHeight-board.offsetHeight;
+ let bs;
+ if(wide){const panel=Math.max(300,Math.min(480,vw*0.24));bs=Math.min(avh-16-vExtra,vw-16-14-panel-hExtra)}
+ else{const colW=game.clientWidth-parseFloat(getComputedStyle(game).paddingLeft)*2,byW=colW-hExtra,sr=shell.getBoundingClientRect(),top=sr.top-document.documentElement.getBoundingClientRect().top;
+   const below=game.getBoundingClientRect().bottom-sr.bottom,withControls=avh-top-vExtra-below-5;
+  // Portrait phones: the board takes (nearly) the full width; the controls follow below it.
+  bs=Math.min(byW,Math.max(Math.min(224,byW),withControls))}
+ bs=Math.max(200,Math.floor(bs/8)*8);root.setProperty('--bs',bs+'px');
+ const hero=document.querySelector('.hero');game.classList.toggle('slim',hero.offsetHeight<100);
+}
+function showDialog(d){syncVisible();if(!d.open)d.showModal();pauseClock()}
+// ---------- rendering ----------
+const WOW_STONE={"wp":"@@WOW:datauri:image/svg+xml:games/chess/img/3a731431.svg@@","wr":"@@WOW:datauri:image/svg+xml:games/chess/img/b9bc185e.svg@@","wn":"@@WOW:datauri:image/svg+xml:games/chess/img/3ee9f40c.svg@@","wb":"@@WOW:datauri:image/svg+xml:games/chess/img/ce8ee8e9.svg@@","wq":"@@WOW:datauri:image/svg+xml:games/chess/img/f9e78ef1.svg@@","wk":"@@WOW:datauri:image/svg+xml:games/chess/img/01d25457.svg@@","bp":"@@WOW:datauri:image/svg+xml:games/chess/img/157694e8.svg@@","br":"@@WOW:datauri:image/svg+xml:games/chess/img/9e374c39.svg@@","bn":"@@WOW:datauri:image/svg+xml:games/chess/img/ef0155ae.svg@@","bb":"@@WOW:datauri:image/svg+xml:games/chess/img/fbdbdde9.svg@@","bq":"@@WOW:datauri:image/svg+xml:games/chess/img/31c3b992.svg@@","bk":"@@WOW:datauri:image/svg+xml:games/chess/img/2b17d852.svg@@"};
+const WOW_FLAT={"wp":"@@WOW:datauri:image/svg+xml:games/chess/img/a19c313b.svg@@","wr":"@@WOW:datauri:image/svg+xml:games/chess/img/fb321256.svg@@","wn":"@@WOW:datauri:image/svg+xml:games/chess/img/0aaa4d11.svg@@","wb":"@@WOW:datauri:image/svg+xml:games/chess/img/656a9c3c.svg@@","wq":"@@WOW:datauri:image/svg+xml:games/chess/img/857a6ab2.svg@@","wk":"@@WOW:datauri:image/svg+xml:games/chess/img/8a7c80c9.svg@@","bp":"@@WOW:datauri:image/svg+xml:games/chess/img/64a19799.svg@@","br":"@@WOW:datauri:image/svg+xml:games/chess/img/c3373c5f.svg@@","bn":"@@WOW:datauri:image/svg+xml:games/chess/img/90cd81a5.svg@@","bb":"@@WOW:datauri:image/svg+xml:games/chess/img/11146d85.svg@@","bq":"@@WOW:datauri:image/svg+xml:games/chess/img/a83c3dc5.svg@@","bk":"@@WOW:datauri:image/svg+xml:games/chess/img/2e9081c7.svg@@"};
+function piecesImg(piece){return settings.style!=='stone'?ASSETS[`./assets/pieces/${piece.c==='w'?'ru':'ua'}_${piece.t}.webp`]:(settings.flat?WOW_FLAT:WOW_STONE)[piece.c+piece.t]}
+function squareIndex(r,c){/* Black's perspective: h1 at top left, a8 bottom right. */return (7-r)*8+(7-c)}
+function humanTurn(){return g.state.turn==='b'&&!g.busy&&!g.aiBusy&&!finished()}
+function rulesMoves(){return legalMoves(g.state)}
+function fromMoves(){return g.selected<0?[]:rulesMoves().filter(m=>m.from===g.selected)}
+function byFile(v){return String(v).padStart(2,'0')}
+function clockText(sec){if(!g.tc)return '∞';sec=Math.max(0,Math.ceil(sec));return `${byFile(Math.floor(sec/60))}:${byFile(sec%60)}`}
+function playerMoved(){return g.state.history.some(m=>m.color==='b')}
+function renderBoard(){const board=$('board');const legal=fromMoves();const last=g.state.last;const chk=inCheck(g.state);
+  board.classList.toggle('flat',settings.flat);
+  // 64 squares are built once; each render then changes only what differs on a square — its
+  // marks, label and piece (audit QA-014: no full rebuild of the board on a Helio A22 phone).
+  if(board.children.length!==64){const frag=document.createDocumentFragment();
+   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=document.createElement('button');sq.type='button';sq.dataset.i=squareIndex(r,c);sq.setAttribute('role','gridcell');frag.append(sq)}
+   board.replaceChildren(frag);}
+  for(const sq of board.children){
+   const idx=Number(sq.dataset.i),piece=g.state.board[idx];
+   // a8 is index 0 and light: a square is light when (rank row + file) is even.
+   let cls='square '+(((idx>>3)+(idx&7))%2===0?'light':'dark');
+   const targets=legal.filter(m=>m.to===idx);
+   if(g.selected===idx)cls+=' selected';
+   if(targets.length)cls+=piece||targets.some(m=>m.flags.includes('ep'))?' capture-target':' legal';
+   if(g.preview?.to===idx)cls+=' selected';
+   if(last?.from===idx)cls+=' from-last';
+   if(last?.to===idx)cls+=' to-last';
+   if(g.hinted?.from===idx||g.hinted?.to===idx)cls+=' hint';
+   if(chk&&piece?.t==='k'&&piece.c===g.state.turn)cls+=' check';
+   if(sq.className!==cls)sq.className=cls;
+   const label=`${sqName(idx)}: ${piece?(piece.c==='w'?l('РФ ','RU '):l('ЗСУ ','AFU '))+figName(piece.t):l('порожня клітинка','empty square')}`;
+   if(sq.getAttribute('aria-label')!==label)sq.setAttribute('aria-label',label);
+   const key=piece?piecesImg(piece):'';
+   if(sq._piece===key)continue;
+   sq._piece=key;sq.replaceChildren();
+   if(piece){sq.dataset.side=piece.c;const img=document.createElement('img');img.src=key;img.alt='';img.className='piece';img.loading='eager';img.decoding='sync';img.draggable=false;img.onerror=()=>{img.remove();const f=document.createElement('span');f.className='piece-fallback';f.textContent=piece.c==='w'?({r:'♖',n:'♘',b:'♗',q:'♕',k:'♔',p:'♙'})[piece.t]:({r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',p:'♟'})[piece.t];sq.append(f)};sq.append(img)}
+   else delete sq.dataset.side;
+  }
+}
+const REASON_TEXT={
+ stalemate:()=>l('Пат — ходів немає, але шаху теж немає.','Stalemate: no legal move, but no check.'),
+ fifty:()=>l('Нічию заявлено за правилом 50 ходів.','Draw claimed under the 50-move rule.'),
+ repetition:()=>l('Нічию заявлено: позиція повторилася тричі.','Draw claimed: the position occurred three times.'),
+ seventyfive:()=>l('Нічия: 75 ходів без взяття та ходу пішака.','Draw: 75 moves without a capture or a pawn move.'),
+ fivefold:()=>l('Нічия: позиція повторилася п’ять разів.','Draw: the position occurred five times.'),
+ material:()=>l('Нічия: недостатньо фігур для мату.','Draw: insufficient mating material.')};
+function resultCopy(o){
+ const win=o.result==='win',lose=o.result==='loss';
+ if(o.reason==='resign')return {title:l('ВИ ЗДАЛИСЯ','YOU RESIGNED'),text:l('Партію зараховано як поразку. Наступна партія — новий шанс для ЗСУ.','The game counts as a loss. The next game is a new chance for the AFU.'),msg:l('ЗСУ здалися. Партію завершено.','The AFU resigned. Game over.')};
+ if(o.reason==='timeout'){
+  if(win)return {title:l('ПЕРЕМОГА ЗСУ!','UKRAINIAN VICTORY!'),text:l('У РФ вичерпано час. ЗСУ перемагають!','Russia ran out of time. The AFU win!'),msg:l('Час РФ вичерпано.','Russia’s time is up.')};
+  if(lose)return {title:l('ЧАС ВИЧЕРПАНО','TIME IS UP'),text:l('Ваш час вичерпано. Спробуйте ще або грайте без ліміту часу.','Your time ran out. Try again, or play untimed.'),msg:l('Час ЗСУ вичерпано.','The AFU ran out of time.')};
+  return {title:l('НІЧИЯ','DRAW'),text:l('Час вичерпано, але в суперника лише король — поставити мат неможливо.','Time ran out, but the opponent has a bare king and cannot mate.'),msg:l('Нічия: час вичерпано, мат неможливий.','Draw: time out, mate impossible.')};
+ }
+ if(o.reason==='mate')return win?{title:l('ПЕРЕМОГА ЗСУ!','UKRAINIAN VICTORY!'),text:l('Мат! ЗСУ здобули перемогу в шаховій битві!','Checkmate! The AFU won the chess battle!'),msg:l('Шах і мат. ЗСУ перемогли!','Checkmate. The AFU win!')}
+  :{title:l('ШАХ І МАТ','CHECKMATE'),text:l('Підготуйся і спробуй ще. Наступна партія — новий шанс для ЗСУ.','Prepare and try again. The next game is a new chance for the AFU.'),msg:l('Шах і мат.','Checkmate.')};
+ const why=(o.by==='w'?l('РФ заявила нічию. ','Russia claimed a draw. '):o.by==='b'?l('Ви заявили нічию. ','You claimed a draw. '):'')+(REASON_TEXT[o.reason]?.()||l('Партію завершено.','Game over.'));
+ return {title:l('НІЧИЯ','DRAW'),text:why+' '+l('Розпочни нову партію.','Start a new game.'),msg:why};
+}
+function moveNo(n){return Math.ceil(n/2)}
+function render(){
+ reportResult();
+ renderBoard();renderClocks();
+ $('diffName').textContent=levelName(g.level)+' · '+g.level+'/4'+(settings.level!==g.level?' → '+settings.level:'');
+ const o=outcome(),isHuman=g.state.turn==='b';let text='',message='';
+ if(o.over){const c=resultCopy(o);text=c.title;message=c.msg}
+ else if(g.aiBusy||g.busy&&!isHuman){text=l('Хід РФ · комп’ютер','RU to move · computer');message=g.state.history.length===0?l('Росія розпочинає агресію! РФ робить перший хід…','Russia launches its aggression! Russia makes the first move…'):l('РФ обирає наступний хід…','Russia is choosing its next move…')}
+ else {text=isHuman?l('ЗСУ · ваш хід','AFU · your turn'):l('РФ · хід комп’ютера','RU · computer to move');message=o.check?l('Шах! Захистіть свого короля.','Check! Protect your king.'):g.state.history.length===1?l('Росія розпочала агресію. ЗСУ відповідають.','Russia has launched its aggression. The AFU respond.'):l('ЗСУ захищаються. Ваш хід.','AFU defending. Your turn.');}
+ $('turnLabel').textContent=text;$('turnLabel').classList.toggle('result-ready',o.over);$('message').textContent=message;
+ let desc=l('Оберіть свою фігуру, а потім підсвічену клітинку.','Select your piece, then a highlighted square.');
+ if(o.over)desc=l('Партію завершено. Почніть нову гру.','Game over. Start a new game.');
+ else if(g.aiBusy||g.state.turn==='w')desc=l('РФ розмірковує над ходом…','Russia is thinking…');
+ else if(g.hintBusy)desc=l('Штаб аналізує позицію…','HQ is analysing the position…');
+ else if(g.preview)desc=`${sqName(g.preview.from)} → ${sqName(g.preview.to)}. ${l('Натисніть «Зробити хід».','Tap “Make move”.')}`;
+ else if(g.selected>=0)desc=l('Натисніть на зелену клітинку для ходу.','Tap a green square to move.');
+ if(settings.confirm&&g.selected<0&&!o.over)desc+=l(' Режим підтвердження увімкнено.',' Confirmation mode is enabled.');
+ $('instructions').textContent=desc;
+ const h=g.state.history,last=h[h.length-1];
+ $('lastMove').textContent=last?`${moveNo(h.length)}.${last.color==='b'?'..':''} ${localizedMoveLabel(last)}`:'1. —';
+ $('confirmBtn').hidden=!settings.confirm;$('gameControls').classList.toggle('with-confirm',settings.confirm);
+ $('confirmBtn').disabled=!humanTurn()||!g.preview;
+ $('undoBtn').disabled=o.over||g.busy||g.aiBusy||g.states.length<=2;
+ $('resignBtn').disabled=o.over||g.state.history.length===0;
+ const right=humanTurn()&&!g.hintBusy?claimRight(g.state):null,claim=right&&(right.now||right.byMove);if(!right&&humanTurn())g.claimIntent=false;
+ $('drawBtn').hidden=!claim;$('lastMove').hidden=!!claim;$('drawBtn').classList.toggle('armed',!!g.claimIntent);
+ $('drawBtn').textContent=g.claimIntent?l('Нічия: зробіть хід','Draw: make the move'):l('Заявити нічию','Claim a draw');$('drawBtn').title=claim==='fifty'?l('50 ходів без взяття та ходу пішака','50 moves without a capture or a pawn move'):claim?l('Позиція повторилася тричі','The position occurred three times'):'';
+ $('hintBtn').disabled=!humanTurn()||g.hintBusy;
+ $('soundBtn').textContent=l('Звук: ','Sound: ')+(settings.sound?l('увімкнено','on'):l('вимкнено','off'));$('viewBtn').textContent=l('Вигляд: ','View: ')+(settings.flat?'2D':'3D');$('wowStyleBtn').textContent=l('Фігури: ','Pieces: ')+(settings.style!=='stone'?l('військові','military'):l('камінь','stone'));$('wowChessTitle').textContent=l('Військові шахи','Military chess');$('wowChessSub').textContent=l('WOW · УКРАЇНА / РФ','WOW · UKRAINE / RUSSIA');
+ if(o.over)queueMicrotask(showResultOnce);
+}
+function renderClocks(){$('clockRu').textContent=clockText(g.time.w);$('clockUa').textContent=clockText(g.time.b);
+ for(const [id,c] of [['clockRu','w'],['clockUa','b']]){const el=$(id);el.classList.toggle('low',!!g.tc&&g.time[c]<30);el.title=g.tc?'':l('Без ліміту часу','Untimed')}}
+function toast(message,delay=2100){document.querySelector('.toast')?.remove();syncVisible();const n=document.createElement('div');n.className='toast';n.setAttribute('role','status');n.textContent=message;document.body.append(n);setTimeout(()=>n.remove(),delay)}
+function playSound(type){if(!settings.sound)return;try{soundContext=soundContext||new (window.AudioContext||window.webkitAudioContext)();const osc=soundContext.createOscillator();const gn=soundContext.createGain();osc.type=type==='capture'?'triangle':'sine';osc.frequency.value=type==='capture'?170:370;gn.gain.value=.045;osc.connect(gn);gn.connect(soundContext.destination);osc.start();osc.frequency.exponentialRampToValueAtTime(type==='capture'?55:240,soundContext.currentTime+.17);gn.gain.exponentialRampToValueAtTime(.0001,soundContext.currentTime+.2);osc.stop(soundContext.currentTime+.21)}catch(e){}}
+function pause(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+// Budget phones (Android Go, ≤2 GB): shorter moves and no capture sparks.
+// Lite/Повний profile of the host app wins; standalone, a budget phone is detected here.
+const WOW_GFX=(()=>{try{return window.parent!==window&&window.parent.document.documentElement.dataset.gfx||''}catch(e){return ''}})();
+// Standalone: the same rule as the app — both ≤2 GB and ≤4 cores, never the screen size alone.
+const LOWEND=WOW_GFX==='lite'||WOW_GFX!=='full'&&navigator.deviceMemory>0&&navigator.deviceMemory<=2&&navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4;
+async function visualMove(m){if(!settings.animations||matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden)return;
+ const from=$('board').querySelector(`[data-i="${m.from}"]`),to=$('board').querySelector(`[data-i="${m.to}"]`),im=from?.querySelector('img');if(!from||!to||!im)return;
+ const a=im.getBoundingClientRect(),b=to.getBoundingClientRect();const clone=im.cloneNode();clone.className='moving-piece';clone.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;`;document.body.append(clone);im.style.opacity='0';
+ try{if(clone.animate){const ani=clone.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(b.left-a.left)/2}px,${(b.top-a.top)/2-10}px) scale(1.1)`,offset:.55},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(1)`}],{duration:LOWEND?140:230,easing:'ease-in-out',fill:'forwards'});await Promise.race([ani.finished.catch(()=>{}),pause(600)])}else await pause(LOWEND?140:230)}finally{clone.remove();im.style.opacity='1'}
+ if(m.flags.includes('capture')&&!LOWEND){const q=to.getBoundingClientRect(),effect=document.createElement('div');effect.className='impact';effect.style.left=q.left+q.width/2+'px';effect.style.top=q.top+q.height/2+'px';$('effects').append(effect);for(let j=0;j<10;j++){const p=document.createElement('i');p.className='wow-spark';const a=j*Math.PI/5;p.style.cssText=`left:${q.left+q.width/2}px;top:${q.top+q.height/2}px;--dx:${Math.cos(a)*45}px;--dy:${Math.sin(a)*45}px`;document.body.append(p);setTimeout(()=>p.remove(),500)}setTimeout(()=>effect.remove(),470)}
+}
+async function commit(m,byAI=false){if(g.busy||finished())return;const chosen=rulesMoves().find(x=>moveUCI(x)===moveUCI(m));if(!chosen)return;
+ g.busy=true;g.preview=null;g.selected=-1;g.hinted=null;const gen=g.gen;
+ try{await visualMove(chosen);if(gen!==g.gen)return;
+  const now=makeMove(g.state,chosen,true);g.state=now;g.states.push(now);playSound(chosen.flags.includes('capture')?'capture':'move');safeStore();
+ }finally{if(gen===g.gen){g.busy=false;render()}}
+ if(gen===g.gen&&!byAI&&g.claimIntent){g.claimIntent=false;if(claimDraw('b'))return;toast(l('Цей хід не дає права на нічию — гра триває.','That move gives no right to a draw — the game goes on.'))}
+ if(gen===g.gen&&byAI&&g.aiClaimWorse&&claimDraw('w'))return;
+ if(gen===g.gen&&g.state.turn==='w'&&!finished())scheduleAI();
+}
+function stopAI(){clearTimeout(g.aiTimer);g.aiTimer=0;AI.cancel();g.aiBusy=false;g.hintBusy=false}
+function scheduleAI(){if(g.aiBusy||g.state.turn!=='w'||finished())return;g.aiBusy=true;render();const gen=g.gen;clearTimeout(g.aiTimer);
+ g.aiTimer=setTimeout(async()=>{g.aiTimer=0;if(gen!==g.gen)return;
+  const t0=Date.now(),minShow=g.state.history.length===0?450:120; // tester 07.12: moves felt slow on a budget phone
+  const r=await AI.request({fen:g.start,moves:ucis(),level:g.level,mode:'ai'});
+  if(gen!==g.gen)return; // a newer game, undo or timeout superseded this search
+  const wait=minShow-(Date.now()-t0);if(wait>0)await pause(wait);if(gen!==g.gen)return;
+  if(claimable(g.state)&&r&&!r.book&&!r.random&&r.depth>0&&r.score<=-60){g.aiBusy=false;claimDraw('w');return}
+  let move=r?.move?findMove(g.state,r.move):null;
+  if(!move){const ms=rulesMoves();move=ms[Math.floor(Math.random()*ms.length)]||null}
+  g.aiClaimWorse=!!(r&&!r.book&&!r.random&&r.depth>0&&r.score<=-60); // claims with its move, too, only when worse
+  g.aiBusy=false;if(!move){render();return}await commit(move,true);
+ },60);
+}
+function openPromotion(options){const dia=$('promotionDialog'),root=$('promotionOptions');root.replaceChildren();
+ $('promotionTitle').textContent=l('Перетворення пішака','Pawn promotion');$('promotionDesc').textContent=l('Оберіть нову фігуру ЗСУ','Choose your promoted piece');
+ for(const t of ['q','r','b','n']){const m=options.find(x=>x.promotion===t);if(!m)continue;const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',figName(t));
+  const img=document.createElement('img');img.src=piecesImg({c:'b',t});img.alt='';const cap=document.createElement('span');cap.textContent=figName(t);b.append(img,cap);
+  b.addEventListener('click',()=>{dia.close();chooseMove(m)},{once:true});root.append(b)}
+ $('promotionCancel').textContent=l('Скасувати','Cancel');showDialog(dia)}
+function chooseMove(m){if(settings.confirm){g.preview=m;render();return;}commit(m)}
+function onSquare(idx){if(!humanTurn())return;const piece=g.state.board[idx];if(piece?.c==='b'){g.selected=g.selected===idx?-1:idx;g.preview=null;g.hinted=null;render();return;}
+ if(g.selected<0){toast(l('Натисніть на фігуру ЗСУ.','Tap an AFU piece.'));return;}
+ const candidates=fromMoves().filter(m=>m.to===idx);
+ if(!candidates.length){g.selected=-1;g.preview=null;render();return;}
+ if(candidates.length>1){openPromotion(candidates);return;}
+ chooseMove(candidates[0]);
+}
+function closeAllDialogs(){for(const d of document.querySelectorAll('dialog'))if(d.open)d.close()}
+function reset(){stopAI();g.gen++;wowMatchToken=wowBegin();g.busy=false;g.selected=-1;g.preview=null;g.hinted=null;g.timeout=null;g.resigned=false;g.claimed=null;g.claimBy=null;g.claimIntent=false;g.aiClaimWorse=false;g.shownResult=null;g.reported=null;g.undos=0;g.hints=0;
+ if($('resultDialog').open)$('resultDialog').close();
+ g.level=settings.level;g.tc=settings.tc;g.start=INITIAL_FEN;g.state=newGame();g.states=[g.state];g.time={w:g.tc,b:g.tc};g.lastTick=Date.now();safeStore();render();scheduleAI()}
+function undo(){if(finished()||g.busy||g.aiBusy)return;g.claimIntent=false;
+ if(g.states.length<=2){toast(l('Перший хід РФ не скасовується.','Russia’s first move cannot be undone.'));return;}
+ stopAI();g.gen++;g.selected=-1;g.preview=null;g.hinted=null;g.shownResult=null;
+ // Rewind the previous turn: return control to the AFU at the start of their last move.
+ const steps=g.state.turn==='b'?2:1;
+ g.states=g.states.slice(0,Math.max(2,g.states.length-steps));g.state=g.states[g.states.length-1];g.undos++;
+ g.lastTick=Date.now();safeStore();render();if(g.state.turn==='w')scheduleAI();
+}
+async function hint(){
+ if(!humanTurn()){toast(l('Підказка доступна під час ходу ЗСУ.','Hints are available on your turn.'));return;}
+ if(g.hintBusy)return;g.hintBusy=true;render();const gen=g.gen,ply=g.state.history.length;
+ const r=await AI.request({fen:g.start,moves:ucis(),mode:'hint'});
+ if(gen!==g.gen)return;g.hintBusy=false;
+ if(ply!==g.state.history.length||!humanTurn()){render();return}const m=r?.move?findMove(g.state,r.move):null;
+ if(!m){render();toast(l('Підказку не знайдено.','No hint found.'));return}
+ g.hints++;g.hinted=m;g.selected=m.from;g.preview=null;safeStore();render();toast(`${l('Штаб радить','HQ suggests')}: ${sqName(m.from)} → ${sqName(m.to)}${m.promotion?' = '+figName(m.promotion):''}`)}
+function openModal(title,markup,after){$('modalTitle').textContent=title;$('modalContent').innerHTML=markup;showDialog($('modal'));if(after)after($('modalContent'))}
+function closeModal(){$('modal').close()}
+// Inside the app (portrait phones) the board gets the space: the banner, the view/piece/rules/sound
+// rows and the instruction line move into «Ще» (owner request 06.12.2026: «дошка надто мала»).
+function showMore(){const styleName=settings.style==='stone'?l('класичні','classic'):l('військові','military');openModal(l('Ще','More'),
+ `<div class="modal-grid"><button id="xStyle">♞ ${l('Фігури','Pieces')}: ${styleName}</button><button id="xView">◈ ${l('Вигляд','View')}: ${settings.flat?'2D':'3D'}</button><button id="xSound">♪ ${l('Звук','Sound')}: ${settings.sound?l('увімкнено','on'):l('вимкнено','off')}</button><button id="xDiff">▥ ${l('Складність','Difficulty')}</button><button id="xRules">📖 ${l('Правила','Rules')}</button><button id="xSettings">⚙ ${l('Інші налаштування','More settings')}</button></div><p class="note">${l('Підказка: оберіть свою фігуру, а потім підсвічену клітинку.','Tip: choose your piece, then a highlighted square.')}</p>`,
+ root=>{root.querySelector('#xStyle').onclick=()=>{settings.style=settings.style!=='stone'?'stone':'military';safeStore();render();showMore()};
+  root.querySelector('#xView').onclick=()=>{settings.flat=!settings.flat;safeStore();render();showMore()};
+  root.querySelector('#xSound').onclick=()=>{settings.sound=!settings.sound;safeStore();render();showMore()};
+  root.querySelector('#xDiff').onclick=showDifficulty;root.querySelector('#xRules').onclick=showRules;root.querySelector('#xSettings').onclick=showSettings})}
+function showMenu(){const live=!finished();openModal(l('Меню','Menu'),l(
+ '<p>Лінія фронту — військові шахи. РФ починає партію білими, ЗСУ грають чорними.</p><div class="modal-grid"><button id="mNew">⚑ Нова партія</button><button id="mRules">📖 Правила</button><button id="mDiff">▥ Складність</button><button id="mLog">▤ Історія ходів</button>'+(live?'<button id="mResign" class="danger">⚐ Здатися</button>':'')+'</div>',
+ '<p>Frontline — Military Chess. Russia starts with white pieces; the AFU play black.</p><div class="modal-grid"><button id="mNew">⚑ New game</button><button id="mRules">📖 Rules</button><button id="mDiff">▥ Difficulty</button><button id="mLog">▤ Move history</button>'+(live?'<button id="mResign" class="danger">⚐ Resign</button>':'')+'</div>'
+ ),root=>{root.querySelector('#mNew').onclick=askNew;root.querySelector('#mRules').onclick=showRules;root.querySelector('#mDiff').onclick=showDifficulty;root.querySelector('#mLog').onclick=showJournal;const rb=root.querySelector('#mResign');if(rb)rb.onclick=askResign})}
+function showRules(){openModal(l('Правила військових шахів','Military chess rules'),l(
+ '<p><b>Стандартні шахи без зміни правил.</b> РФ — білі фігури: комп’ютер ходить першим. ЗСУ — чорні: гравець відповідає другим.</p><p>Виберіть свою фігуру, потім зелену клітинку: хід відбувається одразу. Якщо в налаштуваннях увімкнено підтвердження, натисніть «Зробити хід» після вибору клітинки.</p><p>Підтримуються рокірування, взяття на проході, перетворення пішака, шах, мат, пат, нічиї.</p><p>Нічиї — за правилами ФІДЕ: якщо позиція повторилася тричі або 50 ходів поспіль не було взяття чи ходу пішака, з’являється кнопка «Заявити нічию» (РФ теж може її заявити, коли програє). За п’ятикратного повторення або 75 таких ходів нічия настає автоматично, але мат останнім ходом має перевагу.</p><p>«Назад» скасовує ваш попередній хід і відповідь РФ. «Підказка» показує хід, який радить штаб. «Здатися» завершує партію поразкою.</p><p>За замовчуванням гра без ліміту часу. Контроль часу (5, 10 або 15 хв) вмикається в налаштуваннях; годинник стоїть, поки відкрите меню чи вікно. Складність і контроль часу фіксуються на всю партію — зміни діють з наступної.</p><p>Гра працює без інтернету. Стан партії автоматично зберігається на пристрої.</p>',
+ '<p><b>Standard chess rules, unchanged.</b> Russia plays white and moves first; the AFU play black and move second.</p><p>Choose your piece, then a green square to move immediately. If confirmation is enabled in Settings, tap “Make move” after selecting the destination.</p><p>Castling, en passant, promotion, check, checkmate, stalemate, and draws are supported.</p><p>Draws follow FIDE rules: after a threefold repetition or 50 moves without a capture or pawn move, a “Claim a draw” button appears (Russia may claim too when it is losing). A fivefold repetition or 75 such moves is an automatic draw, but a mate on the last move takes priority.</p><p>“Undo” reverses your previous move and the Russian response. “Hint” shows the move HQ recommends. “Resign” ends the game as a loss.</p><p>Games are untimed by default. A clock (5, 10 or 15 min) can be enabled in Settings; it stops while a menu or dialog is open. Difficulty and time control are fixed for the whole game — changes apply to the next one.</p><p>The game runs offline. Your progress is saved on the device automatically.</p>'
+ ))}
+function showDifficulty(){
+ const note=settings.level!==g.level?l(`<p class="note">Наступна партія: <b>${levelName(settings.level)}</b>.</p>`,`<p class="note">Next game: <b>${levelName(settings.level)}</b>.</p>`):'';
+ openModal(l('Складність комп’ютера','Computer difficulty'),l(`<p>Поточна партія: <b>${levelName(g.level)} · ${g.level}/4</b>. Рівень зафіксовано до кінця партії — новий рівень діятиме з наступної гри.</p>`,`<p>Current game: <b>${levelName(g.level)} · ${g.level}/4</b>. The level is fixed for this game — a new level applies from the next game.</p>`)+note+'<div class="modal-grid">'+[1,2,3,4].map(i=>`<button data-level="${i}" aria-pressed="${settings.level===i}">${i}/4 — ${levelName(i)}</button>`).join('')+'</div>'+`<div class="modal-grid one"><button id="mNewLevel">⚑ ${l('Почати нову партію зараз','Start a new game now')}</button></div>`,
+ root=>{root.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{settings.level=+b.dataset.level;safeStore();render();showDifficulty();toast(settings.level===g.level?l('Рівень: ','Level: ')+levelName(settings.level):l('Рівень «','Level “')+levelName(settings.level)+l('» діятиме з наступної партії.','” applies from the next game.'))});root.querySelector('#mNewLevel').onclick=askNew})}
+function showSettings(){const opt=(on,uk,en)=>`${l(uk,en)}: ${on?l('так','on'):l('ні','off')}`;
+ openModal(l('Налаштування','Settings'),`<div class="modal-grid"><button id="mSound">${l('Звук','Sound')}: ${settings.sound?l('увімкнено','on'):l('вимкнено','off')}</button><button id="mAnim">${opt(settings.animations,'Анімація','Animation')}</button><button id="mConfirm">${opt(settings.confirm,'Підтвердження ходу','Move confirmation')}</button><button id="mView">${l('Зображення','Display')}: ${settings.flat?'2D':l('псевдо-3D','pseudo-3D')}</button></div>
+ <h3>${l('Контроль часу','Time control')}</h3><p class="note">${l('Поточна партія','Current game')}: <b>${tcName(g.tc)}</b>. ${l('Зміна діє з наступної партії.','Changes apply to the next game.')}</p><div class="modal-grid four">${TIME_CONTROLS.map(t=>`<button data-tc="${t}" aria-pressed="${settings.tc===t}">${t?t/60+l(' хв',' min'):'∞'}</button>`).join('')}</div>`,
+ root=>{const update=field=>()=>{settings[field]=!settings[field];safeStore();render();showSettings()};root.querySelector('#mSound').onclick=update('sound');root.querySelector('#mAnim').onclick=update('animations');root.querySelector('#mConfirm').onclick=()=>{settings.confirm=!settings.confirm;g.preview=null;safeStore();render();layout();showSettings()};root.querySelector('#mView').onclick=update('flat');
+  root.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{settings.tc=+b.dataset.tc;safeStore();showSettings();toast(l('Контроль часу «','Time control “')+tcName(settings.tc)+l('» — з наступної партії.','” — from the next game.'))})})}
+function showJournal(){const history=g.state.history;const rows=history.map((m,i)=>`<div class="log-row"><small>${moveNo(i+1)}.${i%2?'..':''}</small><b>${m.color==='w'?l('🇷🇺 РФ','🇷🇺 RU'):l('🇺🇦 ЗСУ','🇺🇦 AFU')}</b><span>${localizedMoveLabel(m)}</span></div>`).join('')||l('<p>Партія почнеться з ходу РФ.</p>','<p>The game begins with Russia’s move.</p>');openModal(l('Журнал ходів','Move history'),rows)}
+function claimDraw(by){const r=claimable(g.state);if(!r||finished())return false;stopAI();g.gen++;g.busy=false;g.claimed=r;g.claimBy=by;g.selected=-1;g.preview=null;g.hinted=null;closeAllDialogs();reportResult();safeStore();render();return true}
+function askClaim(){if(!humanTurn())return;const right=claimRight(g.state);if(!right)return;
+ if(g.claimIntent){g.claimIntent=false;render();return}
+ if(!right.now){const why=right.byMove==='fifty'?l('цей хід стане 50-м поспіль без взяття та ходу пішака','that move completes 50 moves without a capture or a pawn move'):l('цей хід утретє повторить позицію','that move repeats the position for the third time');
+  openModal(l('Заявити нічию ходом?','Claim a draw with a move?'),'<p>'+l('За правилами ФІДЕ нічию можна заявити ходом, який дає на неї право: ','Under FIDE rules you may claim a draw with the move that gives the right: ')+why+'. '+l('Натисніть «Обрати хід» і зробіть його — нічию буде заявлено разом із ходом. Якщо хід права не дасть, гра триватиме.','Press “Choose the move” and make it — the draw is claimed with the move. If the move gives no right, the game goes on.')+'</p><div class="modal-grid"><button id="cancelClaim">'+l('Грати далі','Keep playing')+'</button><button id="okClaim">'+l('Обрати хід','Choose the move')+'</button></div>');
+  $('cancelClaim').onclick=closeModal;$('okClaim').onclick=()=>{g.claimIntent=true;closeModal();render()};return}const why=claimable(g.state)==='fifty'?l('50 ходів поспіль без взяття та ходу пішака','50 moves in a row without a capture or a pawn move'):l('ця позиція повторилася тричі','this position has occurred three times');
+ openModal(l('Заявити нічию?','Claim a draw?'),'<p>'+l('За правилами ФІДЕ ви маєте право заявити нічию: ','Under FIDE rules you may claim a draw: ')+why+'.</p><div class="modal-grid"><button id="cancelClaim">'+l('Грати далі','Keep playing')+'</button><button id="okClaim">'+l('Заявити нічию','Claim a draw')+'</button></div>');
+ $('cancelClaim').onclick=closeModal;$('okClaim').onclick=()=>claimDraw('b');}
+function resign(){if(finished())return;stopAI();g.gen++;g.busy=false;g.resigned=true;g.selected=-1;g.preview=null;g.hinted=null;closeAllDialogs();reportResult();safeStore();render()}
+function askResign(){if(finished())return;openModal(l('Здатися?','Resign?'),l('<p>Здатися в цій партії? Її буде зараховано як <b>поразку</b>.</p><div class="modal-grid"><button id="cancelResign">Грати далі</button><button id="confirmResign" class="danger">⚐ Здатися</button></div>','<p>Resign this game? It will count as a <b>loss</b>.</p><div class="modal-grid"><button id="cancelResign">Keep playing</button><button id="confirmResign" class="danger">⚐ Resign</button></div>'),root=>{root.querySelector('#cancelResign').onclick=closeModal;root.querySelector('#confirmResign').onclick=resign})}
+function askNew(){
+ // Leaving an unfinished game after you have moved is a resignation (reported as a loss).
+ if(!finished()&&playerMoved()){openModal(l('Нова гра','New game'),l('<p>Партія ще триває. Щоб почати нову, потрібно <b>здатися</b> — поточну партію буде зараховано як поразку.</p><div class="modal-grid"><button id="cancelNew">Грати далі</button><button id="confirmNew" class="danger">⚐ Здатися й почати нову</button></div>','<p>This game is still in progress. To start a new one you must <b>resign</b> — the current game will count as a loss.</p><div class="modal-grid"><button id="cancelNew">Keep playing</button><button id="confirmNew" class="danger">⚐ Resign and start new</button></div>'),root=>{root.querySelector('#cancelNew').onclick=closeModal;root.querySelector('#confirmNew').onclick=()=>{resign();closeAllDialogs();reset()}});return}
+ openModal(l('Нова гра','New game'),l(`<p>Почати нову партію? Рівень: <b>${levelName(settings.level)}</b>, час: <b>${tcName(settings.tc)}</b>.</p><div class="modal-grid"><button id="cancelNew">Скасувати</button><button id="confirmNew">Почати нову гру</button></div>`,`<p>Start a new game? Level: <b>${levelName(settings.level)}</b>, time: <b>${tcName(settings.tc)}</b>.</p><div class="modal-grid"><button id="cancelNew">Cancel</button><button id="confirmNew">Start new game</button></div>`),root=>{root.querySelector('#cancelNew').onclick=closeModal;root.querySelector('#confirmNew').onclick=()=>{closeModal();reset()}})}
+function showResultOnce(force=false){
+ const o=outcome();if(!o.over)return;
+ const token=g.gen+':'+g.state.history.length+':'+o.reason;
+ if(!force&&g.shownResult===token)return;
+ if($('resultDialog').open||$('modal').open||$('promotionDialog').open)return;
+ g.shownResult=token;
+ const win=o.result==='win',lose=o.result==='loss',c=resultCopy(o);
+ $('resultDialog').querySelector('.result-card').className='result-card '+(win?'victory':lose?'defeat':'draw');
+ $('resultImage').src=win?(settings.lang==='en'?'@@WOW:datauri:image/webp:games/chess/img/7fb5cd05.webp@@':'@@WOW:datauri:image/webp:games/chess/img/d1ef5f2e.webp@@'):lose?(settings.lang==='en'?'@@WOW:datauri:image/webp:games/chess/img/bc36b47f.webp@@':'@@WOW:datauri:image/webp:games/chess/img/b8ff8e10.webp@@'):(settings.lang==='en'?'@@WOW:datauri:image/webp:games/chess/img/3e53c0b1.webp@@':'@@WOW:datauri:image/webp:games/chess/img/801bae89.webp@@');
+ // The defeat art has “ШАХ І МАТ” painted in; for a resignation or a timeout show only its top band.
+ $('resultImage').classList.toggle('crop',lose&&o.reason!=='mate');$('resultImage').alt=c.title;
+ $('resultTitle').textContent=c.title;$('resultText').textContent=c.text;
+ $('resultScore').textContent=l('Ходів: ','Moves: ')+moveNo(g.state.history.length)+l(' · Рівень: ',' · Level: ')+levelName(g.level)+(g.hints?l(' · Підказок: ',' · Hints: ')+g.hints:'')+(g.undos?l(' · Скасувань: ',' · Undos: ')+g.undos:'');
+ showDialog($('resultDialog'));
+}
+// ---------- clock: untimed by default; paused in dialogs and while the page is hidden ----------
+function clockPaused(){return document.hidden||[...document.querySelectorAll('dialog')].some(d=>d.open)}
+function pauseClock(){g.lastTick=Date.now()}
+function clockTick(){const now=Date.now(),elapsed=Math.min(1.5,Math.max(0,(now-g.lastTick)/1000));g.lastTick=now;
+ if(!g.tc||clockPaused()||g.busy||finished()||g.state.history.length===0)return;
+ const key=g.state.turn;g.time[key]=Math.max(0,g.time[key]-elapsed);
+ if(g.time[key]===0){stopAI();g.timeout=key;g.gen++;g.busy=false;reportResult();safeStore();render();return}
+ if(now-g.lastSave>5000)safeStore();
+ renderClocks();
+}
+document.addEventListener('visibilitychange',()=>{g.lastTick=Date.now();if(document.hidden)safeStore()});
+addEventListener('pagehide',()=>safeStore());
+$('langUk').onclick=()=>setLanguage('uk');
+$('langEn').onclick=()=>setLanguage('en');
+$('board').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)onSquare(Number(b.dataset.i))});
+$('confirmBtn').addEventListener('click',()=>{if(g.preview){commit(g.preview)}else toast(l('Оберіть свою фігуру й підсвічену клітинку.','Select your piece and a highlighted square.'))});
+$('newBtn').onclick=askNew;$('moreBtn').onclick=showMore;$('undoBtn').onclick=undo;$('hintBtn').onclick=hint;$('rulesBtn').onclick=showRules;$('journalBtn').onclick=showJournal;$('resignBtn').onclick=askResign;$('drawBtn').onclick=askClaim;
+$('menuTop').onclick=showMenu;$('settingsTop').onclick=showSettings;$('difficultyBtn').onclick=showDifficulty;
+$('closeModal').onclick=closeModal;$('promotionCancel').onclick=()=>$('promotionDialog').close();
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{pauseClock();if(finished())queueMicrotask(showResultOnce)});
+$('turnLabel').addEventListener('click',()=>{if(finished())showResultOnce(true)});
+$('resultClose').onclick=()=>$('resultDialog').close();
+$('resultReplay').onclick=()=>{$('resultDialog').close();reset()};
+$('resultJournal').onclick=()=>{$('resultDialog').close();showJournal()};
+$('soundBtn').onclick=()=>{settings.sound=!settings.sound;safeStore();render()};
+$('viewBtn').onclick=()=>{settings.flat=!settings.flat;safeStore();render()};$('wowStyleBtn').onclick=()=>{settings.style=settings.style!=='stone'?'stone':'military';safeStore();render()};
+for(const id of ['fileTop','fileBottom']){$(id).textContent='';for(let c=0;c<8;c++){let span=document.createElement('span');span.textContent=FILE[7-c].toUpperCase();$(id).append(span)}}
+for(let r=0;r<8;r++){const span=document.createElement('span');span.textContent=r+1;$('rankLeft').append(span)}
+addEventListener('resize',layout);
+try{if(window.parent!==window){const pr=()=>{try{layout()}catch(e){}};window.parent.addEventListener('resize',pr);addEventListener('pagehide',()=>{try{window.parent.removeEventListener('resize',pr)}catch(e){}})}}catch(e){}
+applyLanguage();layout();render();if(g.state.turn==='w'&&!finished())scheduleAI();
+g.lastTick=Date.now();setInterval(clockTick,500);
+</script>
+</body></html>

@@ -1,0 +1,18 @@
+<!-- Themed (monochrome) launcher icon: the same scales in one colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- knob, post, beam -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,29.5 m-3.6,0 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M52.2,32 L55.8,32 L55.8,72 L52.2,72 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M31,38.2 L77,38.2 L77,41.8 L31,41.8 Z" />
+    <!-- hangers -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round"
+        android:pathData="M35,41.8 L28.5,56 M35,41.8 L41.5,56 M73,41.8 L66.5,56 M73,41.8 L79.5,56" />
+    <!-- pans -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M26.5,56 L43.5,56 Q42,63.5 35,63.5 Q28,63.5 26.5,56 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M64.5,56 L81.5,56 Q80,63.5 73,63.5 Q66,63.5 64.5,56 Z" />
+    <!-- base -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M47,70.5 L61,70.5 L61,73.5 L47,73.5 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M41,73.5 L67,73.5 Q68.5,73.5 68.5,75 L68.5,77.5 L39.5,77.5 L39.5,75 Q39.5,73.5 41,73.5 Z" />
+</vector>
