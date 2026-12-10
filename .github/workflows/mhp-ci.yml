@@ -75,7 +75,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
-          cache-disabled: true
+      # Maven Central answered «429 Too Many Requests» to GitHub runners (run 48478979795): Google's
+      # official mirror of Maven Central is asked first, and each Gradle call gets three tries.
+      - name: Maven Central mirror for Gradle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          beforeSettings { s ->
+            s.pluginManagement.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }
+            s.dependencyResolutionManagement.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }
+          }
+          EOF
+          printf '#!/bin/sh\nfor i in 1 2 3; do gradle "$@" && exit 0; echo "gradle failed (try $i), waiting"; sleep 60; done; exit 1\n' | sudo tee /usr/local/bin/gradle3 >/dev/null
+          sudo chmod +x /usr/local/bin/gradle3
       - name: Web builds (single HTML file, web version) and the app's web bundle
         run: |
           CODE=$(grep -oE '^versionCode=[0-9]+' android/version.properties | cut -d= -f2)
@@ -88,7 +100,7 @@ jobs:
       - name: Android — tester APK (release code, test key), Play bundle without signature, lint
         working-directory: android
         run: |
-          gradle --no-daemon lintDebug assembleQa bundleQa bundleRelease
+          gradle3 --no-daemon lintDebug assembleQa bundleQa bundleRelease
           ls -la app/build/outputs/apk/qa app/build/outputs/bundle/qa app/build/outputs/bundle/release
           cp app/build/outputs/apk/qa/app-qa.apk ../out/app-qa.apk
           cp app/build/outputs/bundle/qa/*.aab ../out/app-qa.aab
@@ -100,9 +112,9 @@ jobs:
             V=${D#prev/v}
             (cd "$D" && mkdir -p android/app/src/main/assets && node tools/build-web.mjs --dir android/app/src/main/assets >/dev/null)
             if [ -f "$D/android/version.properties" ]; then
-              (cd "$D/android" && gradle --no-daemon -q assembleQa)
+              (cd "$D/android" && gradle3 --no-daemon -q assembleQa)
             else
-              (cd "$D/android" && gradle --no-daemon -q assembleQa -PwowVersionCode=$V)
+              (cd "$D/android" && gradle3 --no-daemon -q assembleQa -PwowVersionCode=$V)
             fi
             cp "$D/android/app/build/outputs/apk/qa/app-qa.apk" "out/app-v$V.apk"
           done
