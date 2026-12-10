@@ -863,3 +863,39 @@ html[lang='en'] #app .ux-stats small { grid-column: 1 / -1; margin-top: 2px; }
     background: linear-gradient(transparent, rgba(8, 18, 30, .92) 30%);
   }
 }
+/* Small phones turned sideways (320 dp phone → 533×300, screenshots of the public test round,
+   10.12.2026): the two-column tabs left ~200 px per column — «1|3|4|0» stacked, «Пита|ння дня»,
+   «Військовослуж|бовець». Under 640 px of width the tabs stay in one column, as in portrait. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 639px) {
+  #app[data-screen='home'] #stage,
+  #app[data-screen='learn'] #stage {
+    display: block;
+  }
+  #app[data-screen='home'] #stage > * {
+    margin: 0 0 10px !important;
+  }
+  #app[data-screen='arcade'] .ux-arcade,
+  #app.has-nav[data-screen='practice'] .ux-list,
+  #app.has-nav[data-screen='settings'] .ux-list,
+  #app[data-screen='learn'] .ux-module-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Stat numbers never break between digits (Android 130 % system font on a 320 dp phone: «134|0»). */
+#app .ux-stats strong { white-space: nowrap; overflow-wrap: normal; word-break: normal; font-size: min(25px, 6.6vw); }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 639px) {
+  /* «Мій прогрес» sideways on a small phone: tabs overlapped and numbers stacked in two columns */
+  #app[data-screen='career'] #stage {
+    display: block;
+  }
+  #app[data-screen='career'] #stage > * {
+    margin-bottom: 10px;
+  }
+  #app[data-screen='career'] #stage > .ux-heading + .ux-tabs button {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+  #app[data-screen='career'] .ux-score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

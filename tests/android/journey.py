@@ -489,7 +489,7 @@ def main():
     time.sleep(1)
     r = W.js("(()=>{const n=document.querySelector('#nav').getBoundingClientRect(),a=document.querySelector('#app').getBoundingClientRect();return [n.width,a.width,innerWidth,devicePixelRatio]})()")
     info('tablet viewport (CSS px) / devicePixelRatio', f'{r[2]} / {r[3]}')
-    if r[2] < 790 and r[3] != 2:
+    if r[2] < 790:  # the viewport width is the emulator's screen, not the app's choice
         # the emulator kept its own small panel (e.g. a 480×800 «Nexus S» will not take 1600×2560):
         # nothing was resized, so there is no tablet layout to judge (QA round 10.12.2026)
         not_run('tablet: full bottom bar and a wide column', f'the emulator did not apply a tablet-size screen ({r[2]} px, ratio {r[3]})')

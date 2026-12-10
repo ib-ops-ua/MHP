@@ -10,7 +10,7 @@ ENGINE = os.environ.get('ENGINE', 'chromium'); FONT = os.environ.get('FONT')  # 
 EMIT = set(filter(None, os.environ.get('EMIT', '').split(',')))
 KEY = 'mhp_alpha_v01_visual_preview2_progress'
 PROG = {'nick':'Сова','level':2,'lang':'uk','xp':900,'visits':5,'_wowProgress':{'revision':3,'resetRevision':0}}
-VPS = [('p320', 320, 640, 1.5), ('p360', 360, 740, 2), ('p412', 412, 915, 2.6), ('l740', 740, 360, 2), ('l915', 915, 412, 2.6), ('tabP', 800, 1280, 1.5), ('tabL', 1280, 800, 1.5)]
+VPS = [('l533', 533, 300, 1.5), ('p320', 320, 640, 1.5), ('p360', 360, 740, 2), ('p412', 412, 915, 2.6), ('l740', 740, 360, 2), ('l915', 915, 412, 2.6), ('tabP', 800, 1280, 1.5), ('tabL', 1280, 800, 1.5)]
 import os
 if os.environ.get('ONLY'): VPS = [v for v in VPS if v[0] in os.environ['ONLY'].split(',')]
 METRICS = r"""() => {
@@ -97,7 +97,7 @@ res = {}
 with sync_playwright() as p:
     b = getattr(p, ENGINE).launch()
     for name, w, h, dpr in VPS:
-        for lang in (['uk', 'en'] if name in ('p320', 'p360', 'l740') else ['uk']):
+        for lang in (['uk', 'en'] if name in ('l533', 'p320', 'p360', 'l740') else ['uk']):
             prog = dict(PROG, lang=lang)
             pg = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=dpr, has_touch=ENGINE != 'firefox')
             errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
