@@ -1,7 +1,8 @@
 # The tester APK with the new private key (security audit 11.12.2026). The branch «newkey» carries:
 #   newkey/MHP-tester.apk        the tester build signed outside CI with the private tester key
 #                             (the key itself is in no repository and never in CI);
-#   newkey/MHP-v30.apk        what testers have now (old public test key);
+#   newkey/MHP-v30.apk        what testers had (old public test key);
+#   newkey/MHP-previous-tester.apk  the previous signed tester build (optional): update with the same key;
 #   newkey/CERT_SHA256.txt    the certificate the tester APK must carry; newkey/mapping-pilot.txt (R8).
 # Job «qa» builds the qa APK of the same source (CI test key: control for the socket check) and a copy
 # re-signed with a throwaway key made in the job and thrown away with it: a «build with another key»
@@ -124,6 +125,7 @@ jobs:
             timeout 900 python3 tests/android/tester_check.py newkey/MHP-tester.apk newkey/app-qa.apk > round.log 2>&1 || touch round.failed
             if [ "${{ matrix.play }}" = "1" ]; then timeout 900 python3 tests/android/play_protect_check.py newkey/MHP-tester.apk newkey/MHP-v30.apk >> round.log 2>&1 || touch round.failed; fi
             if [ "${{ matrix.play }}" != "1" ]; then timeout 1200 python3 tests/android/newkey_check.py newkey/MHP-v30.apk newkey/qa-otherkey.apk > nk1.log 2>&1; R=$?; if [ $R -eq 0 ]; then cat nk1.log >> round.log; elif grep -q "cannot reach the WebView over DevTools" nk1.log; then sed 's/^/INFO first attempt, emulator dropped the DevTools link: /' nk1.log >> round.log; timeout 1200 python3 tests/android/newkey_check.py newkey/MHP-v30.apk newkey/qa-otherkey.apk >> round.log 2>&1 || touch round.failed; else cat nk1.log >> round.log; touch round.failed; fi; fi
+            if [ -f newkey/MHP-previous-tester.apk ]; then timeout 900 python3 tests/android/tester_upgrade.py newkey/MHP-previous-tester.apk newkey/MHP-tester.apk >> round.log 2>&1 || touch round.failed; fi
             timeout 600 python3 tests/android/tester_check.py newkey/MHP-tester.apk >> round.log 2>&1 || touch round.failed
             cat round.log
       - name: Results for the report
