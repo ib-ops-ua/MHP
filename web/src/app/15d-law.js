@@ -295,9 +295,14 @@
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return { url: URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), temp: true };
   }
-  function lawPdf(key, save) {
+  function lawPdf(key, save, page) {
     const f = LIB_FILES[key];
     if (!f || !f.src) return;
+    // Android: the app's own PDF reader (11.12.2026), at the page of a search hit
+    if (!save && hostHas('openDocumentAt')) {
+      hostCall('openDocumentAt', f.stem, Math.max(0, Number(page) || 0), S.lang === 'en' ? 'en' : 'uk');
+      return;
+    }
     if (hostHas(save ? 'saveDocument' : 'openDocument')) {
       hostCall(save ? 'saveDocument' : 'openDocument', f.stem); // answers via 'doc'
       return;
@@ -384,7 +389,7 @@
         return true;
       case 'lawPdf':
       case 'lawSave':
-        lawPdf(ds.file || `${ds.doc}.uk`, act === 'lawSave');
+        lawPdf(ds.file || `${ds.doc}.uk`, act === 'lawSave', ds.page);
         return true;
     }
     return false;

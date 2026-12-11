@@ -570,15 +570,29 @@ def main():
     check('Back from the file picker returns to the app', front(), top_activity())
     W.connect()
     click('[data-act=lawPdf][data-file="164.uk"]')
-    time.sleep(3)
-    if front():
-        msg = W.js("document.body.innerText") or ''
-        check('opening the PDF: a viewer opens or a clear «no viewer» message', 'Немає програми для перегляду PDF' in msg or 'No PDF viewer' in msg, msg[-200:])
-    else:
-        native_shot('17c-pdf-viewer')
-        check('opening the PDF: a viewer opens or a clear «no viewer» message', True)
-        back()
+    time.sleep(4)
+    # the app's own PDF reader (11.12.2026): not another app, pages rendered by Android's PdfRenderer
+    check('the PDF opens in the app\'s own reader', 'PdfViewerActivity' in top_activity(), top_activity())
+    ui = lambda: ' '.join(re.findall(r'(?:text|content-desc)="([^"]+)"', sh('adb shell uiautomator dump /sdcard/pdf.xml >/dev/null && adb shell cat /sdcard/pdf.xml')))
+    page = ''
+    for _ in range(10):
+        page = ui()
+        if re.search(r'\b1 / \d+', page):
+            break
         time.sleep(1)
+    m = re.search(r'\b1 / (\d+)', page)
+    check('the reader shows page 1 of the document', bool(m) and int(m.group(1)) > 5, page[:200])
+    native_shot('17c-pdf-reader')
+    nxt = [n for n in re.findall(r'content-desc="(Наступна сторінка|Next page)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh('adb shell uiautomator dump /sdcard/pdf.xml >/dev/null && adb shell cat /sdcard/pdf.xml'))]
+    if nxt:
+        _, a1, b1, c1, d1 = nxt[0]
+        sh(f'adb shell input tap {(int(a1) + int(c1)) // 2} {(int(b1) + int(d1)) // 2}')
+        time.sleep(2)
+    check('the next page button turns to page 2', bool(re.search(r'\b2 / \d+', ui())), ui()[:200])
+    check('no crash in the reader', 'FATAL EXCEPTION' not in sh('adb logcat -d -s AndroidRuntime:E | tail -20'))
+    back()
+    time.sleep(1.5)
+    check('Back from the reader returns to the app', front() and 'MainActivity' in top_activity(), top_activity())
     section('library search (words, terms, numbers, inside the documents)')
     # 12c. Search typed on the real keyboard; full-text hits open the page text; Back returns to the results
     W.connect()

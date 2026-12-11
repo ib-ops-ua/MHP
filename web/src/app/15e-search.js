@@ -439,7 +439,7 @@
     }
     const q = normQ(S.libQ);
     const pager = `<div class="ux-pager"><button data-act="libOpenPage" data-file="${S.lawFile}" data-page="${i - 1}" ${i === 0 ? 'disabled' : ''} aria-label="${esc(uxL('Попередня сторінка', 'Previous page'))}">‹</button><span>${i + 1} / ${n}</span><button data-act="libOpenPage" data-file="${S.lawFile}" data-page="${i + 1}" ${i >= n - 1 ? 'disabled' : ''} aria-label="${esc(uxL('Наступна сторінка', 'Next page'))}">›</button></div>`;
-    const pdf = f.src ? `<button class="outline" data-act="lawPdf" data-file="${S.lawFile}">${esc(uxL(`Відкрити PDF (с. ${i + 1})`, `Open PDF (p. ${i + 1})`))}</button>` : '';
+    const pdf = f.src ? `<button class="outline" data-act="lawPdf" data-file="${S.lawFile}" data-page="${i}">${esc(uxL(`Відкрити PDF (с. ${i + 1})`, `Open PDF (p. ${i + 1})`))}</button>` : '';
     return `<header class="ux-heading"><p>${esc(d ? d[k][0] : '')}</p><h1>${esc(uxL('Сторінка', 'Page'))} ${i + 1}</h1></header><p class="muted tiny law-note">${esc(uxL('Текст сторінки з PDF для пошуку; таблиці, виноски й оформлення — у PDF.', 'Page text taken from the PDF for search; tables, footnotes and layout are in the PDF.'))}</p><div class="law-text lib-page" lang="${lf.lang}"><p class="law-p">${markHits(text, q)}</p></div>${pager}<div class="buttons">${pdf}</div>`;
   }
 

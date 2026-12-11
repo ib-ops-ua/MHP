@@ -16,7 +16,7 @@ def check(name, cond, info=''):
 
 PROG = {'nick': 'Сова', 'level': 1, 'lang': 'uk', 'xp': 40, 'visits': 3, '_wowProgress': {'revision': 3, 'resetRevision': 0}}
 ANDROID = "window.__s=%s; window.__calls=[]; window.MHPAndroid={readProgress(){return window.__s}, writeProgress(x){window.__s=x;return true}, setCanGoBack(){}%s};"
-DOCS = ", openDocument(id){window.__calls.push(['open',id])}, saveDocument(id){window.__calls.push(['save',id])}"
+DOCS = ", openDocument(id){window.__calls.push(['open',id])}, openDocumentAt(id,p,l){window.__calls.push(['openAt',id,p,l])}, saveDocument(id){window.__calls.push(['save',id])}"
 
 def open_tab(pg):
     pg.click('#nav [data-nav=glossary]'); pg.wait_for_timeout(120)  # its own tab since 11.12.2026
@@ -114,7 +114,7 @@ def run(pg, label, android_docs):
     if android_docs:
         pg.click('[data-act=lawPdf][data-file="164.uk"]'); pg.click('[data-act=lawSave][data-file="119.uk"]')
         calls = pg.evaluate('window.__calls')
-        check(f'{label}: Android opens and saves PDFs through the app', calls == [['open', 'order-164-2017'], ['save', 'order-119-2022']], calls)
+        check(f'{label}: Android opens PDFs in the app\'s own reader (page, language) and saves them through the app', calls == [['openAt', 'order-164-2017', 0, 'uk'], ['save', 'order-119-2022']], calls)
         pg.evaluate("window.WOWHostEvents.dispatch('doc','noviewer')"); pg.wait_for_timeout(80)
         check(f'{label}: no PDF viewer → a clear message', 'Немає програми для перегляду PDF' in pg.inner_text('body'))
     else:

@@ -67,6 +67,13 @@ public final class LibraryDocs extends ContentProvider {
 
     /** Copies the PDF into the cache (assets may be compressed) and returns its content URI. */
     static Uri share(Context c, String id) throws IOException {
+        prepare(c, id);
+        return new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(id).build();
+    }
+
+    /** The bundled PDF as a file in the app cache (for the in-app reader and for sharing). */
+    static File prepare(Context c, String id) throws IOException {
+        if (!known(c, id)) throw new IOException("unknown document");
         File dir = cacheDir(c);
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("no cache dir");
         File f = new File(dir, fileName(id));
@@ -77,7 +84,7 @@ public final class LibraryDocs extends ContentProvider {
             }
             if (!tmp.renameTo(f)) throw new IOException("rename failed");
         }
-        return new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(id).build();
+        return f;
     }
 
     /** One folder per app version, so an updated PDF is never served from an old copy. */

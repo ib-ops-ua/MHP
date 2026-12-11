@@ -100,6 +100,9 @@ def main():
     rec('INFO', f'installed versionCode {vc.group(1) if vc else "?"}')
     ra = sh(f'adb shell run-as {PKG} id 2>&1')
     ok('run-as is refused (app files not readable over adb)', bool(ra) and ('not debuggable' in ra or 'is unknown' in ra) and 'uid=' not in ra, ra)
+    # the PDF reader (build 33) must not be reachable by other apps: it is not exported
+    deny = sh(f'adb shell am start -n {PKG}/.PdfViewerActivity --es doc order-164-2017 2>&1')
+    ok('the PDF reader cannot be started from outside the app (not exported)', 'not exported' in deny or 'Permission Denial' in deny or 'SecurityException' in deny, deny[-200:])
     start()
     p = pid()
     ok('the app is running after start', bool(p), p)

@@ -184,8 +184,8 @@ if JX and os.path.exists(JX):
     ok('JavaScript bridge: exactly one class exposes @JavascriptInterface methods' + (' (MainActivity$Bridge)' if MAP else ''),
        len(jsi) == 1 and ('MainActivity' in jsi[0] or re.fullmatch(r'([a-z]{1,3}/)*[a-zA-Z]{1,3}\.java', jsi[0]) is not None), jsi)
     bridge = re.findall(r'@JavascriptInterface\s+public\s+\S+\s+(\w+)\(', alltext)
-    want = {'readProgress', 'writeProgress', 'setCanGoBack', 'exportProgress', 'importProgress', 'openDocument', 'saveDocument', 'appReady', 'appVersion'}
-    ok('bridge methods are exactly the audited nine', set(bridge) == want, sorted(set(bridge) ^ want))
+    want = {'readProgress', 'writeProgress', 'setCanGoBack', 'exportProgress', 'importProgress', 'openDocument', 'openDocumentAt', 'saveDocument', 'appReady', 'appVersion'}
+    ok('bridge methods are exactly the audited ten', set(bridge) == want, sorted(set(bridge) ^ want))
 else:
     rec('NOT RUN', 'DEX analysis (no jadx)')
 

@@ -64,7 +64,8 @@ import java.util.Locale;
  *   <li>{@code readProgress()} / {@code writeProgress(json)} — durable progress storage;</li>
  *   <li>{@code setCanGoBack(bool)} — whether the web app consumes the next Back gesture;</li>
  *   <li>{@code exportProgress(json)} / {@code importProgress()} — system file picker, no permissions;</li>
- *   <li>{@code openDocument(id)} / {@code saveDocument(id)} — library PDFs ({@link LibraryDocs});</li>
+ *   <li>{@code openDocument(id)} / {@code openDocumentAt(id, page, lang)} — library PDFs in the in-app
+ *       reader ({@link PdfViewerActivity}); {@code saveDocument(id)} — save through the file picker;</li>
  *   <li>{@code appVersion()}.</li>
  * </ul>
  * Results of asynchronous calls arrive as {@code window.WOWHostEvents.dispatch(type, payload)}.
@@ -391,18 +392,13 @@ public final class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- Library PDFs
 
-    private void openDocument(String id) {
+    /** Library PDFs open in the app's own reader (11.12.2026); it offers «other app» itself. */
+    private void openDocument(String id, int page, String lang) {
         if (!LibraryDocs.known(this, id)) return;
         try {
-            Uri uri = LibraryDocs.share(this, id);
-            Intent i = new Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(uri, "application/pdf")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(i);
+            startActivity(PdfViewerActivity.intent(this, id, Math.max(0, Math.min(page, 9999)), "en".equals(lang) ? "en" : "uk"));
             dispatchToWeb("doc", "opened");
-        } catch (ActivityNotFoundException e) {
-            dispatchToWeb("doc", "noviewer");
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             Log.w(TAG, "open document", e);
             dispatchToWeb("doc", "failed");
         }
@@ -514,7 +510,13 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openDocument(String id) {
-            if (LibraryDocs.known(MainActivity.this, id)) runOnUiThread(() -> MainActivity.this.openDocument(id));
+            openDocumentAt(id, 0, null);
+        }
+
+        /** The same, at a page (from a full-text search hit), with the interface language. */
+        @JavascriptInterface
+        public void openDocumentAt(String id, int page, String lang) {
+            if (LibraryDocs.known(MainActivity.this, id)) runOnUiThread(() -> MainActivity.this.openDocument(id, page, lang));
         }
 
         @JavascriptInterface

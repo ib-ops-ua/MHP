@@ -128,7 +128,7 @@ def main(path):
         check('no element from a payload in the page', injected == 0, injected)
         check('no page errors', not errors, errors[:3])
         touched = set(pg.evaluate('[...window.__touched]'))
-        allowed = {'readProgress', 'writeProgress', 'setCanGoBack', 'exportProgress', 'importProgress', 'appVersion', 'appReady', 'openDocument', 'saveDocument'}
+        allowed = {'readProgress', 'writeProgress', 'setCanGoBack', 'exportProgress', 'importProgress', 'appVersion', 'appReady', 'openDocument', 'openDocumentAt', 'saveDocument'}
         check('the page touches only the audited bridge methods', touched <= allowed | {'then', 'toJSON'}, touched - allowed)
         b.close()
     print(f'SUMMARY security import: {"FAIL " + str(len(failures)) if failures else "PASS"}')
