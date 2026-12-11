@@ -1,0 +1,77 @@
+INFO Android build: userdebug, ro.debuggable=1, Google Play yes
+INFO qa-control: adb said 'Performing Streamed Install\nSuccess'; installed True; verifier verdicts []; scan prompt False
+INFO control: the qa build opens a DevTools socket (1)
+PASS control: the socket check sees the qa build's DevTools socket
+INFO tester-check: adb said 'Performing Streamed Install\nSuccess'; installed True; verifier verdicts []; scan prompt False
+PASS tester APK installs clean, no Play Protect warning
+PASS Android sees no DEBUGGABLE flag
+PASS Android grants no permissions (no INTERNET)
+INFO installed versionCode 33
+PASS run-as is refused (app files not readable over adb)
+PASS the PDF reader cannot be started from outside the app (not exported)
+PASS the app is running after start
+INFO DevTools sockets of the tester build on this debug build of Android: 1 (WebView opens them for every app when ro.debuggable=1)
+NOT RUN no DevTools socket for the tester build: decided on Google Play images (user builds), not on a debug build of Android
+PASS the first screen is drawn by the WebView (intro text seen by UI Automator)
+INFO screenshot of the tester build: 1958736 bytes
+PASS no crash or ANR of the app in the log
+INFO Play Protect lines in the log (0): 
+SUMMARY TESTER PASS=9 FAIL=0 NOT_RUN=1
+PASS old build installs clean (newkey/MHP-v30.apk)
+INFO seconds until the app rendered: 2.3
+PASS oldest build: intro finished by the learner
+PASS oldest build: quiz played to the result
+PASS oldest build: tf played to the result
+PASS screen v30 old key home
+PASS screen v30 old key progress
+PASS screen v30 old key trainings
+PASS v30: progress earned by playing (XP 130, quiz:done tf:done matching:- words:- crossword:-)
+PASS export file taken (what the app writes through the picker)
+PASS new key over the old one is refused by Android
+INFO seconds until the app rendered: 1.0
+PASS after the refused install the old build v30 keeps its progress
+PASS new APK installs clean after uninstall (v33)
+INFO seconds until the app rendered: 2.2
+PASS new APK starts on the intro (nothing left from the old one)
+PASS screen import confirm
+PASS import asks for confirmation and names the call sign
+INFO seconds until the app rendered: 1.0
+PASS import brings back every stored field (35 fields)
+PASS screen v33 new key home
+PASS screen v33 new key progress
+PASS screen v33 new key trainings
+PASS screen shows the call sign and XP after import
+PASS trainings keep their ✓ after import
+INFO seconds until the app rendered: 2.1
+PASS cold start after import: the profile is the same
+SUMMARY NEW-KEY PASS=15 FAIL=0 BLOCKED=0
+INFO seconds until the app rendered: 2.2
+PASS the reader is open on page 1
+INFO screenshot reader-page1
+INFO screenshot reader-zoomed
+PASS page 2 after «›»
+INFO screenshot reader-page2
+SUMMARY READER PASS=2 FAIL=0
+INFO previous-tester: adb said 'Performing Streamed Install\nSuccess'; installed True; verifier verdicts []; scan prompt False
+PASS previous tester build installs (v32)
+PASS new tester build installs over it without uninstalling (v32 → v33)
+PASS it is an update, not a fresh install (first-install time kept)
+PASS the updated app is running
+PASS the updated app draws its screen
+SUMMARY TESTER-UPGRADE PASS=5 FAIL=0
+INFO Android build: userdebug, ro.debuggable=1, Google Play yes
+INFO tester-check: adb said 'Performing Streamed Install\nSuccess'; installed True; verifier verdicts []; scan prompt False
+PASS tester APK installs clean, no Play Protect warning
+PASS Android sees no DEBUGGABLE flag
+PASS Android grants no permissions (no INTERNET)
+INFO installed versionCode 33
+PASS run-as is refused (app files not readable over adb)
+PASS the PDF reader cannot be started from outside the app (not exported)
+PASS the app is running after start
+INFO DevTools sockets of the tester build on this debug build of Android: 1 (WebView opens them for every app when ro.debuggable=1)
+NOT RUN no DevTools socket for the tester build: decided on Google Play images (user builds), not on a debug build of Android
+PASS the first screen is drawn by the WebView (intro text seen by UI Automator)
+INFO screenshot of the tester build: 1980685 bytes
+PASS no crash or ANR of the app in the log
+INFO Play Protect lines in the log (0): 
+SUMMARY TESTER PASS=8 FAIL=0 NOT_RUN=1

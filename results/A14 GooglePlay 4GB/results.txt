@@ -1,0 +1,50 @@
+INFO Android build: user, ro.debuggable=0, Google Play yes
+INFO qa-control: adb said 'Performing Streamed Install\nSuccess'; installed True; verifier verdicts ['ALLOW']; scan prompt False
+INFO control: the qa build opens a DevTools socket (1)
+PASS control: the socket check sees the qa build's DevTools socket
+INFO tester-check: adb said 'Performing Streamed Install\nSuccess'; installed True; verifier verdicts ['ALLOW']; scan prompt False
+PASS tester APK installs clean, no Play Protect warning
+PASS Android sees no DEBUGGABLE flag
+PASS Android grants no permissions (no INTERNET)
+INFO installed versionCode 33
+PASS run-as is refused (app files not readable over adb)
+PASS the PDF reader cannot be started from outside the app (not exported)
+PASS the app is running after start
+PASS no WebView DevTools socket for the tester build (user build of Android, like a real phone)
+PASS the first screen is drawn by the WebView (intro text seen by UI Automator)
+INFO screenshot of the tester build: 1981913 bytes
+PASS no crash or ANR of the app in the log
+INFO Play Protect lines in the log (9): I/Finsky  ( 2604): [2] aggh.c(8): VerifyApps: Install-time verification requested for package ua.mhp.traininggame, id = 1 | I/Finsky  ( 2604): [157] VerifyAppsInstallTask.aie(5): VerifyApps: Anti-malware verification task started for package=ua.mhp.traininggame | I/Finsky  ( 2604): [131] agfm.f(3): VerifyApps: Verification package=ua.mhp.traininggame, id=1, response=0, upload_requested=false | ] VerifyPerSourceInstallationConsentInstallTask.aie(17): PSIC verification started with installer uid: 2000 package name: com.android.shell, originating uid: -1 | I/Finsky  ( 2604): [2] VerifyInstallTask.k(2): VerifyApps: Returning package verification result id=1, result=ALLOW | I/Finsky  ( 2604): [2] VerifyInstallTask.aid(7): VerifyApps: Verification complete: id=1, package_name=ua.mhp.traininggame
+SUMMARY TESTER PASS=10 FAIL=0 NOT_RUN=0
+INFO Android 14, build user, Play Store versionName=35.6.11-21 [0] [PR] 528895992
+INFO new-tester: adb said 'Performing Streamed Install\nSuccess'; installed True; verifier verdicts ['ALLOW']; scan prompt False
+PASS the new tester build (private key) installs with no Play Protect warning  [['ALLOW']]
+INFO v30: adb said 'med Install\nadb: failed to install newkey/MHP-v30.apk: Failure [INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed for file:///data/app/vmdl334943175.tmp]'; installed False; verifier verdicts ['REJECT']; scan prompt False
+INFO v30: Play Protect dialog text: Google Play Protect | Harmful app blocked | IHL | This app may be harmful. | More details | Got it || DETAILS: Google Play Protect | Harmful app blocked | IHL | This app may be harmful. | More details | Installing this app may put your device at risk. Learn more | Install anyway | Got it
+INFO reference v30 (old public key, QA build): Play Protect WARNED: Google Play Protect | Harmful app blocked | IHL | This app may be harmful. | More details | Got it || DETAILS: Google Play Protect | Harmful app blocked | IHL | This app may be harmful. | More details | Installing this app may put your device at risk. Learn more | Install anyway | Got it
+INFO MHP-previous-tester.apk: adb said 'db: failed to install newkey/MHP-previous-tester.apk: Failure [INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed for file:///data/app/vmdl1481584591.tmp]'; installed False; verifier verdicts ['REJECT']; scan prompt False
+INFO MHP-previous-tester.apk: Play Protect dialog text: Google Play Protect | Harmful app blocked | IHL | This app may be harmful. | More details | Got it || DETAILS: Google Play Protect | Harmful app blocked | IHL | This app may be harmful. | More details | Installing this app may put your device at risk. Learn more | Install anyway | Got it
+INFO MHP-previous-tester.apk: Play Protect WARNED: Google Play Protect | Harmful app blocked | IHL | This app may be harmful. | More details | Got it || DETAILS: Google Play Protect | Harmful app blocked | IHL | This app may be harmful. | More details | Installing this app may put your device at risk. Learn more | Install anyway | Got it
+SUMMARY PLAY-PROTECT PASS=1 FAIL=0 NOT_RUN=0
+INFO seconds until the app rendered: 2.1
+PASS the reader is open on page 1
+INFO screenshot reader-page1
+INFO screenshot reader-zoomed
+PASS page 2 after «›»
+INFO screenshot reader-page2
+SUMMARY READER PASS=2 FAIL=0
+INFO Android build: user, ro.debuggable=0, Google Play yes
+INFO tester-check: adb said 'Performing Streamed Install\nSuccess'; installed True; verifier verdicts ['ALLOW']; scan prompt False
+PASS tester APK installs clean, no Play Protect warning
+PASS Android sees no DEBUGGABLE flag
+PASS Android grants no permissions (no INTERNET)
+INFO installed versionCode 33
+PASS run-as is refused (app files not readable over adb)
+PASS the PDF reader cannot be started from outside the app (not exported)
+PASS the app is running after start
+PASS no WebView DevTools socket for the tester build (user build of Android, like a real phone)
+PASS the first screen is drawn by the WebView (intro text seen by UI Automator)
+INFO screenshot of the tester build: 1982237 bytes
+PASS no crash or ANR of the app in the log
+INFO Play Protect lines in the log (6): I/Finsky  ( 2604): [2] aggh.c(8): VerifyApps: Install-time verification requested for package ua.mhp.traininggame, id = 6 | I/Finsky  ( 2604): [43] VerifyAppsInstallTask.aie(5): VerifyApps: Anti-malware verification task started for package=ua.mhp.traininggame | I/Finsky  ( 2604): [42] agfm.f(3): VerifyApps: Verification package=ua.mhp.traininggame, id=6, response=0, upload_requested=false | ] VerifyPerSourceInstallationConsentInstallTask.aie(17): PSIC verification started with installer uid: 2000 package name: com.android.shell, originating uid: -1 | I/Finsky  ( 2604): [2] VerifyInstallTask.k(2): VerifyApps: Returning package verification result id=6, result=ALLOW | I/Finsky  ( 2604): [2] VerifyInstallTask.aid(7): VerifyApps: Verification complete: id=6, package_name=ua.mhp.traininggame
+SUMMARY TESTER PASS=9 FAIL=0 NOT_RUN=0
