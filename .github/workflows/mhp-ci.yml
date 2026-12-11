@@ -62,8 +62,6 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -153,17 +151,6 @@ jobs:
           name: builds
           path: out/
           retention-days: 7
-      # The files as soon as they are built, before the long test round (owner request 11.12.2026):
-      # the tester APK is signed outside CI right away; the checks follow in the full round.
-      - name: Early files into the «early-builds» branch
-        run: |
-          D=$(mktemp -d) && mkdir -p "$D/early/v$CODE"
-          cp out/MHP-v$CODE-tester-UNSIGNED.apk out/app-qa.apk out/MHP-v$CODE.html out/MHP-v$CODE-web.zip out/APK_ANALYSIS.md out/SHA256SUMS.txt "$D/early/v$CODE/"
-          cp out/tools/apksigner.jar "$D/early/v$CODE/"
-          cd "$D" && git init -q && git checkout -q -b early
-          git config user.name "MHP CI" && git config user.email "mhp-ci@users.noreply.github.com"
-          git add early && git commit -qm "Early files, run $GITHUB_RUN_ID"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD:early-builds
 
   # Ten free emulator configurations: Android 10–16, 2–8 GB, AOSP / Google APIs / Google Play / ATD
   # images, phone, 320 dp phone, tablet. Screenshots by the app's WebView renderer; GPU inside Android.
