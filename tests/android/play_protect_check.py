@@ -17,7 +17,6 @@ An emulator without a Google account is not a real phone; the real-phone check i
 import os, re, subprocess, sys, time
 
 PKG = 'ua.mhp.traininggame'
-NEW, OLD = sys.argv[1], sys.argv[2]
 SHOTS = os.environ.get('SHOT_DIR', 'shots')
 RES = []
 WARN = re.compile(r'harmful|blocked|unsafe|install anyway|install without scanning|шкідлив|заблоковано|небезпечн|усе одно встановити', re.I)
@@ -88,6 +87,7 @@ def try_install(apk, tag):
 
 
 def main():
+    NEW, OLD = sys.argv[1], sys.argv[2]
     if 'com.android.vending' not in sh('adb shell pm list packages com.android.vending'):
         rec('NOT RUN', 'Play Protect check: this image has no Google Play')
         return

@@ -19,6 +19,8 @@ Statuses: PASS / FAIL / NOT RUN / INFO.
 """
 import base64, os, re, subprocess, sys, time
 
+sys.path.insert(0, __file__.rsplit('/', 1)[0])
+
 PKG = 'ua.mhp.traininggame'
 APK = sys.argv[1]
 QA = sys.argv[2] if len(sys.argv) > 2 else None
@@ -65,17 +67,30 @@ def main():
         sh('adb shell settings put global package_verifier_enable 1')
     sh('adb logcat -c')
     if QA:
-        sh(f'adb uninstall {PKG}')
-        sh(f'adb install {QA}')
+        if play:
+            import play_protect_check as PPC
+            PPC.try_install(QA, 'qa-control')
+        else:
+            sh(f'adb uninstall {PKG}')
+            sh(f'adb install {QA}')
         start()
         p = pid()
         qa_sock = sockets(p)
         rec('INFO', f'control: the qa build opens a DevTools socket ({len(qa_sock)})')
         control = bool(qa_sock)
         ok('control: the socket check sees the qa build\'s DevTools socket', control, 'no socket seen for qa')
-    sh(f'adb uninstall {PKG}')
-    out = sh(f'adb install {APK} 2>&1', 300)
-    ok('tester APK installs clean', 'Success' in out, out[-300:])
+    if play:
+        # Play Protect may ask «send this unknown app for a security check?» (not a block): the
+        # helper answers «Don't send» (no upload without the owner's permission) and records any
+        # real warning dialog (new-key round 48748957003, A14 Google Play)
+        import play_protect_check as PPC
+        warned, installed, verdicts = PPC.try_install(APK, 'tester-check')
+        out = 'Success' if installed and not warned else f'warned={warned} verdicts={verdicts}'
+        ok('tester APK installs clean, no Play Protect warning', installed and not warned and 'REJECT' not in verdicts, out)
+    else:
+        sh(f'adb uninstall {PKG}')
+        out = sh(f'adb install {APK} 2>&1', 300)
+        ok('tester APK installs clean', 'Success' in out, out[-300:])
     dump = sh(f'adb shell dumpsys package {PKG}')
     flags = ' '.join(re.findall(r'(?:pkgFlags|flags)=\[([^\]]*)\]', dump))
     ok('Android sees no DEBUGGABLE flag', 'DEBUGGABLE' not in flags, flags)
