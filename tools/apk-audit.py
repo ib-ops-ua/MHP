@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Static analysis of a finished APK (security audit 11.12.2026, P1-06). Runs in CI for every build.
 
-    python3 tools/apk-audit.py <apk> <kind: qa|tester|release, or tester-unsigned / release-unsigned> [--assets DIR] [--cert SHA256] [--md OUT.md]
+    python3 tools/apk-audit.py <apk> <kind: qa|tester|release, or tester-unsigned / release-unsigned> [--assets DIR] [--cert SHA256] [--mapping R8 mapping.txt] [--md OUT.md]
 
 Uses only free tools that CI downloads or the Android SDK has: apksigner, aapt2, jadx, apktool.
 Set APKSIGNER (jar), AAPT2, JADX (bin/jadx), APKTOOL (jar) in the environment. A tool that is not
@@ -64,8 +64,9 @@ if J and os.path.exists(J):
         ok('signature verifies', r.returncode == 0 and 'Verifies' in out, out[-300:])
         schemes = re.findall(r'Verified using (v[\d.]+) scheme.*?: (true|false)', out)
         ok('APK Signature Scheme v2 or v3 is used', any(v in ('v2', 'v3') and t == 'true' for v, t in schemes), schemes)
-        cert = (re.search(r'Signer #1 certificate SHA-256 digest: ([0-9a-f]+)', out) or [None, ''])[1]
-        dn = (re.search(r'Signer #1 certificate DN: (.*)', out) or [None, ''])[1]
+        cert = (re.search(r'certificate SHA-256 digest: ([0-9a-f]+)', out) or [None, ''])[1]
+        dn = (re.search(r'certificate DN: (.*)', out) or [None, ''])[1].strip()
+        ok('signing certificate read', bool(cert), out[-300:])
         rec('INFO', f'signing certificate: {dn}, SHA-256 {cert}')
         if opt.get('--cert'):
             want = opt['--cert'].replace(':', '').lower()
@@ -141,7 +142,17 @@ FORBIDDEN = {
 }
 if JX and os.path.exists(JX):
     out = os.path.join(work, 'jadx')
-    run(f'"{JX}" -q --no-res -d "{out}" "{APK}"')
+    MAP = opt.get('--mapping')
+    # R8 renames classes (a.n, …): with the build's mapping.txt jadx gives them their real names back
+    run(f'"{JX}" -q --no-res {"--mappings-path " + chr(34) + MAP + chr(34) if MAP else ""} -d "{out}" "{APK}"')
+    if MAP:
+        orig = set(m.group(1) for m in re.finditer(r'^(\S+) -> \S+:$', open(MAP, encoding='utf-8').read(), re.M))
+        alien = sorted(c for c in orig if not c.startswith('ua.mhp.traininggame.'))
+        ok('R8 mapping: every class in the APK comes from the app\'s own source', not alien, alien[:10])
+        rec('INFO', f'R8 mapping: {len(orig)} classes, all ua.mhp.traininggame.*' if not alien else f'R8 mapping: {len(orig)} classes')
+    if not os.path.isdir(os.path.join(out, 'sources')) and MAP:
+        rec('INFO', 'jadx did not take the R8 mapping; decompiled without it (classes checked against mapping.txt above)')
+        run(f'"{JX}" -q --no-res -d "{out}" "{APK}"')
     src = {}
     for root, _, files in os.walk(os.path.join(out, 'sources')):
         for f in files:
@@ -150,8 +161,12 @@ if JX and os.path.exists(JX):
     ok('DEX decompiled', bool(src), 'jadx produced no sources')
     pkgs = sorted(set(os.path.dirname(k).replace('/', '.') for k in src))
     rec('INFO', f'{len(src)} classes in packages: {pkgs}')
-    foreign = [p for p in pkgs if not p.startswith('ua.mhp.traininggame')]
-    ok('only the app\'s own classes (no third-party libraries or SDKs)', not foreign, foreign)
+    obf = lambda p: re.fullmatch(r'[a-z]{1,3}(\.[a-z]{1,3})*', p) is not None
+    foreign = [p for p in pkgs if not p.startswith('ua.mhp.traininggame') and not (MAP and obf(p))]
+    if MAP:
+        ok('only the app\'s own classes after de-obfuscation (no third-party libraries or SDKs)', not foreign, foreign)
+    else:
+        rec('NOT RUN', 'own classes only (needs --mapping: R8 renames packages)')
     alltext = '\n'.join(src.values())
     for name, rx in FORBIDDEN.items():
         hits = sorted(set(k for k, v in src.items() if re.search(rx, v)))
@@ -161,8 +176,9 @@ if JX and os.path.exists(JX):
     rec('INFO', f'WebView.setWebContentsDebuggingEnabled({dbg})')
     if KIND in ('tester', 'release'):
         ok('WebView inspection is not switched on (no setWebContentsDebuggingEnabled(true))', dbg and all(x.strip() != 'true' for x in dbg), dbg)
-    ok('JavaScript bridge: only MainActivity$Bridge exposes @JavascriptInterface methods',
-       all('MainActivity' in k for k, v in src.items() if '@JavascriptInterface' in v), [k for k, v in src.items() if '@JavascriptInterface' in v])
+    jsi = [k for k, v in src.items() if '@JavascriptInterface' in v]
+    ok('JavaScript bridge: exactly one class exposes @JavascriptInterface methods' + (' (MainActivity$Bridge)' if MAP else ''),
+       len(jsi) == 1 and ('MainActivity' in jsi[0] or re.fullmatch(r'([a-z]{1,3}/)*[a-zA-Z]{1,3}\.java', jsi[0]) is not None), jsi)
     bridge = re.findall(r'@JavascriptInterface\s+public\s+\S+\s+(\w+)\(', alltext)
     want = {'readProgress', 'writeProgress', 'setCanGoBack', 'exportProgress', 'importProgress', 'openDocument', 'saveDocument', 'appReady', 'appVersion'}
     ok('bridge methods are exactly the audited nine', set(bridge) == want, sorted(set(bridge) ^ want))

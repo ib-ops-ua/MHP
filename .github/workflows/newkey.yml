@@ -60,7 +60,7 @@ jobs:
           curl -fsSL --retry 3 -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
           cd "$GITHUB_WORKSPACE"
           export AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1) JADX=/tmp/sa/jadx/bin/jadx APKTOOL=/tmp/sa/apktool.jar APK_AUDIT_STRICT=1
-          python3 tools/apk-audit.py newkey/MHP-v31.apk tester --cert "$(cat newkey/CERT_SHA256.txt)" --md signed-tester-analysis.md
+          python3 tools/apk-audit.py newkey/MHP-v31.apk tester --cert "$(cat newkey/CERT_SHA256.txt)" --mapping newkey/mapping-pilot.txt --md signed-tester-analysis.md
       - name: ${{ matrix.label }}
         uses: reactivecircus/android-emulator-runner@v2
         env:

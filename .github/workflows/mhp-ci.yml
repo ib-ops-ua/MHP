@@ -107,6 +107,8 @@ jobs:
           ls -la app/build/outputs/apk/qa app/build/outputs/apk/pilot app/build/outputs/bundle/qa app/build/outputs/bundle/release
           cp app/build/outputs/apk/qa/app-qa.apk ../out/app-qa.apk
           cp app/build/outputs/apk/pilot/app-pilot-unsigned.apk "../out/MHP-v$CODE-tester-UNSIGNED.apk"
+          cp app/build/outputs/mapping/qa/mapping.txt ../out/mapping-qa.txt
+          cp app/build/outputs/mapping/pilot/mapping.txt ../out/mapping-pilot.txt
           cp app/build/outputs/bundle/qa/*.aab ../out/app-qa.aab
           cp app/build/outputs/bundle/release/*.aab "../out/MHP-v$CODE-release-UNSIGNED.aab"
           cp app/build/outputs/mapping/release/mapping.txt "../out/MHP-v$CODE-mapping.txt" || true
@@ -144,8 +146,8 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           export APKSIGNER=$PWD/out/tools/apksigner.jar AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1) JADX=/tmp/sa/jadx/bin/jadx APKTOOL=/tmp/sa/apktool.jar APK_AUDIT_STRICT=1
           printf '# APK analysis, build %s\n\nCI run: %s\n' "$CODE" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > out/APK_ANALYSIS.md
-          python3 tools/apk-audit.py out/app-qa.apk qa --assets android/app/src/main/assets --md out/APK_ANALYSIS.md
-          python3 tools/apk-audit.py "out/MHP-v$CODE-tester-UNSIGNED.apk" tester-unsigned --assets android/app/src/main/assets --md out/APK_ANALYSIS.md
+          python3 tools/apk-audit.py out/app-qa.apk qa --assets android/app/src/main/assets --mapping out/mapping-qa.txt --md out/APK_ANALYSIS.md
+          python3 tools/apk-audit.py "out/MHP-v$CODE-tester-UNSIGNED.apk" tester-unsigned --assets android/app/src/main/assets --mapping out/mapping-pilot.txt --md out/APK_ANALYSIS.md
       - uses: actions/upload-artifact@v4
         with:
           name: builds
@@ -403,6 +405,7 @@ jobs:
           cp art/builds/MHP-v$CODE-tester-UNSIGNED.apk "$R/internal/"
           cp art/builds/MHP-v$CODE-release-UNSIGNED.aab "$R/internal/"
           cp art/builds/MHP-v$CODE-mapping.txt "$R/internal/" || true
+          cp art/builds/mapping-pilot.txt "$R/internal/MHP-v$CODE-tester-mapping.txt" || true
           cp art/builds/APK_ANALYSIS.md "$R/"
           [ -f art/mobsf/MOBSF.md ] && cp art/mobsf/MOBSF.md art/mobsf/*.json "$R/internal/" || true
           printf '%s\n' "INTERNAL FILES — NOT FOR TESTERS, NOT FOR GOOGLE PLAY." "MHP-v$CODE-tester-UNSIGNED.apk: signed outside CI with the private tester key, then it becomes testers/MHP-v$CODE.apk." "MHP-v$CODE-release-UNSIGNED.aab: Google Play accepts only a bundle signed with the upload key (docs/release/SIGNING.md)." > "$R/internal/README.txt"
