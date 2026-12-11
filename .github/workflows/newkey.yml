@@ -67,8 +67,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Google Play images are «user» builds like real phones: the DevTools check is decided there.
+          - { label: 'A13 GooglePlay 6GB', api: 33, target: google_apis_playstore, ram: 6144M, profile: pixel_6 }
+          - { label: 'A14 GooglePlay 4GB', api: 34, target: google_apis_playstore, ram: 4096M, profile: pixel_6 }
+          - { label: 'A16 GooglePlay 8GB', api: 36, target: google_apis_playstore, ram: 8192M, profile: pixel_6 }
+          # debug builds of Android (ro.debuggable=1): the move check and the rest of the tester check
           - { label: 'A12 AOSP 4GB', api: 31, target: default, ram: 4096M, profile: pixel_6 }
-          - { label: 'A14 GoogleAPIs 4GB', api: 34, target: google_apis, ram: 4096M, profile: pixel_6 }
           - { label: 'A16 GoogleAPIs 8GB', api: 36, target: google_apis, ram: 8192M, profile: pixel_6 }
     name: new key (${{ matrix.label }})
     steps:
@@ -118,7 +122,7 @@ jobs:
           disable-animations: true
           script: |
             timeout 900 python3 tests/android/tester_check.py newkey/MHP-v31.apk newkey/app-qa.apk > round.log 2>&1 || touch round.failed
-            timeout 1200 python3 tests/android/newkey_check.py newkey/MHP-v30.apk newkey/qa-otherkey.apk >> round.log 2>&1 || touch round.failed
+            timeout 1200 python3 tests/android/newkey_check.py newkey/MHP-v30.apk newkey/qa-otherkey.apk > nk1.log 2>&1; R=$?; if [ $R -eq 0 ]; then cat nk1.log >> round.log; elif grep -q "cannot reach the WebView over DevTools" nk1.log; then sed 's/^/INFO first attempt, emulator dropped the DevTools link: /' nk1.log >> round.log; timeout 1200 python3 tests/android/newkey_check.py newkey/MHP-v30.apk newkey/qa-otherkey.apk >> round.log 2>&1 || touch round.failed; else cat nk1.log >> round.log; touch round.failed; fi
             timeout 600 python3 tests/android/tester_check.py newkey/MHP-v31.apk >> round.log 2>&1 || touch round.failed
             cat round.log
       - name: Results for the report

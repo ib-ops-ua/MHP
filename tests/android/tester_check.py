@@ -7,7 +7,11 @@ on the phone could see it:
   - it installs clean; Android reports no DEBUGGABLE flag and no permissions for it;
   - «run-as» is refused (the app's files cannot be read over adb);
   - after start no DevTools socket (webview_devtools_remote_<pid>) is open for its process;
-    control: the qa build opens one, so the check really sees sockets;
+    control: the qa build opens one, so the check really sees sockets. This is decided only on
+    images that are «user» builds of Android like real phones (Google Play images): on debug
+    builds of Android (ro.debuggable=1: AOSP and Google APIs images, Redroid) WebView opens
+    DevTools for EVERY app whatever the app says (new-key round 48745262981), so there the check
+    is NOT RUN with the socket printed as INFO;
   - the first screen is drawn by the WebView (UI Automator sees the intro text), screenshot;
   - no crash or ANR of the app in the log;
   - Play Protect on Google Play images: adb installs are verified too (verifier_verify_adb_installs=1)
@@ -56,6 +60,8 @@ def start():
 
 def main():
     play = 'com.android.vending' in sh('adb shell pm list packages com.android.vending')
+    dbg_os = sh('adb shell getprop ro.debuggable') == '1'
+    rec('INFO', f"Android build: {sh('adb shell getprop ro.build.type')}, ro.debuggable={sh('adb shell getprop ro.debuggable')}, Google Play {'yes' if play else 'no'}")
     if play:
         sh('adb shell settings put global verifier_verify_adb_installs 1')
         sh('adb shell settings put global package_verifier_enable 1')
@@ -85,7 +91,11 @@ def main():
     p = pid()
     ok('the app is running after start', bool(p), p)
     sock = sockets(p)
-    ok('no WebView DevTools socket for the tester build', not sock, sock)
+    if dbg_os:
+        rec('INFO', f'DevTools sockets of the tester build on this debug build of Android: {len(sock)} (WebView opens them for every app when ro.debuggable=1)')
+        rec('NOT RUN', 'no DevTools socket for the tester build: decided on Google Play images (user builds), not on a debug build of Android')
+    else:
+        ok('no WebView DevTools socket for the tester build (user build of Android, like a real phone)', not sock, sock)
     text = ''
     for _ in range(3):
         sh('adb shell uiautomator dump /sdcard/ui.xml', 60)
