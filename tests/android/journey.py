@@ -507,10 +507,10 @@ def main():
     time.sleep(0.8)
     n = W.js("document.querySelectorAll('#stage .ux-list .panel').length") or 0
     check('encyclopedia tab opens with entries', n > 0, n)
-    W.js("(()=>{const i=document.getElementById('glossSearch');i.value='perfidy';i.dispatchEvent(new Event('input',{bubbles:true}))})()")
-    time.sleep(0.8)
     W.js("document.querySelector('[data-ux-tab=\"2\"]')?.click()"); time.sleep(0.5)
     W.js("document.querySelector('[data-act=lawSet][data-set=glossary]')?.click()"); time.sleep(0.5)
+    W.js("(()=>{const i=document.getElementById('glossSearch');i.value=document.documentElement.lang==='en'?'perfidy':'віроломств';i.dispatchEvent(new Event('input',{bubbles:true}))})()")
+    time.sleep(0.8)
     hit = W.js("(document.querySelector('#stage .ux-list')||{}).innerText||''") or ''
     check('encyclopedia search finds perfidy in the MoD glossary', 'Віроломство' in hit or 'Perfidy' in hit, hit[:120])
     W.js("(()=>{const i=document.getElementById('glossSearch');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))})()")
@@ -617,10 +617,10 @@ def main():
         back()
     W.js("(()=>{const i=document.getElementById('libSearch');if(!i)return;i.value='комбатант';i.dispatchEvent(new Event('input',{bubbles:true}))})()")
     for _ in range(20):
-        if W.js("document.querySelectorAll('.lib-hit mark').length"):
+        if W.js("document.querySelectorAll('[data-act=libToEnc]').length"):
             break
         time.sleep(0.5)
-    check('search finds encyclopedia terms («комбатант»)', (W.js("document.querySelectorAll('.lib-hit mark').length") or 0) >= 1)
+    check('search points to the encyclopedia («комбатант», «Також в Енциклопедії»)', (W.js("document.querySelectorAll('[data-act=libToEnc]').length") or 0) >= 1)
     W.js("(()=>{const i=document.getElementById('libSearch');if(!i)return;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))})()")
     time.sleep(0.8)
     section('Back leaves the app')

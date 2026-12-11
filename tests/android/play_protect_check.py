@@ -1,6 +1,6 @@
 """Google Play Protect on a Google Play emulator image (security audit 11.12.2026, P1-07).
 
-    python3 tests/android/play_protect_check.py <tester v31.apk> <old v30.apk>
+    python3 tests/android/play_protect_check.py <new tester.apk> <old v30.apk>
 
 Google Play images are «user» builds of Android with real Play services. With adb installs
 verified too (verifier_verify_adb_installs=1), Play Protect checks every install the way it checks
@@ -11,7 +11,7 @@ Automator watches the screen:
   - a «send the app for a security scan?» prompt is answered «Don't send»: the APK is not sent to
     Google without the owner's permission (recorded as INFO);
   - the verifier's verdict is read from the log («verification result id=N, result=ALLOW/REJECT»).
-Result: v31 must install with no warning (FAIL otherwise). v30 is the reference: what the tester saw.
+Result: the new tester build must install with no warning (FAIL otherwise). v30 is the reference: what the tester saw.
 An emulator without a Google account is not a real phone; the real-phone check is in PLAY_PROTECT_REPORT.md.
 """
 import os, re, subprocess, sys, time
@@ -96,9 +96,9 @@ def main():
     sh('adb shell settings put global package_verifier_enable 1')
     sh('adb shell settings put global package_verifier_user_consent 1')
     time.sleep(20)  # let Play services settle after boot
-    w31, i31, v31 = try_install(NEW, 'v31')
+    w31, i31, v31 = try_install(NEW, 'new-tester')
     rec('PASS' if (not w31 and i31 and 'REJECT' not in v31) else 'FAIL',
-        'v31 (new private key, tester build) installs with no Play Protect warning', w31 or v31)
+        'the new tester build (private key) installs with no Play Protect warning', w31 or v31)
     w30, i30, v30 = try_install(OLD, 'v30')
     rec('INFO', f'reference v30 (old public key, QA build): ' + (f'Play Protect WARNED: {w30}' if w30 else f'no dialog; installed {i30}; verdicts {v30}'))
     sh(f'adb uninstall {PKG}')

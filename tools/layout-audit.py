@@ -42,7 +42,7 @@ METRICS = r"""() => {
   const scan = (doc) => { const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT); const rg = doc.createRange();
     while (w.nextNode()) { const n = w.currentNode, t = n.textContent; const el = n.parentElement; if (!el || !el.getClientRects().length) continue;
       const cs = doc.defaultView.getComputedStyle(el); if (cs.visibility === 'hidden' || cs.hyphens === 'auto' || cs.webkitHyphens === 'auto') continue; // proper hyphenation (with a hyphen) is wanted in the justified texts
-      for (const m of t.matchAll(/[A-Za-zА-Яа-яІіЇїЄєҐґ’']{4,}/g)) { rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+      for (const m of t.matchAll(/[A-Za-zА-Яа-яІіЇїЄєҐґ’']{4,}/g)) { if (t[m.index - 1] === '\u00ad' || t[m.index + m[0].length] === '\u00ad') continue; /* a break at a soft hyphen shows a hyphen: wanted */ rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
         const rs = [...rg.getClientRects()].filter(r => r.width > 0.5); if (rs.length > 1 && Math.abs(rs[0].top - rs[rs.length-1].top) > 2) broken.push(m[0]); } } };
   try { scan(document); for (const f of document.querySelectorAll('iframe')) { try { f.contentDocument && scan(f.contentDocument); } catch (e) {} } } catch (e) {}
   out.broken = [...new Set(broken)].slice(0, 8);
