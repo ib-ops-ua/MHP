@@ -103,10 +103,10 @@ jobs:
       - name: Android — qa APK for the emulators, tester APK and Play bundle (both unsigned), lint
         working-directory: android
         run: |
-          gradle3 --no-daemon lintDebug assembleQa assembleTester bundleQa bundleRelease
-          ls -la app/build/outputs/apk/qa app/build/outputs/apk/tester app/build/outputs/bundle/qa app/build/outputs/bundle/release
+          gradle3 --no-daemon lintDebug assembleQa assemblePilot bundleQa bundleRelease
+          ls -la app/build/outputs/apk/qa app/build/outputs/apk/pilot app/build/outputs/bundle/qa app/build/outputs/bundle/release
           cp app/build/outputs/apk/qa/app-qa.apk ../out/app-qa.apk
-          cp app/build/outputs/apk/tester/app-tester-unsigned.apk "../out/MHP-v$CODE-tester-UNSIGNED.apk"
+          cp app/build/outputs/apk/pilot/app-pilot-unsigned.apk "../out/MHP-v$CODE-tester-UNSIGNED.apk"
           cp app/build/outputs/bundle/qa/*.aab ../out/app-qa.aab
           cp app/build/outputs/bundle/release/*.aab "../out/MHP-v$CODE-release-UNSIGNED.aab"
           cp app/build/outputs/mapping/release/mapping.txt "../out/MHP-v$CODE-mapping.txt" || true
