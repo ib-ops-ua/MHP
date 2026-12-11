@@ -74,8 +74,13 @@ def main():
     sh(f'adb shell am start -W -n {PKG}/.MainActivity', 120)
     time.sleep(6)
     ok('the updated app is running', bool(sh(f'adb shell pidof {PKG}')))
-    sh('adb shell uiautomator dump /sdcard/u.xml', 60)
-    text = ' '.join(re.findall(r'(?:text|content-desc)="([^"]+)"', sh('adb shell cat /sdcard/u.xml')))
+    text = ''
+    for _ in range(5):  # UI Automator can answer empty right after a cold start (new-key round 48776497286)
+        sh('adb shell uiautomator dump /sdcard/u.xml', 60)
+        text = ' '.join(re.findall(r'(?:text|content-desc)="([^"]+)"', sh('adb shell cat /sdcard/u.xml')))
+        if any(w in text for w in ('Знайомство', 'How the game', 'МГП', 'Далі')):
+            break
+        time.sleep(3)
     ok('the updated app draws its screen', any(w in text for w in ('Знайомство', 'How the game', 'МГП', 'Далі')), text[:200])
 
 
