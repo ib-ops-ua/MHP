@@ -169,7 +169,8 @@ def look(pg, tag):
 
 
 def compare(tag, before, after, txt, menu, xp):
-    changed = {k: (before[k], after.get(k)) for k in before if k != 'visits' and not k.startswith('_wowProgress') and after.get(k) != before[k]}
+    game = ('wowMatchReservationsV1', 'wowPackedMatchesV1', 'wowGameAwardsV1')  # chess and durak, removed in build 32
+    changed = {k: (before[k], after.get(k)) for k in before if k != 'visits' and not k.startswith('_wowProgress') and k.split('.')[0] not in game and after.get(k) != before[k]}
     check(f'{tag}: every stored field kept ({len(before)} fields)', not changed, changed)
     plain = re.sub(r'[\s  ]', '', txt)
     check(f'{tag}: the screen shows the call sign and XP {xp}', 'Ланцюг' in txt and str(xp) in plain, txt[:160])

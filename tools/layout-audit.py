@@ -83,15 +83,12 @@ def flows(pg):
     c('#stage [data-case-start]'); yield 'case', None
     nav('library'); yield 'library', None
     pg.evaluate("scrollTo(0, 900)"); T(); yield 'library-scrolled', None
-    pg.evaluate("scrollTo(0,0)"); c('#stage [data-nav="glossary"]'); yield 'glossary', None
+    pg.evaluate("scrollTo(0,0)"); nav('glossary'); yield 'glossary', None
     c('[data-ux-tab="2"]'); yield 'glossary-ua', None
     nav('library'); c('[data-act=lawRead][data-doc="164"]'); pg.wait_for_selector('.law-toc', timeout=8000); yield 'reader-toc', None
     c('.law-ch[data-ch="2"]'); yield 'reader-chapter', None
     pg.click('#rankBtn'); T(); close(); yield 'career', None
     nav('home'); c('[data-nav="trials"]'); yield 'trials', None
-    nav('arcade'); yield 'arcade', None
-    c('[data-act=launchChess]'); T(1500); yield 'chess', None
-    nav('arcade'); c('[data-act=launchDurak]'); T(1500); yield 'durak', None
     nav('home'); c('[data-nav="settings"]'); yield 'settings', None
 res = {}
 with sync_playwright() as p:

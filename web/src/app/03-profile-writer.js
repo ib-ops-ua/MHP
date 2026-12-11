@@ -13,12 +13,6 @@
     }
     function save(p) {
       if (!check(p)) return { ok: false, reason: 'stale-profile' };
-      // Match fields belong exclusively to ledger transactions, not ordinary UI saves.
-      const verified = store.load().progress;
-      for (const k of ['wowMatchReservationsV1', 'wowPackedMatchesV1', 'wowGameAwardsV1']) {
-        if (JSON.stringify(p[k]) !== JSON.stringify(verified[k]))
-          return { ok: false, reason: 'stale-match-fields' };
-      }
       const r = store.save(p, { expectedRevision: revision });
       if (r.ok) revision = store.load().revision;
       return r;

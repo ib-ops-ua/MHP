@@ -304,6 +304,21 @@
             )
             .join('')}</div></div>`,
       )
-      .join('')}</section>${gameAwardsSection()}`;
+      .join('')}</section>`;
   }
 
+  /** Announces learning awards earned by the last write (game awards were removed 11.12.2026). */
+  function earnedAwardIds(p) {
+    return new Set(wowAwardCatalog(p).filter(x => x.earned).map(x => x.id));
+  }
+  function announceNewAwards(before, p = P) {
+    if (S.teacher) return;
+    const fresh = wowAwardCatalog(p).filter(x => x.earned && !before.has(x.id));
+    if (fresh.length)
+      setToast(
+        (S.lang === 'uk' ? '🏅 Нова нагорода: ' : '🏅 New award: ') +
+          fresh.map(x => (S.lang === 'uk' ? x.uk : x.en)).join(', '),
+        4500,
+        'award',
+      );
+  }

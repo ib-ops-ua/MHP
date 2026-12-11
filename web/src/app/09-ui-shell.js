@@ -113,7 +113,7 @@
     }
     updateClock();
   }
-  const icons = { home: '🏠', learn: '📘', practice: '🎯', career: '🏅', arcade: '🎮' };
+  const icons = { home: '🏠', learn: '📘', practice: '🎯', career: '🏅', glossary: '📖' };
   function awarded() {
     return wowDisplayAwards().filter(a => a.earned).length;
   }
@@ -141,7 +141,7 @@
         .join('')}</div>`;
     if (S.levelOpen)
       bar += `<div class="header-menu" style="right:132px;min-width:220px">${[1, 2, 3, 4].map(i => `<button data-level="${i}" aria-selected="${i === S.level}">${['I', 'II', 'III', 'IV'][i - 1]} · ${esc(levels[S.lang][i - 1])}</button>`).join('')}</div>`;
-    if (!['intro','home','learn','map','practice','library','arcade'].includes(S.screen))
+    if (!['intro','home','learn','map','practice','library','glossary'].includes(S.screen))
       bar += `<div class="secondary-bar"><button class="back" data-act="back">← ${esc(t('back'))}</button><div class="tit">${esc(heading())}</div></div>`;
     return bar + teacherBadge();
   }
@@ -154,9 +154,6 @@
         module: mod().title[S.lang],
         theory: t('study'),
         gameMenu: t('trainer'),
-        arcade: t('arcade'),
-        chess: t('chess'),
-        durak: t('durak'),
         play:
           {
             quiz: t('quiz'),
@@ -171,7 +168,7 @@
         trials: t('trials'),
         career: t('career'),
         settings: t('settings'),
-        glossary: t('terms'),
+        glossary: t('encyclopedia'),
         library: wowCaseText('Електронна бібліотека', 'Digital library'),
         daily: t('missions'),
         casePractice: wowCaseText('Практикум МГП', 'IHL scenario practice'),
@@ -179,16 +176,18 @@
     );
   }
   function bottomNav() {
-    // No tab bar during onboarding, games and while answering: one task on screen at a time.
-    if (['intro', 'chess', 'durak', 'play'].includes(S.screen)) return '';
+    // No tab bar during onboarding and while answering: one task on screen at a time.
+    if (['intro', 'play'].includes(S.screen)) return '';
     const uk = S.lang === 'uk';
     const items = [
       ['home', uk ? 'Головна' : 'Home', ['home']],
       ['learn', uk ? 'Навчання' : 'Learn', ['learn', 'map', 'module', 'theory', 'gameMenu', 'result', 'trials']],
       ['practice', uk ? 'Практика' : 'Practice', ['practice', 'daily', 'casePractice']],
       // Owner decision (09.12.2026): the library takes the Progress tab; progress opens from the rank badge.
-      ['library', uk ? 'Бібліотека' : 'Library', ['library', 'glossary']],
-      ['arcade', uk ? 'Ігри' : 'Games', ['arcade']],
+      ['library', uk ? 'Бібліотека' : 'Library', ['library']],
+      // Owner decision (11.12.2026): chess and durak removed; the encyclopedia takes their tab and
+      // is separate from the library (documents only).
+      ['glossary', uk ? 'Енциклопедія' : 'Encyclopedia', ['glossary']],
     ];
     return items
       .map(([id, label, screens]) => {
@@ -197,7 +196,7 @@
         const a = S.session,
           resultTab = a?.isDaily || a?.isReview ? 'practice' : 'learn';
         const active = S.screen === 'result' ? id === resultTab : screens.includes(S.screen);
-        return `<button class="tab ${active ? 'active' : ''}" data-nav="${id}" ${active ? 'aria-current="page"' : ''}><span class="sym" aria-hidden="true">${uxImg(({home:'nav_home',learn:'nav_learn',practice:'nav_practice',library:'rules',arcade:'nav_games'})[id],'ux-nav-icon')}</span><span>${esc(label)}</span></button>`;
+        return `<button class="tab ${active ? 'active' : ''}" data-nav="${id}" ${active ? 'aria-current="page"' : ''}><span class="sym" aria-hidden="true">${uxImg(({home:'nav_home',learn:'nav_learn',practice:'nav_practice',library:'rules',glossary:'glossary'})[id],'ux-nav-icon')}</span><span>${esc(label)}</span></button>`;
       })
       .join('');
   }
@@ -205,14 +204,6 @@
   function setScreen(screen, opt = {}) {
     if (screen === 'map') screen = 'learn'; // the learning path replaced the separate map
     const changed = screen !== S.screen;
-    if (changed && S.screen === 'durak') {
-      // Leaving a running durak game after its first bout counts as a loss, like "New game" does.
-      try {
-        document.querySelector('#stage iframe')?.contentWindow?.wowLeaveGame?.();
-      } catch (e) {
-        reportError(e, 'durak.leave');
-      }
-    }
     if (screen !== 'casePractice') wowCaseActive = null;
     if (screen !== 'library') S.lawDoc = null;
     clearTimeout(S.timer);
@@ -226,7 +217,7 @@
     if (!S.teacher && !opt.skipSave) {
       if (screen === 'module' || screen === 'theory') P.last = { screen, mod: S.mod };
       if (['gameMenu', 'play'].includes(screen)) P.last = { screen: 'gameMenu', mod: S.mod };
-      if (save()) wowMatchLedger.retry();
+      save();
     }
     render();
     if (changed && screen === 'result' && S.session?.result?.passed && !S.session.isReview) celebrate();
@@ -297,10 +288,6 @@
       render();
       return true;
     }
-    if (S.screen === 'chess' || S.screen === 'durak') {
-      setScreen('arcade');
-      return true;
-    }
     if (S.screen === 'play' && S.session) {
       const a = S.session;
       confirmExit(
@@ -332,9 +319,8 @@
       trials: 'learn',
       career: 'home',
       settings: 'home',
-      glossary: 'library', // reference material lives in the library tab (owner decision, 09.12.2026)
+      glossary: 'home', // its own bottom tab since 11.12.2026
       daily: 'practice',
-      arcade: 'home',
     };
     setScreen(parent[S.screen] || 'home');
     return true;
@@ -353,7 +339,7 @@
       if (el.hasAttribute(attr)) return `[${attr}="${CSS.escape(el.getAttribute(attr))}"]`;
     return el.id ? '#' + CSS.escape(el.id) : null;
   }
-  const UX_ART = {"font":"@@WOW:datauri:image/png:assets/r2/e0551fca5a.png@@","hint":"@@WOW:datauri:image/png:assets/r2/77eb5a3aa3.png@@","sound":"@@WOW:datauri:image/png:assets/r2/fa9dcb0203.png@@","game_new":"@@WOW:datauri:image/png:assets/r2/0fa8461779.png@@","result_success":"@@WOW:datauri:image/png:assets/r2/688aa62612.png@@","game_view":"@@WOW:datauri:image/png:assets/r2/158f5d297c.png@@","result_retry":"@@WOW:datauri:image/png:assets/r2/0e0192b456.png@@","game_pass":"@@WOW:datauri:image/png:assets/r2/a3624ac08f.png@@","review":"@@WOW:datauri:image/png:assets/r2/0e0192b456.png@@","matching":"@@WOW:datauri:image/png:assets/r2/6b604fffb6.png@@","crossword":"@@WOW:datauri:image/png:assets/r2/1b0f073632.png@@","play":"@@WOW:datauri:image/png:assets/r2/53541e43d3.png@@","shuffle":"@@WOW:datauri:image/png:assets/r2/af13f6308f.png@@","game_resign":"@@WOW:datauri:image/png:assets/r2/8418c4860d.png@@","next":"@@WOW:datauri:image/png:assets/r2/c13a7f4ee4.png@@","teacher":"@@WOW:datauri:image/png:assets/r2/497947b8f4.png@@","info":"@@WOW:datauri:image/png:assets/r2/eed5a353a2.png@@","settings":"@@WOW:datauri:image/png:assets/r2/ad5d0aa9a5.png@@","timer":"@@WOW:datauri:image/png:assets/r2/674011b311.png@@","help":"@@WOW:datauri:image/png:assets/r2/cb0d9706c8.png@@","control":"@@WOW:datauri:image/png:assets/r2/4a150483b1.png@@","level_2":"@@WOW:datauri:image/png:assets/r2/fe5875eb49.png@@","level_4":"@@WOW:datauri:image/png:assets/r2/7a12ecd670.png@@","nav_practice":"@@WOW:datauri:image/png:assets/r2/3145858ba5.png@@","cases":"@@WOW:datauri:image/png:assets/r2/9a13df65e7.png@@","brand":"@@WOW:datauri:image/png:assets/r2/403e0a4b4d.png@@","language_uk":"@@WOW:datauri:image/png:assets/r2/a5a686dc52.png@@","nav_home":"@@WOW:datauri:image/png:assets/r2/7a1c23416b.png@@","contrast":"@@WOW:datauri:image/png:assets/r2/5cd6b2ee66.png@@","dropdown":"@@WOW:datauri:image/png:assets/r2/c5b54877bd.png@@","exam":"@@WOW:datauri:image/png:assets/r2/688aa62612.png@@","level_3":"@@WOW:datauri:image/png:assets/r2/476e996b6a.png@@","words":"@@WOW:datauri:image/png:assets/r2/6539088deb.png@@","nav_progress":"@@WOW:datauri:image/png:assets/r2/004bd624f0.png@@","chess":"@@WOW:datauri:image/png:assets/r2/c84d60525b.png@@","incorrect":"@@WOW:datauri:image/png:assets/r2/4979a2484a.png@@","search":"@@WOW:datauri:image/png:assets/r2/59c5680887.png@@","glossary":"@@WOW:datauri:image/png:assets/r2/799fe7e87b.png@@","cards":"@@WOW:datauri:image/png:assets/r2/0c21611def.png@@","nav_games":"@@WOW:datauri:image/png:assets/r2/c3d0e9151b.png@@","game_log":"@@WOW:datauri:image/png:assets/r2/da2462f738.png@@","quiz":"@@WOW:datauri:image/png:assets/r2/719dcd8963.png@@","tf":"@@WOW:datauri:image/png:assets/r2/392f55352a.png@@","exit":"@@WOW:datauri:image/png:assets/r2/502ae68bf9.png@@","theory":"@@WOW:datauri:image/png:assets/r2/799fe7e87b.png@@","streak":"@@WOW:datauri:image/png:assets/r2/641cf1ca20.png@@","game_menu":"@@WOW:datauri:image/png:assets/r2/1b0f073632.png@@","delete_letter":"@@WOW:datauri:image/png:assets/r2/6999def039.png@@","skip":"@@WOW:datauri:image/png:assets/r2/a3624ac08f.png@@","daily":"@@WOW:datauri:image/png:assets/r2/c9fc7896ca.png@@","back":"@@WOW:datauri:image/png:assets/r2/bc166672c9.png@@","complete":"@@WOW:datauri:image/png:assets/r2/00d8ff542e.png@@","game_undo":"@@WOW:datauri:image/png:assets/r2/052cc4f3c8.png@@","xp":"@@WOW:datauri:image/png:assets/r2/2b3f5b1343.png@@","language_en":"@@WOW:datauri:image/png:assets/r2/e6a7df10ab.png@@","pause":"@@WOW:datauri:image/png:assets/r2/730edccbc1.png@@","train":"@@WOW:datauri:image/png:assets/r2/445bfccd96.png@@","locked":"@@WOW:datauri:image/png:assets/r2/7c502e15c8.png@@","rules":"@@WOW:datauri:image/png:assets/r2/da2462f738.png@@","reduce":"@@WOW:datauri:image/png:assets/r2/2514fd44b3.png@@","nav_learn":"@@WOW:datauri:image/png:assets/r2/799fe7e87b.png@@","level_1":"@@WOW:datauri:image/png:assets/r2/e1a6165dd9.png@@","game_pieces":"@@WOW:datauri:image/png:assets/r2/c84d60525b.png@@","game_take":"@@WOW:datauri:image/png:assets/r2/73f4cd7e5c.png@@","rank_01_soldat":"@@WOW:datauri:image/png:assets/r2/5319045a7a.png@@","rank_02_senior_soldat":"@@WOW:datauri:image/png:assets/r2/c2f8f45310.png@@","rank_03_junior_sergeant":"@@WOW:datauri:image/png:assets/r2/d3a375d7b5.png@@","rank_04_sergeant":"@@WOW:datauri:image/png:assets/r2/c31a816e4e.png@@","rank_05_senior_sergeant":"@@WOW:datauri:image/png:assets/r2/c8d3d190a9.png@@","rank_06_chief_sergeant":"@@WOW:datauri:image/png:assets/r2/28ad428c73.png@@","rank_07_staff_sergeant":"@@WOW:datauri:image/png:assets/r2/039a65cf44.png@@","rank_08_master_sergeant":"@@WOW:datauri:image/png:assets/r2/f1a366c195.png@@","rank_09_senior_master_sergeant":"@@WOW:datauri:image/png:assets/r2/0dc6c27de2.png@@","rank_10_chief_master_sergeant":"@@WOW:datauri:image/png:assets/r2/224831f97b.png@@","rank_11_junior_lieutenant":"@@WOW:datauri:image/png:assets/r2/8bc379b2e6.png@@","rank_12_lieutenant":"@@WOW:datauri:image/png:assets/r2/2d7e69ce8f.png@@","rank_13_senior_lieutenant":"@@WOW:datauri:image/png:assets/r2/79e9befc71.png@@","rank_14_captain":"@@WOW:datauri:image/png:assets/r2/b221ec3421.png@@","rank_15_major":"@@WOW:datauri:image/png:assets/r2/45a26d610d.png@@","award_chessClean":"@@WOW:datauri:image/png:assets/r2/62eff97f8d.png@@","award_chessFirst":"@@WOW:datauri:image/png:assets/r2/5cf596a111.png@@","award_chessL1":"@@WOW:datauri:image/png:assets/r2/2e78d84b29.png@@","award_chessL2":"@@WOW:datauri:image/png:assets/r2/69b70e05c2.png@@","award_chessL3":"@@WOW:datauri:image/png:assets/r2/aabc028896.png@@","award_chessL4":"@@WOW:datauri:image/png:assets/r2/5a699dda8c.png@@","award_chessStreak":"@@WOW:datauri:image/png:assets/r2/5822e1efe0.png@@","award_civilian":"@@WOW:datauri:image/png:assets/r2/4cafee2942.png@@","award_complete":"@@WOW:datauri:image/png:assets/r2/7acf014512.png@@","award_controls12":"@@WOW:datauri:image/png:assets/r2/25f31223ce.png@@","award_controls20":"@@WOW:datauri:image/png:assets/r2/0884ca5d6d.png@@","award_controls32":"@@WOW:datauri:image/png:assets/r2/e74e99a695.png@@","award_controls4":"@@WOW:datauri:image/png:assets/r2/4585c99257.png@@","award_durakAll":"@@WOW:datauri:image/png:assets/r2/9239c9afd0.png@@","award_durakClean":"@@WOW:datauri:image/png:assets/r2/9925c5527e.png@@","award_durakFirst":"@@WOW:datauri:image/png:assets/r2/36698afc72.png@@","award_durakHard":"@@WOW:datauri:image/png:assets/r2/599f074bb9.png@@","award_durakStreak":"@@WOW:datauri:image/png:assets/r2/a5e83b9ba6.png@@","award_durakTrio":"@@WOW:datauri:image/png:assets/r2/a7d2f7f999.png@@","award_exam1":"@@WOW:datauri:image/png:assets/r2/6808092db7.png@@","award_exam2":"@@WOW:datauri:image/png:assets/r2/d1aae29b0f.png@@","award_exam3":"@@WOW:datauri:image/png:assets/r2/062c9feb80.png@@","award_exam4":"@@WOW:datauri:image/png:assets/r2/73a10b0d62.png@@","award_first":"@@WOW:datauri:image/png:assets/r2/d87d4942c0.png@@","award_level1":"@@WOW:datauri:image/png:assets/r2/b0642c92ad.png@@","award_level2":"@@WOW:datauri:image/png:assets/r2/6ae80bd0f7.png@@","award_level3":"@@WOW:datauri:image/png:assets/r2/99a5a9a347.png@@","award_level4":"@@WOW:datauri:image/png:assets/r2/2fb9506801.png@@","award_master":"@@WOW:datauri:image/png:assets/r2/b3e52ac242.png@@","award_modules12":"@@WOW:datauri:image/png:assets/r2/5a0dac10db.png@@","award_practice120":"@@WOW:datauri:image/png:assets/r2/e566a08506.png@@","award_practice25":"@@WOW:datauri:image/png:assets/r2/75a1dbc939.png@@","award_practice5":"@@WOW:datauri:image/png:assets/r2/3e37d6b7ec.png@@","award_practice60":"@@WOW:datauri:image/png:assets/r2/a1ddfbe5e5.png@@","award_scholar":"@@WOW:datauri:image/png:assets/r2/7e614e8381.png@@","award_variety":"@@WOW:datauri:image/png:assets/r2/0d746dfbaf.png@@","award_xp5k":"@@WOW:datauri:image/png:assets/r2/5517f66706.png@@","module_01":"@@WOW:datauri:image/jpeg:assets/r2/0324d090fd.jpg@@","module_02":"@@WOW:datauri:image/jpeg:assets/r2/4e206fb79d.jpg@@","module_03":"@@WOW:datauri:image/jpeg:assets/r2/3786f2a413.jpg@@","module_04":"@@WOW:datauri:image/jpeg:assets/r2/59ce28af69.jpg@@","module_05":"@@WOW:datauri:image/jpeg:assets/r2/f6efead44f.jpg@@","module_06":"@@WOW:datauri:image/jpeg:assets/r2/b5ec93fd25.jpg@@","module_07":"@@WOW:datauri:image/jpeg:assets/r2/44f4cb13d8.jpg@@","module_08":"@@WOW:datauri:image/jpeg:assets/r2/ef15f00822.jpg@@","game_chess_cover":"@@WOW:datauri:image/jpeg:assets/r2/2bc5383d55.jpg@@","game_durak_cover":"@@WOW:datauri:image/jpeg:assets/r2/becd6d5575.jpg@@","home_hero":"@@WOW:datauri:image/jpeg:assets/r2/3786f2a413.jpg@@"};
+  const UX_ART = {"font":"@@WOW:datauri:image/png:assets/r2/e0551fca5a.png@@","hint":"@@WOW:datauri:image/png:assets/r2/77eb5a3aa3.png@@","sound":"@@WOW:datauri:image/png:assets/r2/fa9dcb0203.png@@","result_success":"@@WOW:datauri:image/png:assets/r2/688aa62612.png@@","result_retry":"@@WOW:datauri:image/png:assets/r2/0e0192b456.png@@","review":"@@WOW:datauri:image/png:assets/r2/0e0192b456.png@@","matching":"@@WOW:datauri:image/png:assets/r2/6b604fffb6.png@@","crossword":"@@WOW:datauri:image/png:assets/r2/1b0f073632.png@@","play":"@@WOW:datauri:image/png:assets/r2/53541e43d3.png@@","shuffle":"@@WOW:datauri:image/png:assets/r2/af13f6308f.png@@","next":"@@WOW:datauri:image/png:assets/r2/c13a7f4ee4.png@@","teacher":"@@WOW:datauri:image/png:assets/r2/497947b8f4.png@@","info":"@@WOW:datauri:image/png:assets/r2/eed5a353a2.png@@","settings":"@@WOW:datauri:image/png:assets/r2/ad5d0aa9a5.png@@","timer":"@@WOW:datauri:image/png:assets/r2/674011b311.png@@","help":"@@WOW:datauri:image/png:assets/r2/cb0d9706c8.png@@","control":"@@WOW:datauri:image/png:assets/r2/4a150483b1.png@@","level_2":"@@WOW:datauri:image/png:assets/r2/fe5875eb49.png@@","level_4":"@@WOW:datauri:image/png:assets/r2/7a12ecd670.png@@","nav_practice":"@@WOW:datauri:image/png:assets/r2/3145858ba5.png@@","cases":"@@WOW:datauri:image/png:assets/r2/9a13df65e7.png@@","brand":"@@WOW:datauri:image/png:assets/r2/403e0a4b4d.png@@","language_uk":"@@WOW:datauri:image/png:assets/r2/a5a686dc52.png@@","nav_home":"@@WOW:datauri:image/png:assets/r2/7a1c23416b.png@@","contrast":"@@WOW:datauri:image/png:assets/r2/5cd6b2ee66.png@@","dropdown":"@@WOW:datauri:image/png:assets/r2/c5b54877bd.png@@","exam":"@@WOW:datauri:image/png:assets/r2/688aa62612.png@@","level_3":"@@WOW:datauri:image/png:assets/r2/476e996b6a.png@@","words":"@@WOW:datauri:image/png:assets/r2/6539088deb.png@@","nav_progress":"@@WOW:datauri:image/png:assets/r2/004bd624f0.png@@","incorrect":"@@WOW:datauri:image/png:assets/r2/4979a2484a.png@@","search":"@@WOW:datauri:image/png:assets/r2/59c5680887.png@@","glossary":"@@WOW:datauri:image/png:assets/r2/799fe7e87b.png@@","quiz":"@@WOW:datauri:image/png:assets/r2/719dcd8963.png@@","tf":"@@WOW:datauri:image/png:assets/r2/392f55352a.png@@","exit":"@@WOW:datauri:image/png:assets/r2/502ae68bf9.png@@","theory":"@@WOW:datauri:image/png:assets/r2/799fe7e87b.png@@","streak":"@@WOW:datauri:image/png:assets/r2/641cf1ca20.png@@","delete_letter":"@@WOW:datauri:image/png:assets/r2/6999def039.png@@","skip":"@@WOW:datauri:image/png:assets/r2/a3624ac08f.png@@","daily":"@@WOW:datauri:image/png:assets/r2/c9fc7896ca.png@@","back":"@@WOW:datauri:image/png:assets/r2/bc166672c9.png@@","complete":"@@WOW:datauri:image/png:assets/r2/00d8ff542e.png@@","xp":"@@WOW:datauri:image/png:assets/r2/2b3f5b1343.png@@","language_en":"@@WOW:datauri:image/png:assets/r2/e6a7df10ab.png@@","pause":"@@WOW:datauri:image/png:assets/r2/730edccbc1.png@@","train":"@@WOW:datauri:image/png:assets/r2/445bfccd96.png@@","locked":"@@WOW:datauri:image/png:assets/r2/7c502e15c8.png@@","rules":"@@WOW:datauri:image/png:assets/r2/da2462f738.png@@","reduce":"@@WOW:datauri:image/png:assets/r2/2514fd44b3.png@@","nav_learn":"@@WOW:datauri:image/png:assets/r2/799fe7e87b.png@@","level_1":"@@WOW:datauri:image/png:assets/r2/e1a6165dd9.png@@","rank_01_soldat":"@@WOW:datauri:image/png:assets/r2/5319045a7a.png@@","rank_02_senior_soldat":"@@WOW:datauri:image/png:assets/r2/c2f8f45310.png@@","rank_03_junior_sergeant":"@@WOW:datauri:image/png:assets/r2/d3a375d7b5.png@@","rank_04_sergeant":"@@WOW:datauri:image/png:assets/r2/c31a816e4e.png@@","rank_05_senior_sergeant":"@@WOW:datauri:image/png:assets/r2/c8d3d190a9.png@@","rank_06_chief_sergeant":"@@WOW:datauri:image/png:assets/r2/28ad428c73.png@@","rank_07_staff_sergeant":"@@WOW:datauri:image/png:assets/r2/039a65cf44.png@@","rank_08_master_sergeant":"@@WOW:datauri:image/png:assets/r2/f1a366c195.png@@","rank_09_senior_master_sergeant":"@@WOW:datauri:image/png:assets/r2/0dc6c27de2.png@@","rank_10_chief_master_sergeant":"@@WOW:datauri:image/png:assets/r2/224831f97b.png@@","rank_11_junior_lieutenant":"@@WOW:datauri:image/png:assets/r2/8bc379b2e6.png@@","rank_12_lieutenant":"@@WOW:datauri:image/png:assets/r2/2d7e69ce8f.png@@","rank_13_senior_lieutenant":"@@WOW:datauri:image/png:assets/r2/79e9befc71.png@@","rank_14_captain":"@@WOW:datauri:image/png:assets/r2/b221ec3421.png@@","rank_15_major":"@@WOW:datauri:image/png:assets/r2/45a26d610d.png@@","award_chessClean":"@@WOW:datauri:image/png:assets/r2/62eff97f8d.png@@","award_chessFirst":"@@WOW:datauri:image/png:assets/r2/5cf596a111.png@@","award_chessL1":"@@WOW:datauri:image/png:assets/r2/2e78d84b29.png@@","award_chessL2":"@@WOW:datauri:image/png:assets/r2/69b70e05c2.png@@","award_chessL3":"@@WOW:datauri:image/png:assets/r2/aabc028896.png@@","award_chessL4":"@@WOW:datauri:image/png:assets/r2/5a699dda8c.png@@","award_chessStreak":"@@WOW:datauri:image/png:assets/r2/5822e1efe0.png@@","award_civilian":"@@WOW:datauri:image/png:assets/r2/4cafee2942.png@@","award_complete":"@@WOW:datauri:image/png:assets/r2/7acf014512.png@@","award_controls12":"@@WOW:datauri:image/png:assets/r2/25f31223ce.png@@","award_controls20":"@@WOW:datauri:image/png:assets/r2/0884ca5d6d.png@@","award_controls32":"@@WOW:datauri:image/png:assets/r2/e74e99a695.png@@","award_controls4":"@@WOW:datauri:image/png:assets/r2/4585c99257.png@@","award_durakAll":"@@WOW:datauri:image/png:assets/r2/9239c9afd0.png@@","award_durakClean":"@@WOW:datauri:image/png:assets/r2/9925c5527e.png@@","award_durakFirst":"@@WOW:datauri:image/png:assets/r2/36698afc72.png@@","award_durakHard":"@@WOW:datauri:image/png:assets/r2/599f074bb9.png@@","award_durakStreak":"@@WOW:datauri:image/png:assets/r2/a5e83b9ba6.png@@","award_durakTrio":"@@WOW:datauri:image/png:assets/r2/a7d2f7f999.png@@","award_exam1":"@@WOW:datauri:image/png:assets/r2/6808092db7.png@@","award_exam2":"@@WOW:datauri:image/png:assets/r2/d1aae29b0f.png@@","award_exam3":"@@WOW:datauri:image/png:assets/r2/062c9feb80.png@@","award_exam4":"@@WOW:datauri:image/png:assets/r2/73a10b0d62.png@@","award_first":"@@WOW:datauri:image/png:assets/r2/d87d4942c0.png@@","award_level1":"@@WOW:datauri:image/png:assets/r2/b0642c92ad.png@@","award_level2":"@@WOW:datauri:image/png:assets/r2/6ae80bd0f7.png@@","award_level3":"@@WOW:datauri:image/png:assets/r2/99a5a9a347.png@@","award_level4":"@@WOW:datauri:image/png:assets/r2/2fb9506801.png@@","award_master":"@@WOW:datauri:image/png:assets/r2/b3e52ac242.png@@","award_modules12":"@@WOW:datauri:image/png:assets/r2/5a0dac10db.png@@","award_practice120":"@@WOW:datauri:image/png:assets/r2/e566a08506.png@@","award_practice25":"@@WOW:datauri:image/png:assets/r2/75a1dbc939.png@@","award_practice5":"@@WOW:datauri:image/png:assets/r2/3e37d6b7ec.png@@","award_practice60":"@@WOW:datauri:image/png:assets/r2/a1ddfbe5e5.png@@","award_scholar":"@@WOW:datauri:image/png:assets/r2/7e614e8381.png@@","award_variety":"@@WOW:datauri:image/png:assets/r2/0d746dfbaf.png@@","award_xp5k":"@@WOW:datauri:image/png:assets/r2/5517f66706.png@@","module_01":"@@WOW:datauri:image/jpeg:assets/r2/0324d090fd.jpg@@","module_02":"@@WOW:datauri:image/jpeg:assets/r2/4e206fb79d.jpg@@","module_03":"@@WOW:datauri:image/jpeg:assets/r2/3786f2a413.jpg@@","module_04":"@@WOW:datauri:image/jpeg:assets/r2/59ce28af69.jpg@@","module_05":"@@WOW:datauri:image/jpeg:assets/r2/f6efead44f.jpg@@","module_06":"@@WOW:datauri:image/jpeg:assets/r2/b5ec93fd25.jpg@@","module_07":"@@WOW:datauri:image/jpeg:assets/r2/44f4cb13d8.jpg@@","module_08":"@@WOW:datauri:image/jpeg:assets/r2/ef15f00822.jpg@@","home_hero":"@@WOW:datauri:image/jpeg:assets/r2/3786f2a413.jpg@@"};
   let uxScreen='', uxTab=0, uxPage=0, uxAward='', uxClue=false;
   const uxL=(uk,en)=>S.lang==='uk'?uk:en;
   const uxImg=(id,cls='ux-icon')=>`<img class="${cls}" src="${UX_ART[id]||UX_ART.info}" alt="" aria-hidden="true">`;
@@ -364,10 +350,10 @@
   const uxLevel=()=>['I','II','III','IV'][S.level-1];
   const uxLevels=()=>`<div class="ux-tabs ux-levels">${[1,2,3,4].map(i=>`<button class="${S.level===i?'on':''}" data-level="${i}" aria-pressed="${S.level===i}" title="${esc(levels[S.lang][i-1])}">${['I','II','III','IV'][i-1]}</button>`).join('')}</div>`;
   const uxReal=()=>S.teacher&&S.studentSnapshot?S.studentSnapshot.progress:P;
-  function uxAwards(game=false){
-    let all=game?wowDisplayGameAwards():wowDisplayAwards(), done=all.filter(a=>a.earned).length;
-    const labels=game?[uxL('Шахи','Chess'),uxL('Дурень','Durak')]:[uxL('Бронза','Bronze'),uxL('Срібло','Silver'),uxL('Золото','Gold'),uxL('Платина','Platinum')];
-    const subset=game?all.filter(a=>a.game===(uxTab===0?'chess':'durak')):all.filter(a=>a.tier===uxTab);
+  function uxAwards(){
+    let all=wowDisplayAwards(), done=all.filter(a=>a.earned).length;
+    const labels=[uxL('Бронза','Bronze'),uxL('Срібло','Silver'),uxL('Золото','Gold'),uxL('Платина','Platinum')];
+    const subset=all.filter(a=>a.tier===uxTab);
     const selected=subset.find(a=>a.id===uxAward);
     return `<div class="ux-subline"><b>${uxL('Колекція','Collection')}</b><strong>${done}/${all.length}</strong></div>${uxTabs(labels)}<div class="ux-awards">${subset.map(a=>`<button data-ux-award="${esc(a.id)}" class="ux-award ${a.earned?'earned':''} ${a.id===uxAward?'on':''}">${uxImg('award_'+a.id,'ux-medal')}<b>${esc(S.lang==='uk'?a.uk:a.en)}</b><small>${a.earned?'✓':`${Math.min(a.value,a.target)}/${a.target}`}</small></button>`).join('')}</div><div class="ux-award-detail">${selected?`<b>${esc(S.lang==='uk'?selected.uk:selected.en)}</b><p>${esc(S.lang==='uk'?selected.reqUk:selected.reqEn)}</p>`:uxL('Натисни нагороду, щоб побачити умови.','Select an award to see its requirements.')}</div>${S.teacher?`<small class="ux-demo-note">${uxL('Демонстрація · нагороди відкриті лише для показу','Demo · awards unlocked for display only')}</small>`:''}`;
   }
@@ -393,9 +379,8 @@
     root.classList.toggle('contrast', P.settings.contrast);
     root.classList.toggle('reduce', P.settings.reduce);
     document.documentElement.dataset.gfx = gfxMode();
-    $('#top').innerHTML = ['intro', 'chess', 'durak'].includes(S.screen) ? '' : topBar();
-    $('#top').style.display = ['intro', 'chess', 'durak'].includes(S.screen) ? 'none' : '';
-    $('#stage').classList.toggle('nopad', S.screen === 'chess' || S.screen === 'durak');
+    $('#top').innerHTML = S.screen === 'intro' ? '' : topBar();
+    $('#top').style.display = S.screen === 'intro' ? 'none' : '';
     let body = '';
     switch (S.screen) {
       case 'intro':
@@ -419,15 +404,6 @@
         break;
       case 'gameMenu':
         body = pageGameMenu();
-        break;
-      case 'arcade':
-        body = pageArcade();
-        break;
-      case 'chess':
-        body = pageChess();
-        break;
-      case 'durak':
-        body = pageDurak();
         break;
       case 'play':
         body = pagePlay();
@@ -470,8 +446,6 @@
     $('#app').classList.toggle('has-nav', !!nav);
     academyPaginate();
     renderOverlay();
-    if (S.screen === 'chess') hydrateChess();
-    if (S.screen === 'durak') hydrateDurak();
     if (hadFocus && !S.modal) {
       const again = focusSel && document.querySelector('#app ' + focusSel);
       const target = again && !again.disabled ? again : document.querySelector('#stage h1, #stage h2, #stage button');

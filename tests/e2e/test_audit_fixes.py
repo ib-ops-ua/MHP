@@ -131,20 +131,12 @@ def main(path):
                 pg.click('#rankBtn'); pg.wait_for_timeout(150)
                 check('landscape: rail buttons work', pg.evaluate("document.getElementById('app').dataset.screen") == 'career')
             pg.close()
-        # 9. owner's phone photos (07.12.2026): durak table in landscape, chess fits, intro fills a tall screen
+        # 9. owner's phone photos (07.12.2026), games replaced by the encyclopedia (11.12.2026):
+        # the encyclopedia in landscape on the rail, its label not cut; the intro fills a tall screen
         pg = open_page(b, path, 873, 393, progress(), errs)
-        pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(200)
-        pg.click('[data-act=launchDurak]'); pg.wait_for_timeout(2500)
-        fr = pg.frames[-1]
-        t = fr.evaluate("(()=>{const r=document.getElementById('tablecore').getBoundingClientRect();return [r.height, innerWidth]})()")
-        check('landscape phone: durak table is usable (not a strip) and the game uses the full width', t[0] >= 100 and t[1] >= 800, t)
-        pg.close()
-        pg = open_page(b, path, 873, 393, progress(), errs)
-        pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(200)
-        pg.click('[data-act=launchChess]'); pg.wait_for_timeout(2500)
-        fr = pg.frames[-1]
-        c = fr.evaluate("[document.documentElement.scrollHeight, innerHeight]")
-        check('landscape phone: chess board and all buttons fit without scrolling', c[0] <= c[1] + 2, c)
+        pg.click('#nav [data-nav=glossary]'); pg.wait_for_timeout(300)
+        e = pg.evaluate("(()=>{const l=document.querySelector('#nav [data-nav=glossary] > span:last-child');return [document.getElementById('app').dataset.screen, document.querySelectorAll('#stage .ux-list .panel').length, l.scrollWidth <= l.clientWidth + 1]})()")
+        check('landscape phone: the encyclopedia tab opens with entries, its rail label is not cut', e[0] == 'glossary' and e[1] > 0 and e[2], e)
         pg.close()
         pg = open_page(b, path, 393, 873, None, errs)
         r = pg.evaluate("(()=>{const c=document.querySelector('.intro').getBoundingClientRect();return [c.bottom, innerHeight, document.documentElement.scrollHeight]})()")

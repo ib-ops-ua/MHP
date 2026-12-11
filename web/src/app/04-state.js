@@ -1,3 +1,4 @@
+  const GAME_PROGRESS_KEYS = ['wowMatchReservationsV1', 'wowPackedMatchesV1', 'wowGameAwardsV1'];
   const initialProgress = progressStore.load();
   let P = initialProgress.progress;
   const wowProfileWriter = createProfileWriter(progressStore, initialProgress);
@@ -16,12 +17,21 @@
     P.nickAuto = ['Курсант', 'Cadet'].includes(P.nick);
   P.xp = Number.isFinite(Number(P.xp)) ? Math.max(0, Number(P.xp)) : 0;
   sanitizeProgress(P);
+  try {
+    // the games kept their own saves and settings in localStorage
+    for (const k of Object.keys(localStorage)) if (/^(frontlineChess|war_durak)/.test(k)) localStorage.removeItem(k);
+  } catch {
+    /* storage unavailable: nothing to clean */
+  }
   /**
    * Coerces stored fields to the types the screens expect. Progress can come from older versions,
    * from a hand-edited or imported file, so nothing read from storage is trusted to be safe HTML:
    * numbers become numbers, flags become booleans, unknown shapes are dropped.
    */
   function sanitizeProgress(p) {
+    // Chess and durak were removed (owner decision 11.12.2026): their statistics and awards are
+    // dropped from progress (also from an imported file); learning progress is untouched.
+    for (const k of GAME_PROGRESS_KEYS) delete p[k];
     const int = (v, lo, hi, d) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Math.round(Number(v)))) : d);
     const flags = o => {
       for (const k of Object.keys(o)) o[k] = o[k] === true;

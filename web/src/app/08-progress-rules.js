@@ -104,7 +104,6 @@
     S.timer = null;
     S.clockTimer = null;
     P = wowProfileWriter.adopt(state);
-    wowMatchLedger.prune();
     S.session = null;
     S.modal = null;
     S.reviewPendingLevel = null;

@@ -65,27 +65,15 @@ def main(*_):
             pg.wait_for_timeout(300)
         check('intro finished offline', pg.evaluate("document.getElementById('app').dataset.screen") == 'home')
         broken = []
-        for tab in ['home', 'learn', 'practice', 'library', 'arcade']:
+        for tab in ['home', 'learn', 'practice', 'library', 'glossary']:
             pg.click(f'#nav [data-nav={tab}]'); pg.wait_for_timeout(500)
             broken += pg.evaluate("[...document.images].filter(i=>i.getAttribute('src')&&i.complete&&i.naturalWidth===0).map(i=>i.src.slice(-40))")
         check('all five tabs offline, no missing pictures', not broken, broken[:5])
         pg.click('#nav [data-nav=learn]'); pg.wait_for_timeout(300)
         pg.evaluate("document.querySelector('[data-mod]')?.click() || document.querySelector('.ux-module-grid button')?.click()"); pg.wait_for_timeout(500)
         check('a module opens offline', pg.evaluate("document.getElementById('app').dataset.screen") not in ('learn', 'home'), pg.evaluate("document.getElementById('app').dataset.screen"))
-        for game in ['launchChess', 'launchDurak']:
-            pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(300); pg.click(f'[data-act={game}]')
-            okg = True
-            try:
-                pg.wait_for_function("(()=>{const f=document.querySelector('#stage iframe');try{return f.contentDocument.body.innerText.length>50}catch(e){return false}})()", timeout=30000)
-                pg.wait_for_timeout(800)
-                fb = pg.frames[-1].evaluate("(()=>{const b=[...document.images].filter(i=>i.getAttribute('src')&&i.complete&&i.naturalWidth===0);return b.length?[b.length,!!navigator.serviceWorker?.controller,b[0].src.slice(-60),navigator.userAgent.match(/Chrome\\/[0-9]+/)?.[0]]:0})()")
-            except Exception as e:
-                okg, fb = False, str(e)[:80]
-            check(f'{game[6:].lower()} plays offline with its pictures', okg and fb == 0, fb)
-            ext = pg.frames[-1].evaluate("[...document.images].map(i=>i.getAttribute('src')||'').filter(s=>s&&!s.startsWith('data:')).length") if okg else -1
-            # browsers that do not let the service worker answer srcdoc frames (Chrome 131) still work
-            check(f'{game[6:].lower()} needs no picture files from its frame', ext == 0, ext)
-            pg.click('.chess-toolbar [data-nav=arcade]'); pg.wait_for_timeout(300)
+        pg.click('#nav [data-nav=glossary]'); pg.wait_for_timeout(300)
+        check('the encyclopedia works offline', pg.locator('#stage .ux-list .panel').count() > 0)
         pg.reload(); pg.wait_for_function("!!document.getElementById('app')?.dataset.screen", timeout=30000)
         check('progress kept after closing and reopening offline', pg.evaluate("document.getElementById('app').dataset.screen") == 'home')
         ctx.set_offline(False)
@@ -103,17 +91,11 @@ def main(*_):
         ctx.set_offline(True)
         pg.reload(); pg.wait_for_function("!!document.getElementById('app')?.dataset.screen", timeout=30000)
         broken = []
-        for tab in ['home', 'learn', 'practice', 'library', 'arcade']:
+        for tab in ['home', 'learn', 'practice', 'library', 'glossary']:
             pg.click(f'#nav [data-nav={tab}]'); pg.wait_for_timeout(400)
             broken += pg.evaluate("[...document.images].filter(i=>i.getAttribute('src')&&i.complete&&i.naturalWidth===0).map(i=>i.src.slice(-30))")
-        games_ok = True
-        for game in ['launchChess', 'launchDurak']:
-            pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(300); pg.click(f'[data-act={game}]')
-            try:
-                pg.wait_for_function("(()=>{const f=document.querySelector('#stage iframe');try{return f.contentDocument.body.innerText.length>50}catch(e){return false}})()", timeout=15000)
-            except Exception:
-                games_ok = False
-            pg.click('.chess-toolbar [data-nav=arcade]'); pg.wait_for_timeout(300)
+        pg.click('#nav [data-nav=glossary]'); pg.wait_for_timeout(300)
+        games_ok = pg.locator('#stage .ux-list .panel').count() > 0  # the encyclopedia took the games' tab
         check('update cut off midway: the app still works fully offline', not broken and games_ok, (broken[:3], games_ok))
         ctx.set_offline(False); CUT['on'] = False
         pg.reload(); pg.wait_for_timeout(3000)   # the new version installs in the background…

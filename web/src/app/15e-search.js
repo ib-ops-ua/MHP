@@ -347,15 +347,13 @@
     let html = '';
 
     if (terms.length) {
-      const show = open.terms ? terms : terms.slice(0, 4);
-      html += head('Терміни й статті енциклопедії', 'Encyclopedia terms and articles', terms.length);
-      html += show
-        .map(
-          x =>
-            `<div class="panel lib-hit"><small class="lib-where">${esc(uxL(...TERM_TAB[x.tab]))}</small><h3>${markHits(x.term, q)}</h3><p class="lead">${snippet(x.text, q)}</p>${x.meta ? `<small class="muted">${markHits(x.meta, q)}</small>` : ''}</div>`,
-        )
+      // The encyclopedia is its own tab since 11.12.2026: the library lists documents and only
+      // points to where the same word is found in the encyclopedia.
+      const byTab = [0, 1, 2, 3].map(tab => terms.filter(x => x.tab === tab).length);
+      html += head('Також в Енциклопедії', 'Also in the encyclopedia', terms.length);
+      html += byTab
+        .map((n, tab) => (n ? `<button class="ux-row lib-hit-row" data-act="libToEnc" data-tab="${tab}"><span><b>${esc(uxL(...TERM_TAB[tab]))}</b><small>${n}</small></span><span class="ux-end">›</span></button>` : ''))
         .join('');
-      if (terms.length > show.length) html += `<button class="law-alt" data-act="libMore" data-what="terms">${esc(uxL(`Показати всі (${terms.length})`, `Show all (${terms.length})`))}</button>`;
     }
 
     const ordersReady = lawCache['164'] && lawCache['119'];
@@ -448,6 +446,16 @@
   /** Search actions; returns true when handled. */
   function libSearchAction(act, ds) {
     switch (act) {
+      case 'libToEnc': {
+        const tab = Math.max(0, Math.min(3, +ds.tab || 0));
+        S.glossQ = String(S.libQ || '').slice(0, 60);
+        if (tab >= 2) S.lawSet = tab === 3 ? 'glossary' : 'articles';
+        setScreen('glossary');
+        uxTab = Math.min(tab, 2);
+        uxPage = 0;
+        render();
+        return true;
+      }
       case 'libMore':
         S.libOpen = { ...(S.libOpen || {}), [ds.what]: true };
         libRefresh();

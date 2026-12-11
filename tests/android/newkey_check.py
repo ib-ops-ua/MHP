@@ -34,8 +34,11 @@ rec, sh, version, stored, flat, start, scr, look = U.rec, U.sh, U.version, U.sto
 SKIP = ('visits',)
 
 
+GAME_KEYS = ('wowMatchReservationsV1', 'wowPackedMatchesV1', 'wowGameAwardsV1')  # chess and durak, removed in build 32
+
+
 def diff(a, b):
-    return {k: (a[k], b.get(k)) for k in a if k not in SKIP and not k.startswith('_wowProgress') and b.get(k) != a[k]}
+    return {k: (a[k], b.get(k)) for k in a if k not in SKIP and not k.startswith('_wowProgress') and k.split('.')[0] not in GAME_KEYS and b.get(k) != a[k]}
 
 
 def main():

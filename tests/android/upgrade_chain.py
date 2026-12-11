@@ -24,6 +24,7 @@ W = J.W
 APKS = sys.argv[1:]
 SC.LABEL = 'upgrade chain'
 RESULTS = []
+GAME_KEYS = ('wowMatchReservationsV1', 'wowPackedMatchesV1', 'wowGameAwardsV1')  # removed in build 32
 
 SOLVER = r"""
 window.__q = () => { const D = window.MHP_DATA, all = [];
@@ -146,7 +147,13 @@ def main():
         rec(f'update v{v_prev} → v{v} installs over the old build ({apk})', 'Success' in out and v and v > v_prev, out[-200:])
         start()
         now = flat(stored())
-        changed = {k: (prev[k], now.get(k)) for k in prev if k not in ('visits',) and not k.startswith('_wowProgress') and now.get(k) != prev[k]}
+        changed = {k: (prev[k], now.get(k)) for k in prev if k not in ('visits',) and not k.startswith('_wowProgress') and k.split('.')[0] not in GAME_KEYS and now.get(k) != prev[k]}
+        gone = sorted(k for k in prev if k.split('.')[0] in GAME_KEYS and k not in now)
+        if gone:
+            print(f'INFO v{v}: chess/durak fields dropped with the games (owner decision 11.12.2026): {gone[:6]}', flush=True)
+        left = [k for k in now if k.split('.')[0] in GAME_KEYS]
+        if v and v >= 32:
+            rec(f'v{v}: no chess/durak statistics or awards left in the profile', not left, left)
         added = sorted(k for k in now if k not in prev)
         if added:
             print(f'INFO v{v}: new fields added by the newer build: {added[:12]}', flush=True)
@@ -161,7 +168,7 @@ def main():
     sh(f'adb shell am force-stop {PKG}')
     start()
     again = flat(stored())
-    changed = {k: (prev[k], again.get(k)) for k in prev if k not in ('visits',) and not k.startswith('_wowProgress') and again.get(k) != prev[k]}
+    changed = {k: (prev[k], again.get(k)) for k in prev if k not in ('visits',) and not k.startswith('_wowProgress') and k.split('.')[0] not in GAME_KEYS and again.get(k) != prev[k]}
     rec('newest build after a cold start: the profile is the same', not changed, changed)
 
 

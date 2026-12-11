@@ -20,15 +20,6 @@ def page(b, errs, **ctx):
     pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     return pg
 
-def open_game(pg, act):
-    pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(300)
-    pg.click(f'[data-act={act}]')
-    pg.wait_for_function("(()=>{const f=document.querySelector('#stage iframe');try{return f.contentDocument.body.innerText.length>50}catch(e){return false}})()", timeout=30000)
-    pg.wait_for_timeout(800)
-    fr = pg.frames[-1]
-    pg_back = lambda: (pg.click('.chess-toolbar [data-nav=arcade]'), pg.wait_for_timeout(300))
-    return fr, pg_back
-
 def main(path):
     errs = []
     with sync_playwright() as p:
@@ -68,12 +59,6 @@ def main(path):
             check('auto: ' + label + ' → ' + want, got == want, got)
         bf = lite.evaluate("getComputedStyle(document.querySelector('#nav')).backdropFilter")
         check('Lite: no backdrop blur', bf in ('none', ''), bf)
-        fr, back = open_game(lite, 'launchChess')
-        check('Lite reaches chess (short animation, no sparks)', fr.evaluate('LOWEND') is True)
-        back()
-        fr, back = open_game(lite, 'launchDurak')
-        check('Lite reaches durak (effects off by default)', fr.evaluate("!!document.querySelector('.wow-calm')"))
-        back()
         # Manual switch: auto → Lite → Повний → auto, kept after a reload.
         pg.evaluate("document.querySelector('[data-nav=settings]')?.click()"); pg.wait_for_timeout(200)
         row = lambda: pg.inner_text('#gfxRow').replace('\n', ' ')
@@ -82,15 +67,9 @@ def main(path):
         check('switch to Lite by hand', pg.evaluate("document.documentElement.dataset.gfx") == 'lite' and 'Lite' in row(), row())
         pg.reload(); pg.wait_for_timeout(500)
         check('Lite kept after a reload', pg.evaluate("document.documentElement.dataset.gfx") == 'lite')
-        fr, back = open_game(pg, 'launchChess')
-        check('manual Lite reaches chess', fr.evaluate('LOWEND') is True)
-        back()
         pg.evaluate("document.querySelector('[data-nav=settings]')?.click()"); pg.wait_for_timeout(200)
         pg.click('#gfxRow'); pg.wait_for_timeout(150)
         check('switch to Повний by hand', pg.evaluate("document.documentElement.dataset.gfx") == 'full' and 'Повний' in row(), row())
-        fr, back = open_game(pg, 'launchChess')
-        check('Повний reaches chess (full animation)', fr.evaluate('LOWEND') is False)
-        back()
         lite.evaluate("document.querySelector('[data-nav=settings]')?.click()"); lite.wait_for_timeout(200)
         lite.click('#gfxRow'); lite.click('#gfxRow'); lite.wait_for_timeout(150)
         check('budget phone can still choose Повний', lite.evaluate("document.documentElement.dataset.gfx") == 'full')

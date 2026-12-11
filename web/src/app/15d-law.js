@@ -205,7 +205,7 @@
       counts = { articles: lawArticles().length, glossary: (window.MHP_GLOSSARY_MOU || []).length };
     const sw = `<div class="ux-clue-tabs law-sets" role="group">${LAW_SETS.map(([id, uk, en]) => `<button data-act="lawSet" data-set="${id}" class="${set === id ? 'on' : ''}" aria-pressed="${set === id}">${esc(uxL(uk, en))} · ${counts[id]}</button>`).join('')}</div>`;
     const all = set === 'glossary' ? lawGlossary() : lawArticles();
-    return { head: sw, list: all.filter(x => !q || x.term.toLowerCase().includes(q) || x.text.toLowerCase().includes(q)) };
+    return { head: sw, list: all.filter(x => !q || normQ(`${x.term} ${x.text} ${x.meta || ''}`).includes(q)) };
   }
 
   /** Under the library search box: the document groups, or the search results (2+ characters). */
@@ -220,12 +220,11 @@
     return groups || `<p class="lead">${esc(uxL('Нічого не знайдено. Спробуй інше слово.', 'Nothing found. Try another word.'))}</p>`;
   }
 
-  /** «Бібліотека» (bottom tab): the encyclopedia, then the documents by group, with a search. */
+  /** «Бібліотека» (bottom tab): the documents by group, with a search (the encyclopedia has its own tab). */
   function pageLibrary() {
     if (S.lawDoc === 'page') return pageDocText();
     if (S.lawDoc) return pageLaw();
-    const enc = (window.MHP_GLOSSARY || []).length + glossaryCourseTerms().length + lawArticles().length + (window.MHP_GLOSSARY_MOU || []).length;
-    return `${uxTitle(uxL('Електронна бібліотека', 'Digital library'), uxL('Енциклопедія МГП, накази, міжнародні договори й посібники', 'IHL encyclopedia, orders, treaties and handbooks'))}${uxRow('data-nav="glossary"', 'glossary', t('terms'), lawEntries(enc))}<label class="ux-search"><span aria-hidden="true">⌕</span><input id="libSearch" type="search" value="${esc(S.libQ || '')}" placeholder="${esc(uxL('Слово, термін, стаття, № наказу', 'Word, term, article, order No.'))}" aria-label="${esc(uxL('Пошук у бібліотеці', 'Search the library'))}" autocomplete="off" spellcheck="false"></label><div id="libResults">${libResultsHtml()}</div><p class="muted tiny law-note">${esc(uxL('Юридичну силу мають офіційні тексти. Документи з позначкою «Переклад ШІ» перекладено за допомогою штучного інтелекту — це неофіційний переклад.', 'Only official texts are authoritative. Documents marked «AI translation» were translated with artificial intelligence and are unofficial.'))}</p>`;
+    return `${uxTitle(uxL('Електронна бібліотека', 'Digital library'), uxL('Накази, міжнародні договори й посібники', 'Orders, treaties and handbooks'))}<label class="ux-search"><span aria-hidden="true">⌕</span><input id="libSearch" type="search" value="${esc(S.libQ || '')}" placeholder="${esc(uxL('Слово, термін, стаття, № наказу', 'Word, term, article, order No.'))}" aria-label="${esc(uxL('Пошук у бібліотеці', 'Search the library'))}" autocomplete="off" spellcheck="false"></label><div id="libResults">${libResultsHtml()}</div><p class="muted tiny law-note">${esc(uxL('Юридичну силу мають офіційні тексти. Документи з позначкою «Переклад ШІ» перекладено за допомогою штучного інтелекту — це неофіційний переклад.', 'Only official texts are authoritative. Documents marked «AI translation» were translated with artificial intelligence and are unofficial.'))}</p>`;
   }
 
   /** The reader (inside the encyclopedia screen): contents, then one chapter at a time. */

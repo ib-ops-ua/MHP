@@ -15,7 +15,7 @@ PKG = 'ua.mhp.traininggame'
 ok = True
 PLAN = ['first start', 'intro by touch and keyboard', 'progress after the process is killed', 'reinstall over itself',
         'theory and Back', 'quiz', 'matching by finger', 'crossword with keyboard', 'large system font',
-        'tablet screen', 'chess and durak', 'backup file picker', 'Back leaves the app', 'health (logcat, memory)',
+        'tablet screen', 'encyclopedia', 'backup file picker', 'Back leaves the app', 'health (logcat, memory)',
         'rotation and landscape']
 DONE, CURRENT, COUNTS, NICK = [], [None], {'PASS': 0, 'FAIL': 0}, ['Tester']
 APK = sys.argv[1] if len(sys.argv) > 1 else 'app-debug.apk'  # the build under test (CI: the minified qa build)
@@ -501,27 +501,22 @@ def main():
     sh('adb shell wm size reset')
     sh('adb shell wm density reset')
     time.sleep(3)
-    section('chess and durak')
-    # 11. games
-    nav('arcade')
-    click('[data-act=launchChess]')
-    time.sleep(5)
-    fr = W.js("(()=>{const f=document.querySelector('iframe');return f?[f.getBoundingClientRect().height, f.contentDocument?.body?.innerText.length||0]:null})()")
-    check('chess loads inside the app', bool(fr) and fr[0] > 250 and fr[1] > 0, fr)
-    # The game page forbids eval (CSP), so read what the player sees: the last-move pill.
-    last = lambda: W.js("document.querySelector('iframe').contentDocument.getElementById('lastMove')?.textContent")
-    for _ in range(20):  # Russia opens; on the phone this should take about a second
-        if last() not in (None, '1. —'):
-            break
-        time.sleep(0.5)
-    check("chess: Russia's first move arrives", last() not in (None, '1. —'), last())
-    W.shot('15-chess')
-    nav('arcade')
-    click('[data-act=launchDurak]')
-    time.sleep(5)
-    fr = W.js("(()=>{const f=document.querySelector('iframe');return f?[f.getBoundingClientRect().height, f.contentDocument?.body?.innerText.length||0]:null})()")
-    check('durak loads inside the app', bool(fr) and fr[0] > 250 and fr[1] > 0, fr)
-    W.shot('16-durak')
+    section('encyclopedia')
+    # 11. the encyclopedia: its own tab since 11.12.2026 (chess and durak were removed)
+    nav('glossary')
+    time.sleep(0.8)
+    n = W.js("document.querySelectorAll('#stage .ux-list .panel').length") or 0
+    check('encyclopedia tab opens with entries', n > 0, n)
+    W.js("(()=>{const i=document.getElementById('glossSearch');i.value='perfidy';i.dispatchEvent(new Event('input',{bubbles:true}))})()")
+    time.sleep(0.8)
+    W.js("document.querySelector('[data-ux-tab=\"2\"]')?.click()"); time.sleep(0.5)
+    W.js("document.querySelector('[data-act=lawSet][data-set=glossary]')?.click()"); time.sleep(0.5)
+    hit = W.js("(document.querySelector('#stage .ux-list')||{}).innerText||''") or ''
+    check('encyclopedia search finds perfidy in the MoD glossary', 'Віроломство' in hit or 'Perfidy' in hit, hit[:120])
+    W.js("(()=>{const i=document.getElementById('glossSearch');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))})()")
+    W.shot('15-encyclopedia')
+    games = W.js("document.querySelectorAll('#nav [data-nav=arcade], iframe').length")
+    check('no games tab and no game frames', games == 0, games)
     section('backup file picker')
     # 12. progress export opens the system file picker (no storage permission needed)
     nav('home')

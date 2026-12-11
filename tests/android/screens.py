@@ -188,7 +188,7 @@ def tour(lang, short=False):
     if short:
         nav('library'); shot(p + 'library')
         c('[data-act=lawRead][data-doc="164"]', 2.5); shot(p + 'reader-contents')
-        nav('arcade'); shot(p + 'games')
+        nav('glossary'); shot(p + 'encyclopedia')
         return
     nav('learn'); c('[data-module="0"]'); c('[data-nav="gameMenu"]'); shot(p + 'trainings')
     for g in ['quiz', 'matching', 'crossword', 'words', 'tf']:
@@ -198,7 +198,7 @@ def tour(lang, short=False):
     c('#stage [data-case-start]'); shot(p + 'scenario')
     nav('library'); shot(p + 'library')
     W.js('scrollTo(0, 1200)'); shot(p + 'library-documents')
-    W.js('scrollTo(0, 0)'); c('#stage [data-nav="glossary"]'); shot(p + 'encyclopedia')
+    nav('glossary'); shot(p + 'encyclopedia')
     c('[data-ux-tab="2"]'); shot(p + 'encyclopedia-ukraine')
     nav('library'); c('[data-act=lawRead][data-doc="164"]', 2.5); shot(p + 'reader-contents')
     c('.law-ch[data-ch="2"]', 1.5); shot(p + 'reader-chapter')
@@ -219,9 +219,6 @@ def tour(lang, short=False):
     W.js("(()=>{const i=document.getElementById('libSearch');if(i){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))}})()")
     nav('home'); c('#rankBtn'); shot(p + 'progress')
     nav('home'); c('[data-nav="trials"]'); shot(p + 'exams')
-    nav('arcade'); shot(p + 'games')
-    c('[data-act=launchChess]', 4); shot(p + 'chess', 2.5)
-    nav('arcade'); c('[data-act=launchDurak]', 4); shot(p + 'durak', 2.5)
     nav('home'); c('[data-nav="settings"]'); shot(p + 'settings')
 
 

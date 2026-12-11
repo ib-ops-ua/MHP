@@ -52,7 +52,7 @@ def screens(lang):
         ('05-library', ['#nav [data-nav=library]']),
         ('06-search', ['#nav [data-nav=library]', search, 'wait:3500']),
         ('07-progress', ['#nav [data-nav=home]', '#rankBtn']),
-        ('08-chess', ['#nav [data-nav=arcade]', '[data-act=launchChess]', 'wait:2500']),
+        ('08-encyclopedia', ['#nav [data-nav=glossary]']),
     ]
 
 

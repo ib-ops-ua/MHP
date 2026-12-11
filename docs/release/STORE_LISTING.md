@@ -36,11 +36,11 @@
 
 МОТИВАЦІЯ
 • 15 військових звань — від солдата до капітана — за справжні результати навчання.
-• Колекція нагород за навчання та ігри.
-• Енциклопедія МГП: 256 статей з пошуком.
+• Колекція нагород за навчання.
 
-ВІДПОЧИНОК
-• Військові шахи (4 рівні складності) і військовий «дурень».
+ДОВІДКА
+• Енциклопедія МГП: 392 статті й терміни з пошуком, окрема вкладка.
+• Бібліотека: накази Міноборони, Женевські конвенції, протоколи та посібники з пошуком по тексту.
 
 ДЛЯ ВИКЛАДАЧА
 • Режим викладача: усі модулі, іспити й відповіді відкриті для показу на занятті.
@@ -83,11 +83,11 @@ ASSESSMENT
 
 MOTIVATION
 • 15 military ranks — from Soldier to Captain — for real learning results.
-• A collection of awards for learning and games.
-• IHL encyclopedia: 256 entries with search.
+• A collection of awards for learning.
 
-TAKE A BREAK
-• Military chess (4 difficulty levels) and the military card game Durak.
+REFERENCE
+• IHL encyclopedia: 392 entries and terms with search, in its own tab.
+• Library: MoD orders, the Geneva Conventions, the Protocols and handbooks, with full-text search.
 
 FOR INSTRUCTORS
 • Instructor mode: every module, exam and answer is open for showing in class.

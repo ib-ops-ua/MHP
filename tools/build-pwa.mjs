@@ -21,23 +21,6 @@ writeFileSync(join(out, 'manifest.webmanifest'), JSON.stringify({
   icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
 }, null, 1));
 
-// Game pages open as srcdoc frames. Some browsers (Chrome 131 in CI) do not let the service worker
-// answer requests from such frames, so offline their pictures would be missing. In the web version
-// the games carry their pictures inside the page (the parent page fetches and caches it); picture
-// files that only the games used are then dropped from the download.
-const MIME = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', svg: 'image/svg+xml', gif: 'image/gif' };
-const GAME_IMG = /games\/(?:chess|durak)\/img\/[A-Za-z0-9._-]+/g;
-const used = new Set(readFileSync(join(out, 'index.html'), 'utf8').match(GAME_IMG) || []);
-for (const g of ['chess', 'durak']) {
-  const f = join(out, 'games', g, 'index.html');
-  const html = readFileSync(f, 'utf8').replace(GAME_IMG, m => `data:${MIME[m.split('.').pop().toLowerCase()]};base64,${readFileSync(join(out, m)).toString('base64')}`);
-  writeFileSync(f, html);
-  for (const img of readdirSync(join(out, 'games', g, 'img'))) {
-    const rel = `games/${g}/img/${img}`;
-    if (!used.has(rel)) rmSync(join(out, rel));
-  }
-}
-
 const walk = d => readdirSync(d).flatMap(f => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const files = walk(out).map(f => relative(out, f).split('\\').join('/')).filter(f => f !== 'sw.js').sort();
 const hash = createHash('sha256');

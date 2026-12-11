@@ -21,29 +21,20 @@ def main(path):
         pg.add_init_script("window.__s=%s; window.MHPAndroid={readProgress(){return window.__s}, writeProgress(x){window.__s=x;return true}, setCanGoBack(){}};" % json.dumps(json.dumps(prog)))
         pg.goto('file://' + path); pg.wait_for_timeout(500)
         screen = lambda: pg.evaluate('document.getElementById("app").dataset.screen')
-        # 1. rank badge from the games tab, from a game and from a settings sub-page
-        pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(150)
+        # 1. rank badge from the encyclopedia tab and from a settings sub-page
+        pg.click('#nav [data-nav=glossary]'); pg.wait_for_timeout(150)
         pg.click('#rankBtn'); pg.wait_for_timeout(150)
-        check('rank badge: games tab → Progress', screen() == 'career')
+        check('rank badge: encyclopedia tab → Progress', screen() == 'career')
         pg.evaluate("document.querySelector('[data-ux-section=\"details\"]')?.click()"); pg.wait_for_timeout(100)
         pg.click('#rankBtn'); pg.wait_for_timeout(150)
         check('rank badge on Progress returns to «Огляд»', 'Поточне звання'.lower() in pg.inner_text('#stage').lower())
-        pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(150)
-        pg.click('[data-act=launchChess]'); pg.wait_for_timeout(600)
-        pg.click('.game-rank'); pg.wait_for_timeout(200)
-        check('rank badge in the chess bar → Progress', screen() == 'career')
-        pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(150)
-        pg.click('[data-act=launchDurak]'); pg.wait_for_timeout(600)
-        pg.click('.game-rank'); pg.wait_for_timeout(200)
-        check('rank badge in the durak bar → Progress', screen() == 'career')
         # 2. scenario practice without the review notice
         pg.click('#nav [data-nav=practice]'); pg.wait_for_timeout(150)
         pg.click('[data-act=caseList]'); pg.wait_for_timeout(150)
         txt = pg.inner_text('#stage')
         check('scenario practice: no «needs legal review» notice', 'перевірки' not in txt and 'потребують' not in txt, txt[:200])
         # 3. encyclopedia
-        pg.click('#nav [data-nav=library]'); pg.wait_for_timeout(150)
-        pg.click('#stage [data-nav=glossary]'); pg.wait_for_timeout(150)
+        pg.click('#nav [data-nav=glossary]'); pg.wait_for_timeout(150)  # its own tab since 11.12.2026
         head = pg.inner_text('.ux-heading')
         n = int(''.join(ch for ch in head.split('\n')[-1] if ch.isdigit()) or 0)
         check('encyclopedia: at least 250 entries', n >= 250, head)

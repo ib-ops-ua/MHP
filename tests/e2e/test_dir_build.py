@@ -19,10 +19,7 @@ def main(_path=None):
     page = open(os.path.join(out, 'index.html'), encoding='utf-8').read()
     check('entry page is small (< 3 MB)', len(page.encode()) < 3_000_000, len(page.encode()))
     check('no base64 images in the entry page', 'data:image/' not in page)
-    check('games are separate pages', '@src:games/chess/index.html' in page and '@src:games/durak/index.html' in page)
-    for g in ('chess', 'durak'):
-        gp = open(os.path.join(out, 'games', g, 'index.html'), encoding='utf-8').read()
-        check(f'{g}: no base64 images inside the game page', 'data:image/' not in gp)
+    check('no game pages in the build (chess and durak removed 11.12.2026)', not os.path.exists(os.path.join(out, 'games')) and 'games/chess' not in page and 'games/durak' not in page)
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -39,22 +36,12 @@ def main(_path=None):
         pg.on('response', lambda r: missing.append(r.url) if r.status >= 400 else None)
         pg.add_init_script("window.__s=%r; window.MHPAndroid={readProgress(){return window.__s}, writeProgress(x){window.__s=x;return true}, setCanGoBack(){}};" % prog)
         pg.goto(url); pg.wait_for_timeout(800)
-        for tab in ['home', 'learn', 'practice', 'library', 'arcade']:
+        for tab in ['home', 'learn', 'practice', 'library', 'glossary']:
             pg.click(f'#nav [data-nav={tab}]'); pg.wait_for_timeout(500)
             bad = pg.evaluate(BROKEN)
             check(f'{tab}: every picture loads', not bad, bad)
         bg = pg.evaluate("getComputedStyle(document.querySelector('body')).backgroundImage + '|' + [...document.querySelectorAll('*')].map(e=>getComputedStyle(e).backgroundImage).filter(x=>x.includes('url(')).slice(0,3).join('|')")
         check('CSS pictures point to files, not data', 'data:' not in bg, bg[:200])
-        for act, name in [('launchChess', 'chess'), ('launchDurak', 'durak')]:
-            pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(300)
-            pg.click(f'[data-act={act}]')
-            pg.wait_for_function("(()=>{const f=document.querySelector('#stage iframe');try{return f.contentDocument.body.innerText.length>50}catch(e){return false}})()", timeout=30000)
-            pg.wait_for_timeout(1500)
-            fr = pg.frames[-1]
-            bad = fr.evaluate(BROKEN)
-            n = fr.evaluate("document.images.length")
-            check(f'{name}: opens from its own page and all {n} pictures load', n > 5 and not bad, bad)
-            pg.click('.chess-toolbar [data-nav=arcade]'); pg.wait_for_timeout(300)
         b.close()
     srv.shutdown()
     check('no failed requests', not missing, missing[:5])

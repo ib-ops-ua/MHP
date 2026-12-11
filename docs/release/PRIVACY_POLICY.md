@@ -14,8 +14,7 @@
 
 - позивний, який ви ввели (поле можна залишити порожнім);
 - навчальний прогрес: пройдені уроки, тренування, контрольні, іспити, бали XP, звання, нагороди;
-- налаштування: мова, рівень, розмір шрифту, контрастність, звук, анімації;
-- статистика партій у шахи та «дурня».
+- налаштування: мова, рівень, розмір шрифту, контрастність, звук, анімації.
 
 Ці дані нікуди не надсилаються. Розробник не має до них доступу.
 
@@ -70,7 +69,7 @@ internet access and requests no Android permissions.
 
 **Stored on your device only, inside the app:** the call sign you entered (optional), learning
 progress (lessons, practice, assessments, exams, XP, rank, awards), settings (language, level,
-text size, contrast, sound, motion) and chess/durak statistics. None of it is sent anywhere; the
+text size, contrast, sound, motion). None of it is sent anywhere; the
 developer has no access to it.
 
 **Backup:** you can save a copy of your progress to a file yourself through the system file picker

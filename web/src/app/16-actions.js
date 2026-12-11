@@ -500,11 +500,6 @@
     if (backupAction(act)) return;
     if (act === 'startDaily') return startDaily();
     if (act === 'startReview') return startMistakeReview();
-    if (act === 'retryMatches') {
-      if (!S.teacher && save()) wowMatchLedger.retry();
-      render();
-      return;
-    }
     if (act === 'caseList') {
       wowCaseActive = null;
       setScreen('casePractice');
@@ -522,12 +517,6 @@
         return;
       case 'confirmProgressReset':
         if (S.modal?.type === 'resetProgress') resetStudentProgress();
-        return;
-      case 'launchChess':
-        setScreen('chess');
-        return;
-      case 'launchDurak':
-        setScreen('durak');
         return;
       case 'toggleLevel':
         S.langOpen = false;

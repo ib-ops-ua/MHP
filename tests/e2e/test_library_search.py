@@ -16,15 +16,43 @@ PROG = {'nick': 'Сова', 'level': 2, 'lang': 'uk', 'xp': 900, 'visits': 5, '_
 INIT = "window.__s=%s; window.MHPAndroid={readProgress(){return window.__s}, writeProgress(x){window.__s=x;return true}, setCanGoBack(){}};" % json.dumps(json.dumps(PROG))
 
 # The course must not change because of the library search: these files are compared with the
-# commit before the search work (3c3c9b4).
+# commit before the search work (3c3c9b4). The only allowed difference is the owner's removal of
+# chess and durak (11.12.2026): it is applied to the old text below, edit by edit, and the result
+# must be byte-identical to the file now, so nothing else in the course can have changed.
+AWARDS_TAIL = """  /** Announces learning awards earned by the last write (game awards were removed 11.12.2026). */
+  function earnedAwardIds(p) {
+    return new Set(wowAwardCatalog(p).filter(x => x.earned).map(x => x.id));
+  }
+  function announceNewAwards(before, p = P) {
+    if (S.teacher) return;
+    const fresh = wowAwardCatalog(p).filter(x => x.earned && !before.has(x.id));
+    if (fresh.length)
+      setToast(
+        (S.lang === 'uk' ? '🏅 Нова нагорода: ' : '🏅 New award: ') +
+          fresh.map(x => (S.lang === 'uk' ? x.uk : x.en)).join(', '),
+        4500,
+        'award',
+      );
+  }
+"""
+GAMES_REMOVED = {
+    'web/src/app/08-progress-rules.js': [('    wowMatchLedger.prune();\n', '')],
+    'web/src/app/10b-learn-practice.js': [("${tile('data-nav=\"arcade\"','nav_games',uxL('Ігри','Games'),uxL('Шахи · дурень','Chess · Durak'))}",
+                                          "${tile('data-nav=\"glossary\"','glossary',uxL('Енцикло\\u00adпедія','Encyclo\\u00adpedia'),uxL('Терміни · МГП в Україні','Terms · IHL in Ukraine'))}")],
+    'web/src/app/14-awards.js': [("      .join('')}</section>${gameAwardsSection()}`;\n  }\n\n", "      .join('')}</section>`;\n  }\n\n" + AWARDS_TAIL)],
+}
 COURSE = ['web/src/data/mhp-data.js', 'web/src/app/08-progress-rules.js', 'web/src/app/10b-learn-practice.js',
-          'web/src/app/12-trainers.js', 'web/src/app/14-awards.js', 'web/src/app/14c-game-awards.js', 'web/src/app/13-case-practice.js']
+          'web/src/app/12-trainers.js', 'web/src/app/14-awards.js', 'web/src/app/13-case-practice.js']
+check('game awards removed with the games (owner decision 11.12.2026)', not os.path.exists(os.path.join(ROOT, 'web/src/app/14c-game-awards.js')))
 for f in COURSE:
     base = subprocess.run(['git', '-C', ROOT, 'show', f'3c3c9b4:{f}'], capture_output=True).stdout
     if not base and os.path.exists(os.path.join(ROOT, 'prev', 'v26', f)):  # snapshot repository without history
         base = open(os.path.join(ROOT, 'prev', 'v26', f), 'rb').read()
+    text = base.decode('utf-8')
+    for old, new in GAMES_REMOVED.get(f, []):
+        text = text.replace(old, new, 1) if text.count(old) == 1 else text + '\n<edit not found>'
     now = open(os.path.join(ROOT, f), 'rb').read()
-    check(f'course unchanged: {f}', base and hashlib.sha256(base).digest() == hashlib.sha256(now).digest())
+    check(f'course unchanged{" except the games removal" if f in GAMES_REMOVED else ""}: {f}', base and hashlib.sha256(text.encode('utf-8')).digest() == hashlib.sha256(now).digest())
 
 def search(pg, q, wait_full=True):
     pg.fill('#libSearch', q)
@@ -40,14 +68,21 @@ def run(pg, label, full):
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.click('#nav [data-nav=library]'); pg.wait_for_timeout(200)
     t = search(pg, 'комбатант')
-    check(f'{label}: «комбатант» → encyclopedia terms', 'Терміни й статті енциклопедії' in t and pg.locator('.lib-hit mark').count() > 0, t[:200])
+    check(f'{label}: «комбатант» → points to the encyclopedia (its own tab since 11.12.2026)', 'Також в Енциклопедії' in t and pg.locator('[data-act=libToEnc]').count() > 0, t[:200])
     check(f'{label}: «комбатант» → paragraphs of the Instruction', 'Інструкція № 164 і наказ № 119' in t, t[:300])
     if full:
         check(f'{label}: «комбатант» → pages of documents (Melzer, MoD package…)', 'У текстах документів' in t and 'Міжнародне гуманітарне право. Загальний курс' in t, t[:300])
     else:
         check(f'{label}: single file says where the full-text search is', 'Пошук у текстах PDF є в застосунку Android' in t)
     t = search(pg, 'ст. 51')
-    check(f'{label}: «ст. 51» finds the proportionality article by its source', 'пропорційності' in t, t[:300])
+    enc = pg.locator('[data-act=libToEnc]')
+    if enc.count():
+        enc.first.click(); pg.wait_for_timeout(300)
+        t2 = pg.inner_text('#stage')
+        pg.click('#nav [data-nav=library]'); pg.wait_for_timeout(200)
+    else:
+        t2 = ''
+    check(f'{label}: «ст. 51» finds the proportionality article by its source (through the encyclopedia link)', 'пропорційності' in t2, (t[:200], t2[:200]))
     t = search(pg, '164')
     check(f'{label}: «164» finds the Instruction by its number', 'Документи за назвою' in t and 'Інструкція про порядок виконання норм МГП у ЗСУ' in t)
     t = search(pg, 'Інформаційне бюро')
@@ -122,7 +157,7 @@ with sync_playwright() as p:
     pe.add_init_script("window.__s=%s; window.MHPAndroid={readProgress(){return window.__s}, writeProgress(x){window.__s=x;return true}, setCanGoBack(){}};" % json.dumps(json.dumps(en)))
     pe.goto(url); pe.wait_for_timeout(500); pe.click('#nav [data-nav=library]'); pe.wait_for_timeout(200)
     t = search(pe, 'combatant')
-    check('EN: «combatant» → encyclopedia and document pages', pe.locator('.lib-hit mark').count() > 0 and 'In the documents' in t, t[:300])
+    check('EN: «combatant» → «Also in the encyclopedia» and document pages', 'Also in the encyclopedia' in t and pe.locator('[data-act=libToEnc]').count() > 0 and 'In the documents' in t, t[:300])
     check('EN: search box labelled in English', pe.get_attribute('#libSearch', 'aria-label') == 'Search the library')
     pe.close()
     # Weak phone: CPU 6x slower (about a 2 GB Android Go device); the full-text search must still answer

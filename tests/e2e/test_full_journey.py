@@ -2,7 +2,8 @@
 
 Fresh install → intro → module 1: every theory page → all five trainings solved correctly →
 module control passed → daily question → one scenario → encyclopedia search → settings survive a
-reload → chess: resign is recorded → durak: leaving counts → language switch. Every screen is
+reload → the encyclopedia is its own tab and the library holds documents only, no games anywhere
+(chess and durak removed 11.12.2026) → language switch. Every screen is
 checked for page errors and sideways scrolling. Answers are taken from window.MHP_DATA, the same
 data the app shows, so the test also proves that each displayed question has exactly one key.
 """
@@ -186,7 +187,7 @@ def run(p, path, lang):
     check(f'[{lang}] scenario answered from the course data', r == 'ok', r)
     look('case')
     # encyclopedia
-    nav('library'); pg.locator('#stage [data-nav="glossary"]').first.click(); T()
+    nav('glossary'); T()
     pg.fill('#glossSearch', 'perfidy' if lang == 'en' else 'віроломство'); T()
     check(f'[{lang}] encyclopedia search', pg.locator('.ux-list .panel').count() >= 1)
     look('glossary')
@@ -199,19 +200,23 @@ def run(p, path, lang):
     check(f'[{lang}] progress kept after reload', store().get('controls', {}).get('1-0') is True)
     pg.evaluate("document.querySelector('[data-nav=settings]')?.click()"); T()
     pg.evaluate("document.querySelector('[data-setting=contrast]')?.click()"); T()
-    # chess: resign is recorded
-    nav('arcade'); look('arcade')
-    pg.locator('[data-act="launchChess"]').first.click(); pg.clock.run_for(1500)
-    fr = [x for x in pg.frames if x != pg.main_frame][0]
-    check(f'[{lang}] chess board visible', fr.evaluate("document.getElementById('board').getBoundingClientRect().width") > 300)
-    fr.evaluate("document.getElementById('resignBtn').click()"); pg.clock.run_for(300)
-    fr.evaluate("[...document.querySelectorAll('#modalContent button, dialog[open] button')].find(b=>/Здат|Resign|Так|Yes|Підтвер|Confirm/i.test(b.textContent))?.click()"); pg.clock.run_for(800)
-    pg.locator('.chess-toolbar [data-nav="arcade"]').first.click(); T()
-    pg.locator('[data-act="launchDurak"]').first.click(); pg.clock.run_for(1500)
-    pg.locator('.chess-toolbar [data-nav="arcade"]').first.click(); T()
+    # the encyclopedia is a tab of its own; the library lists documents only; no games anywhere
+    tabs = pg.evaluate("[...document.querySelectorAll('#nav [data-nav]')].map(b => b.dataset.nav)")
+    check(f'[{lang}] five tabs: home, learn, practice, library, encyclopedia', tabs == ['home', 'learn', 'practice', 'library', 'glossary'], tabs)
+    nav('library'); look('library')
+    check(f'[{lang}] the library has no encyclopedia row (documents only)', pg.locator('#stage [data-nav="glossary"]').count() == 0)
+    pg.fill('#libSearch', 'perfidy' if lang == 'en' else 'віроломств'); pg.clock.run_for(1500)
+    to_enc = pg.locator('[data-act="libToEnc"]')
+    check(f'[{lang}] library search points to the encyclopedia', to_enc.count() >= 1, to_enc.count())
+    if to_enc.count():
+        to_enc.first.click(); T()
+        check(f'[{lang}] … and opens it with the same word and results', scr() == 'glossary' and pg.locator('#stage .ux-list .panel').count() > 0, (scr(), pg.input_value('#glossSearch')))
+    nav('home'); look('home')
+    text = pg.evaluate("document.body.innerText")
+    check(f'[{lang}] no chess or durak anywhere in the interface', not any(w in text for w in ('Шахи', 'дурень', 'Chess', 'Durak')), text[:200])
+    check(f'[{lang}] no game frames in the page', pg.locator('iframe').count() == 0)
     st = store()
-    led = json.dumps(st)[:20000]
-    check(f'[{lang}] game results reach the learner profile', 'chess' in led and 'durak' in led)
+    check(f'[{lang}] no game statistics or game awards in the stored profile', not any(k in st for k in ('wowMatchReservationsV1', 'wowPackedMatchesV1', 'wowGameAwardsV1')), [k for k in st if 'Match' in k or 'Game' in k])
     check(f'[{lang}] no page errors', not errs, errs)
     check(f'[{lang}] no sideways scroll on any visited screen', not hs, hs)
     b.close()
@@ -229,9 +234,9 @@ def audit(p, path):
             pg.add_init_script("window.__s=%s; window.MHPAndroid={readProgress(){return window.__s}, writeProgress(x){window.__s=x;return true}, setCanGoBack(){}};" % json.dumps(json.dumps(prog)) + SOLVER)
             pg.goto('file://' + path); pg.wait_for_timeout(400)
             bad = []
-            for nav, sub in [('home', None), ('learn', '[data-module="0"]'), ('library', '#stage [data-nav="glossary"]'), ('library', None), ('practice', '[data-act="caseList"]'),
+            for nav, sub in [('home', None), ('learn', '[data-module="0"]'), ('glossary', None), ('library', None), ('practice', '[data-act="caseList"]'),
                              ('practice', '[data-nav="gameMenu"]'), ('home', '#rankBtn'), ('home', '[data-ux-section="awards"]'),
-                             ('arcade', None), ('home', '[data-nav="settings"]'), ('home', '[data-nav="trials"]')]:
+                             ('home', '[data-nav="settings"]'), ('home', '[data-nav="trials"]')]:
                 pg.evaluate(f"document.querySelector('#nav [data-nav={nav}]')?.click()"); pg.wait_for_timeout(120)
                 if pg.evaluate('window.__hscroll()'): bad.append(nav)
                 if sub:

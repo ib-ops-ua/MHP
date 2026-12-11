@@ -38,7 +38,6 @@
       exam: '@@WOW:datauri:image/svg+xml:assets/illustrations/icon-exam.svg@@',
       theory: '@@WOW:datauri:image/svg+xml:assets/illustrations/icon-theory.svg@@',
       control: '@@WOW:datauri:image/svg+xml:assets/illustrations/icon-control.svg@@',
-      chess: '@@WOW:datauri:image/svg+xml:assets/illustrations/icon-chess.svg@@',
       cards: '@@WOW:datauri:image/svg+xml:assets/illustrations/icon-cards.svg@@',
       streak: '@@WOW:datauri:image/svg+xml:assets/illustrations/icon-streak.svg@@',
       xp: '@@WOW:datauri:image/svg+xml:assets/illustrations/icon-xp.svg@@',

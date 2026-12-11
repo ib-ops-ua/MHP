@@ -68,6 +68,7 @@
     const known = Object.keys(defaults()).filter(k => p && typeof p === 'object' && k in p).length;
     const candidate = p && typeof p === 'object' ? { ...p } : null;
     if (candidate) delete candidate._wowProgress;
+    if (candidate) for (const k of GAME_PROGRESS_KEYS) delete candidate[k]; // games removed 11.12.2026
     if (!candidate || known < 3 || !progressStore.validate(candidate)) {
       setToast(t('importBad'));
       return;

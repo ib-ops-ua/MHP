@@ -39,6 +39,8 @@ FIXTURE = {
     '_wowProgress': {'revision': 3, 'resetRevision': 0},
 }
 
+# chess and durak were removed in build 32 with their statistics and awards (owner decision 11.12.2026)
+GAME_KEYS = ('wowMatchReservationsV1', 'wowPackedMatchesV1', 'wowGameAwardsV1')
 RESULTS = []
 PLAN = ['install old', 'seed state', 'old app adopted the state', 'install new over old',
         'new build is a newer, non-debuggable build', 'state identical after upgrade', 'new app renders the state']
@@ -105,9 +107,11 @@ def main(old_apk, new_apk):
     J.W.connect()
     after = flat(stored())
     diff = {k: (before.get(k), after.get(k)) for k in set(before) | set(after)
-            if k.split('.')[0] not in VOLATILE and not k.startswith('_wowProgress') and before.get(k) != after.get(k)}
+            if k.split('.')[0] not in VOLATILE and k.split('.')[0] not in GAME_KEYS and not k.startswith('_wowProgress') and before.get(k) != after.get(k)}
     print(f'INFO fields compared: {len(before)}', flush=True)
-    rec('state identical after upgrade', 'PASS' if not diff else 'FAIL', diff)
+    rec('state identical after upgrade (except the removed games)', 'PASS' if not diff else 'FAIL', diff)
+    left = [k for k in after if k.split('.')[0] in GAME_KEYS]
+    rec('chess and durak statistics and awards are dropped (owner decision 11.12.2026)', 'PASS' if not left else 'FAIL', left)
     txt = J.W.js('document.body.innerText')
     plain = re.sub(r'[\s\u00a0\u202f]', '', txt)
     rec('new app renders the state', 'PASS' if 'Оновлення' in txt and '4210' in plain else 'FAIL', txt[:200])

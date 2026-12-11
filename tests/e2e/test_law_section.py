@@ -19,8 +19,7 @@ ANDROID = "window.__s=%s; window.__calls=[]; window.MHPAndroid={readProgress(){r
 DOCS = ", openDocument(id){window.__calls.push(['open',id])}, saveDocument(id){window.__calls.push(['save',id])}"
 
 def open_tab(pg):
-    pg.click('#nav [data-nav=library]'); pg.wait_for_timeout(120)
-    pg.click('#stage [data-nav=glossary]'); pg.wait_for_timeout(120)
+    pg.click('#nav [data-nav=glossary]'); pg.wait_for_timeout(120)  # its own tab since 11.12.2026
     pg.click('[data-ux-tab="2"]'); pg.wait_for_timeout(120)
 
 def open_docs(pg):
@@ -37,8 +36,8 @@ def run(pg, label, android_docs):
     check(f'{label}: the rank badge opens «Мій прогрес» with a Back bar', screen() == 'career' and pg.locator('.secondary-bar .back').count() == 1)
     pg.evaluate('window.MHPBack()'); pg.wait_for_timeout(100)
     open_tab(pg)
-    check(f'{label}: encyclopedia opens from the library, library tab active', screen() == 'glossary'
-          and pg.locator('#nav [data-nav=library].active').count() == 1)
+    check(f'{label}: encyclopedia opens from its own tab, that tab active', screen() == 'glossary'
+          and pg.locator('#nav [data-nav=glossary].active').count() == 1)
     tabs = pg.locator('.ux-tabs button').all_inner_texts()
     check(f'{label}: third tab «МГП в Україні»', len(tabs) == 3 and 'МГП в Україні' in tabs[2], tabs)
     check(f'{label}: national articles listed and paged', pg.locator('.ux-list .panel').count() == 5 and pg.locator('.ux-pager').count() == 1)
@@ -54,7 +53,7 @@ def run(pg, label, android_docs):
     check(f'{label}: MoD glossary: perfidy with its AP I source', 'Віроломство' in g and 'ст. 37' in g, g[:300])
     pg.fill('#glossSearch', ''); pg.wait_for_timeout(80)
     pg.evaluate('window.MHPBack()'); pg.wait_for_timeout(100)
-    check(f'{label}: Back from the encyclopedia → library', screen() == 'library')
+    check(f'{label}: Back from the encyclopedia → home', screen() == 'home')
     # governing documents
     open_docs(pg)
     full = label.startswith('folder')

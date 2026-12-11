@@ -899,3 +899,17 @@ html[lang='en'] #app .ux-stats small { grid-column: 1 / -1; margin-top: 2px; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* 11.12.2026: «Енциклопедія» takes the place of «Ігри» (owner decision). The longest label gets a
+   slightly wider column so it is never cut; tile titles never break inside a word. */
+#app #nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.32fr);
+}
+#app .ux-tile b {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+#app[data-screen='home'] .ux-tile b {
+  font-size: min(15px, 3.75vw);
+}
