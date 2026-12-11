@@ -125,6 +125,7 @@ jobs:
             timeout 900 python3 tests/android/tester_check.py newkey/MHP-tester.apk newkey/app-qa.apk > round.log 2>&1 || touch round.failed
             if [ "${{ matrix.play }}" = "1" ]; then timeout 900 python3 tests/android/play_protect_check.py newkey/MHP-tester.apk newkey/MHP-v30.apk >> round.log 2>&1 || touch round.failed; fi
             if [ "${{ matrix.play }}" != "1" ]; then timeout 1200 python3 tests/android/newkey_check.py newkey/MHP-v30.apk newkey/qa-otherkey.apk > nk1.log 2>&1; R=$?; if [ $R -eq 0 ]; then cat nk1.log >> round.log; elif grep -q "cannot reach the WebView over DevTools" nk1.log; then sed 's/^/INFO first attempt, emulator dropped the DevTools link: /' nk1.log >> round.log; timeout 1200 python3 tests/android/newkey_check.py newkey/MHP-v30.apk newkey/qa-otherkey.apk >> round.log 2>&1 || touch round.failed; else cat nk1.log >> round.log; touch round.failed; fi; fi
+            timeout 600 python3 tests/android/reader_shot.py newkey/app-qa.apk >> round.log 2>&1 || touch round.failed
             if [ -f newkey/MHP-previous-tester.apk ]; then timeout 900 python3 tests/android/tester_upgrade.py newkey/MHP-previous-tester.apk newkey/MHP-tester.apk >> round.log 2>&1 || touch round.failed; fi
             timeout 600 python3 tests/android/tester_check.py newkey/MHP-tester.apk >> round.log 2>&1 || touch round.failed
             cat round.log
