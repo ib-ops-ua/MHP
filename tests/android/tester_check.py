@@ -14,9 +14,7 @@ on the phone could see it:
     is NOT RUN with the socket printed as INFO;
   - the first screen is drawn by the WebView (UI Automator sees the intro text), screenshot;
   - no crash or ANR of the app in the log;
-  - Play Protect on Google Play images: adb installs are verified too (verifier_verify_adb_installs=1)
-    and the verifier's lines in the log are printed (INFO: an emulator without a Google account is
-    not the same as a real phone; the real-phone check is in PLAY_PROTECT_REPORT.md).
+  - Play Protect lines of the log are printed as INFO; the verdict is play_protect_check.py's.
 Statuses: PASS / FAIL / NOT RUN / INFO.
 """
 import base64, os, re, subprocess, sys, time
@@ -119,8 +117,8 @@ def main():
     if play:
         pv = [l for l in log.splitlines() if re.search(r'PackageVerif|Finsky.*[Vv]erif|PlayProtect|harmful', l)]
         rec('INFO', f'Play Protect lines in the log ({len(pv)}): ' + ' | '.join(l[-160:] for l in pv[:6]))
-        blocked = [l for l in pv if re.search(r'harmful|blocked|reject', l, re.I)]
-        ok('Play Protect on the emulator did not block the install', not blocked and 'Success' in out, blocked[:3])
+        # the verdict per install is decided by play_protect_check.py (this log also holds
+        # unrelated lines such as «Play Protect is turned on … harmful apps»)
 
 
 if __name__ == '__main__':
