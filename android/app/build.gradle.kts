@@ -68,6 +68,16 @@ android {
             signingConfig = signingConfigs.getByName("wowTest")
             buildConfigField("boolean", "WEB_DEBUG", "true")
         }
+        // "tester": the APK testers install by hand (security audit 11.12.2026, P0-02/P0-03). The
+        // release code as Google Play ships it: minified, not debuggable, WebView NOT inspectable.
+        // CI builds it unsigned; it is signed outside CI with the private tester key and is the
+        // only APK that may go into release/vNN/testers. "qa" and "debug" never go to people.
+        create("tester") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            signingConfig = null
+            buildConfigField("boolean", "WEB_DEBUG", "false")
+        }
     }
     buildFeatures {
         buildConfig = true

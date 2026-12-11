@@ -1,8 +1,13 @@
-# Tester APK with the new private key (11.12.2026). The branch «newkey» carries two signed APKs:
-# newkey/MHP-v30.apk (old public test key, what testers have now) and newkey/MHP-v31.apk (new key,
-# re-signed outside CI; the key itself is in no repository). On three emulators: the move of a
-# tester to the new key (tests/android/newkey_check.py) and the whole learner journey on the
-# new-key APK. Results go into the branch «newkey-results».
+# The tester APK with the new private key (security audit 11.12.2026). The branch «newkey» carries:
+#   newkey/MHP-v31.apk        the tester build signed outside CI with the private tester key
+#                             (the key itself is in no repository and never in CI);
+#   newkey/app-qa.apk         the qa build of the same round (CI test key) — control for the checks;
+#   newkey/MHP-v30.apk        what testers have now (old public test key);
+#   newkey/qa-otherkey.apk    the same qa build re-signed with a throwaway key: a «build with another
+#                             key» for the move check, which needs DevTools (never given to anyone).
+# Checks: static analysis of the signed tester APK; on three emulators the tester build from outside
+# (tests/android/tester_check.py) and the move of a learner to a build with another key
+# (tests/android/newkey_check.py). Results go into the branch «newkey-results».
 name: MHP new tester key
 
 on:
@@ -34,6 +39,7 @@ jobs:
         with:
           sparse-checkout: |
             tests
+            tools
             newkey
           sparse-checkout-cone-mode: false
       - name: Enable KVM
@@ -45,10 +51,16 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk
       - name: Tools
         run: python3 -m pip install --user --break-system-packages --quiet websocket-client==1.8.0 pillow
-      - name: Signatures of both APKs
+      - name: Signatures and static analysis of the signed tester APK
         run: |
-          J=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/lib/apksigner.jar
-          for A in newkey/*.apk; do echo "== $A"; java -jar "$J" verify --print-certs -v "$A" | grep -E "Verified using|Signer #1 certificate (DN|SHA-256)"; done | tee signatures.txt
+          export APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/lib/apksigner.jar
+          for A in newkey/*.apk; do echo "== $A"; java -jar "$APKSIGNER" verify --print-certs -v "$A" | grep -E "Verified using|Signer #1 certificate (DN|SHA-256)"; done | tee signatures.txt
+          mkdir -p /tmp/sa && cd /tmp/sa
+          curl -fsSL --retry 3 -o jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.1/jadx-1.5.1.zip && unzip -q jadx.zip -d jadx
+          curl -fsSL --retry 3 -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
+          cd "$GITHUB_WORKSPACE"
+          export AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1) JADX=/tmp/sa/jadx/bin/jadx APKTOOL=/tmp/sa/apktool.jar APK_AUDIT_STRICT=1
+          python3 tools/apk-audit.py newkey/MHP-v31.apk tester --cert "$(cat newkey/CERT_SHA256.txt)" --md signed-tester-analysis.md
       - name: ${{ matrix.label }}
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -64,14 +76,15 @@ jobs:
           emulator-options: -no-window -gpu guest -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
           script: |
-            timeout 1200 python3 tests/android/newkey_check.py newkey/MHP-v30.apk newkey/MHP-v31.apk > round.log 2>&1 || touch round.failed
-            timeout 1800 python3 tests/android/journey.py newkey/MHP-v31.apk >> round.log 2>&1 || touch round.failed
+            timeout 900 python3 tests/android/tester_check.py newkey/MHP-v31.apk newkey/app-qa.apk > round.log 2>&1 || touch round.failed
+            timeout 1200 python3 tests/android/newkey_check.py newkey/MHP-v30.apk newkey/qa-otherkey.apk >> round.log 2>&1 || touch round.failed
+            timeout 600 python3 tests/android/tester_check.py newkey/MHP-v31.apk >> round.log 2>&1 || touch round.failed
             cat round.log
       - name: Results for the report
         if: always()
         run: |
           mkdir -p "report/${{ matrix.label }}"
-          cp signatures.txt "report/${{ matrix.label }}/" || true
+          cp signatures.txt signed-tester-analysis.md "report/${{ matrix.label }}/" || true
           grep -E "^(PASS|FAIL|BLOCKED|NOT RUN|INFO|SUMMARY)" round.log > "report/${{ matrix.label }}/results.txt" || true
           [ -d shots ] && mv shots "report/${{ matrix.label }}/shots" || true
       - uses: actions/upload-artifact@v4

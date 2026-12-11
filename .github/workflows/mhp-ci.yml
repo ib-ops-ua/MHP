@@ -96,12 +96,17 @@ jobs:
           node tools/build-pwa.mjs "out/MHP-v$CODE-web"
           (cd out && zip -qr "MHP-v$CODE-web.zip" "MHP-v$CODE-web" && rm -rf "MHP-v$CODE-web")
           node tools/build-web.mjs --dir android/app/src/main/assets
-      - name: Android — tester APK (release code, test key), Play bundle without signature, lint
+      # Four kinds of build (security audit 11.12.2026, P0-02): debug (developers), qa (CI emulators
+      # only: CI test key, WebView inspectable), tester (what testers install: release code, not
+      # inspectable, UNSIGNED here and signed outside CI with the private tester key), release (Play,
+      # UNSIGNED here: an intermediate file, never a release by itself).
+      - name: Android — qa APK for the emulators, tester APK and Play bundle (both unsigned), lint
         working-directory: android
         run: |
-          gradle3 --no-daemon lintDebug assembleQa bundleQa bundleRelease
-          ls -la app/build/outputs/apk/qa app/build/outputs/bundle/qa app/build/outputs/bundle/release
+          gradle3 --no-daemon lintDebug assembleQa assembleTester bundleQa bundleRelease
+          ls -la app/build/outputs/apk/qa app/build/outputs/apk/tester app/build/outputs/bundle/qa app/build/outputs/bundle/release
           cp app/build/outputs/apk/qa/app-qa.apk ../out/app-qa.apk
+          cp app/build/outputs/apk/tester/app-tester-unsigned.apk "../out/MHP-v$CODE-tester-UNSIGNED.apk"
           cp app/build/outputs/bundle/qa/*.aab ../out/app-qa.aab
           cp app/build/outputs/bundle/release/*.aab "../out/MHP-v$CODE-release-UNSIGNED.aab"
           cp app/build/outputs/mapping/release/mapping.txt "../out/MHP-v$CODE-mapping.txt" || true
@@ -131,6 +136,16 @@ jobs:
           sha256sum out/*.apk out/*.aab out/*.html out/*.zip | tee out/SHA256SUMS.txt
           # apksigner (Apache 2.0, Android build-tools): re-signs the tester APK with the private tester key outside CI
           mkdir -p out/tools && cp "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/lib/apksigner.jar" out/tools/
+      - name: Static analysis of the finished APKs (apksigner, aapt2, jadx, apktool)
+        run: |
+          mkdir -p /tmp/sa && cd /tmp/sa
+          curl -fsSL --retry 3 -o jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.1/jadx-1.5.1.zip && unzip -q jadx.zip -d jadx
+          curl -fsSL --retry 3 -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
+          cd "$GITHUB_WORKSPACE"
+          export APKSIGNER=$PWD/out/tools/apksigner.jar AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1) JADX=/tmp/sa/jadx/bin/jadx APKTOOL=/tmp/sa/apktool.jar APK_AUDIT_STRICT=1
+          printf '# APK analysis, build %s\n\nCI run: %s\n' "$CODE" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > out/APK_ANALYSIS.md
+          python3 tools/apk-audit.py out/app-qa.apk qa --assets android/app/src/main/assets --md out/APK_ANALYSIS.md
+          python3 tools/apk-audit.py "out/MHP-v$CODE-tester-UNSIGNED.apk" tester-unsigned --assets android/app/src/main/assets --md out/APK_ANALYSIS.md
       - uses: actions/upload-artifact@v4
         with:
           name: builds
@@ -325,10 +340,35 @@ jobs:
           path: report/
           retention-days: 7
 
+  # MobSF (free, open source) in a container on the runner: nothing goes to an outside service.
+  mobsf:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: builds
+      - name: MobSF scan of the qa and tester APKs
+        run: |
+          docker run -d --name mobsf -p 8000:8000 -e MOBSF_API_KEY=local-ci-only opensecurity/mobile-security-framework-mobsf:latest
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 5; done
+          mkdir -p mobsf
+          python3 tools/mobsf-scan.py mobsf app-qa.apk MHP-v*-tester-UNSIGNED.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobsf
+          path: mobsf/
+          retention-days: 7
+
   # Everything into the «builds» branch: files for testers and for Google Play, results and
   # screenshots of every device and browser, and a short report.
   publish:
-    needs: [check, build, android, redroid, engines]
+    needs: [check, build, android, redroid, engines, mobsf]
     if: always() && needs.build.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -349,20 +389,27 @@ jobs:
           R_ANDROID: ${{ needs.android.result }}
           R_REDROID: ${{ needs.redroid.result }}
           R_ENGINES: ${{ needs.engines.result }}
+          R_MOBSF: ${{ needs.mobsf.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           CODE=$(grep -oE '^versionCode=[0-9]+' android/version.properties | cut -d= -f2)
           R="release/v$CODE"
           mkdir -p "$R/testers" "$R/google-play/play-assets" "$R/qa"
-          cp art/builds/app-qa.apk "$R/testers/MHP-v$CODE.apk"
+          # No APK from CI goes to «testers»: qa never leaves CI, the tester APK is signed outside CI.
+          # Unsigned files are intermediate and live in «internal» only (P0-02, P1-08).
+          mkdir -p "$R/internal"
           cp art/builds/MHP-v$CODE.html "$R/testers/"
           cp art/builds/MHP-v$CODE-web.zip "$R/testers/"
-          cp art/builds/MHP-v$CODE-release-UNSIGNED.aab "$R/google-play/"
-          cp art/builds/MHP-v$CODE-mapping.txt "$R/google-play/" || true
+          cp art/builds/MHP-v$CODE-tester-UNSIGNED.apk "$R/internal/"
+          cp art/builds/MHP-v$CODE-release-UNSIGNED.aab "$R/internal/"
+          cp art/builds/MHP-v$CODE-mapping.txt "$R/internal/" || true
+          cp art/builds/APK_ANALYSIS.md "$R/"
+          [ -f art/mobsf/MOBSF.md ] && cp art/mobsf/MOBSF.md art/mobsf/*.json "$R/internal/" || true
+          printf '%s\n' "INTERNAL FILES — NOT FOR TESTERS, NOT FOR GOOGLE PLAY." "MHP-v$CODE-tester-UNSIGNED.apk: signed outside CI with the private tester key, then it becomes testers/MHP-v$CODE.apk." "MHP-v$CODE-release-UNSIGNED.aab: Google Play accepts only a bundle signed with the upload key (docs/release/SIGNING.md)." > "$R/internal/README.txt"
           cp docs/release/*.md docs/release/*.html "$R/google-play/"
           cp docs/release/play-assets/* "$R/google-play/play-assets/"
           cp art/builds/SHA256SUMS.txt "$R/"
-          mkdir -p "$R/tools" && cp art/builds/tools/* "$R/tools/" || true
+          mkdir -p "$R/internal/tools" && cp art/builds/tools/* "$R/internal/tools/" || true
           for d in art/report-*/*; do [ -d "$d" ] && cp -r "$d" "$R/qa/"; done
           {
             echo "# MHP v$CODE — test round"
@@ -375,6 +422,9 @@ jobs:
             echo "| Android emulators (10 configurations) | $R_ANDROID |"
             echo "| Redroid | $R_REDROID |"
             echo "| Browsers: Chromium, Firefox, WebKit + upgrades | $R_ENGINES |"
+            echo "| MobSF static scan (local, on the runner) | $R_MOBSF |"
+            echo
+            grep -h "^SUMMARY APK-AUDIT" art/builds/APK_ANALYSIS.md | sed 's/^/- /' || true
             echo
             for f in "$R"/qa/*/results.txt; do
               n=$(dirname "$f"); n=${n##*/}

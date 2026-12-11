@@ -191,7 +191,8 @@ public final class MainActivity extends Activity {
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     private void createWebView() {
-        // Debug builds and the CI "qa" build (release code + test key) can be inspected; Play builds cannot.
+        // Only debug builds and the CI "qa" build (release code + CI test key, emulators only) can be
+        // inspected. The "tester" and "release" builds cannot: CI checks that no DevTools socket opens.
         WebView.setWebContentsDebuggingEnabled(debuggable || BuildConfig.WEB_DEBUG);
         web = new WebView(this);
         web.setBackgroundColor(BACKGROUND);
@@ -205,7 +206,9 @@ public final class MainActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setMediaPlaybackRequiresUserGesture(true);
-        s.setSafeBrowsingEnabled(false); // fully offline; nothing to check and nothing to send
+        // Safe Browsing stays at the system default (on), security audit 11.12.2026 (P1-04). The
+        // app loads only its own bundled origin (AssetOrigin), which has nothing to look up, and
+        // every other URL is refused locally, so leaving it on costs nothing offline.
         s.setTextZoom(textZoom());
         web.setWebChromeClient(new WebChromeClient() {
             @Override
