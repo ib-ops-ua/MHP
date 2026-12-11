@@ -6,6 +6,8 @@ name: MHP full test round and builds
 
 on:
   workflow_dispatch:
+  push:
+    branches: [round]  # a push to «round» starts the full round (no API token needed)
 
 permissions:
   contents: read
@@ -127,6 +129,8 @@ jobs:
           curl -fsSL -o out/bundletool.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
           java -jar out/bundletool.jar validate --bundle="out/MHP-v$CODE-release-UNSIGNED.aab" | head -20
           sha256sum out/*.apk out/*.aab out/*.html out/*.zip | tee out/SHA256SUMS.txt
+          # apksigner (Apache 2.0, Android build-tools): re-signs the tester APK with the private tester key outside CI
+          mkdir -p out/tools && cp "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/lib/apksigner.jar" out/tools/
       - uses: actions/upload-artifact@v4
         with:
           name: builds
@@ -358,6 +362,7 @@ jobs:
           cp docs/release/*.md docs/release/*.html "$R/google-play/"
           cp docs/release/play-assets/* "$R/google-play/play-assets/"
           cp art/builds/SHA256SUMS.txt "$R/"
+          mkdir -p "$R/tools" && cp art/builds/tools/* "$R/tools/" || true
           for d in art/report-*/*; do [ -d "$d" ] && cp -r "$d" "$R/qa/"; done
           {
             echo "# MHP v$CODE — test round"

@@ -1,0 +1,121 @@
+# Tester APK with the new private key (11.12.2026). The branch «newkey» carries two signed APKs:
+# newkey/MHP-v30.apk (old public test key, what testers have now) and newkey/MHP-v31.apk (new key,
+# re-signed outside CI; the key itself is in no repository). On three emulators: the move of a
+# tester to the new key (tests/android/newkey_check.py) and the whole learner journey on the
+# new-key APK. Results go into the branch «newkey-results».
+name: MHP new tester key
+
+on:
+  push:
+    branches: [newkey]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mhp-newkey
+  cancel-in-progress: false
+
+jobs:
+  device:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: 'A12 AOSP 4GB', api: 31, target: default, ram: 4096M, profile: pixel_6 }
+          - { label: 'A14 GoogleAPIs 4GB', api: 34, target: google_apis, ram: 4096M, profile: pixel_6 }
+          - { label: 'A16 GoogleAPIs 8GB', api: 36, target: google_apis, ram: 8192M, profile: pixel_6 }
+    name: new key (${{ matrix.label }})
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tests
+            newkey
+          sparse-checkout-cone-mode: false
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk
+      - name: Tools
+        run: python3 -m pip install --user --break-system-packages --quiet websocket-client==1.8.0 pillow
+      - name: Signatures of both APKs
+        run: |
+          J=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/lib/apksigner.jar
+          for A in newkey/*.apk; do echo "== $A"; java -jar "$J" verify --print-certs -v "$A" | grep -E "Verified using|Signer #1 certificate (DN|SHA-256)"; done | tee signatures.txt
+      - name: ${{ matrix.label }}
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          WOW_SHOT_MODE: cdp
+          SHOT_DIR: shots
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.target }}
+          profile: ${{ matrix.profile }}
+          ram-size: ${{ matrix.ram }}
+          disk-size: 6144M
+          emulator-options: -no-window -gpu guest -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: |
+            timeout 1200 python3 tests/android/newkey_check.py newkey/MHP-v30.apk newkey/MHP-v31.apk > round.log 2>&1 || touch round.failed
+            timeout 1800 python3 tests/android/journey.py newkey/MHP-v31.apk >> round.log 2>&1 || touch round.failed
+            cat round.log
+      - name: Results for the report
+        if: always()
+        run: |
+          mkdir -p "report/${{ matrix.label }}"
+          cp signatures.txt "report/${{ matrix.label }}/" || true
+          grep -E "^(PASS|FAIL|BLOCKED|NOT RUN|INFO|SUMMARY)" round.log > "report/${{ matrix.label }}/results.txt" || true
+          [ -d shots ] && mv shots "report/${{ matrix.label }}/shots" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: newkey-${{ strategy.job-index }}
+          path: report/
+          retention-days: 7
+      - name: Round result
+        run: test ! -f round.failed
+
+  publish:
+    needs: device
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: README.md
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Commit into «newkey-results»
+        run: |
+          mkdir -p results
+          for d in art/newkey-*/*; do [ -d "$d" ] && cp -r "$d" results/; done
+          {
+            echo "# New tester key — run ${{ github.run_id }} (${{ needs.device.result }})"
+            for f in results/*/results.txt; do
+              n=$(dirname "$f"); n=${n##*/}
+              echo "- $n: $(grep -h '^SUMMARY' "$f" | tr '\n' ' ')"
+              grep -E "^(FAIL|BLOCKED)" "$f" | head -8 | sed 's/^/    - /'
+            done
+          } > results/REPORT.md
+          cat results/REPORT.md
+          git config user.name "MHP CI"
+          git config user.email "mhp-ci@users.noreply.github.com"
+          git sparse-checkout disable || true
+          git checkout --orphan nk
+          git rm -rq --cached . || true
+          find . -mindepth 1 -maxdepth 1 ! -name results ! -name .git -exec rm -rf {} +
+          git add results
+          git commit -qm "New tester key results, run ${{ github.run_id }}"
+          git push -f origin HEAD:newkey-results

@@ -23,10 +23,13 @@ android {
         versionName = wowVersion.getProperty("versionName")
     }
     signingConfigs {
-        // Test builds (debug APK for testers) are always signed with this one committed key, so every
-        // new APK installs over the previous one and keeps the learner's progress (analyst P0,
-        // 07.12.2026: CI made a fresh random debug key per run). This key is public on purpose and
-        // is never used for Google Play; the Play upload key lives only in GitHub secrets.
+        // CI test builds (debug and qa, installed on emulators) are signed with this one committed key,
+        // so every new build installs over the previous one in the upgrade tests (analyst P0,
+        // 07.12.2026). This key is public on purpose and is never used for Google Play. Up to build 30
+        // tester APKs carried it too; it became public on 10.12.2026 and Play Protect blocked v30, so
+        // from build 31 the tester APK is the same qa APK re-signed with a private tester key that is
+        // kept outside every repository (docs/release/TESTER_KEY_UA.md). The Play upload key lives
+        // only in GitHub secrets.
         create("wowTest") {
             storeFile = file("wow-test.keystore")
             storePassword = "wowtest"

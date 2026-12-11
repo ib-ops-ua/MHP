@@ -253,7 +253,11 @@ def main():
     sh('adb shell settings put system user_rotation 1')
     time.sleep(3)
     restart()
-    tour('uk-landscape', short=True)
+    if (W.js('innerWidth') or 0) <= (W.js('innerHeight') or 0):
+        # some images ignore user_rotation outside an activity's own request (Nexus S, QA round 10.12.2026)
+        print('NOT RUN landscape screenshots: the emulator did not turn the screen (portrait viewport)', flush=True)
+    else:
+        tour('uk-landscape', short=True)
     sh('adb shell settings put system user_rotation 0')
 
 
