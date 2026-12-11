@@ -1,0 +1,1038 @@
+# compiler: R8
+# compiler_version: 8.13.19
+# min_api: 29
+# common_typos_disable
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+# pg_map_id: a56793371a6f293a818c614fd837c82283877c3fde285f88b37d2507ffb2c1dd
+# pg_map_hash: SHA-256 a56793371a6f293a818c614fd837c82283877c3fde285f88b37d2507ffb2c1dd
+ua.mhp.traininggame.AssetOrigin -> a.a:
+# {"id":"sourceFile","fileName":"AssetOrigin.java"}
+    android.content.res.AssetManager assets -> a
+    java.util.Map MIME -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Ljava/util/HashMap;"}
+    1:7:void <clinit>():26:26 -> <clinit>
+    8:14:void <clinit>():28:28 -> <clinit>
+    15:21:void <clinit>():29:29 -> <clinit>
+    22:26:void <clinit>():30:30 -> <clinit>
+    27:33:void <clinit>():31:31 -> <clinit>
+    34:40:void <clinit>():32:32 -> <clinit>
+    41:47:void <clinit>():33:33 -> <clinit>
+    48:54:void <clinit>():34:34 -> <clinit>
+    55:61:void <clinit>():35:35 -> <clinit>
+    62:68:void <clinit>():36:36 -> <clinit>
+    69:73:void <clinit>():37:37 -> <clinit>
+    74:80:void <clinit>():38:38 -> <clinit>
+    81:87:void <clinit>():39:39 -> <clinit>
+    88:94:void <clinit>():40:40 -> <clinit>
+    95:102:void <clinit>():41:41 -> <clinit>
+    1:3:void <init>(android.content.res.AssetManager):56:56 -> <init>
+    4:6:void <init>(android.content.res.AssetManager):57:57 -> <init>
+    3:26:boolean isOwn(android.net.Uri):61:61 -> a
+    27:37:boolean isOwn(android.net.Uri):62:62 -> a
+    1:25:android.webkit.WebResourceResponse status(int,java.lang.String):96:96 -> b
+ua.mhp.traininggame.LibraryDocs -> ua.mhp.traininggame.LibraryDocs:
+# {"id":"sourceFile","fileName":"LibraryDocs.java"}
+    java.util.regex.Pattern ID -> a
+    1:9:void <clinit>():32:32 -> <clinit>
+    1:4:void <init>():25:25 -> <init>
+    2:11:java.lang.String[] all(android.content.Context):54:54 -> a
+    12:18:java.lang.String[] all(android.content.Context):55:55 -> a
+    19:48:java.lang.String[] all(android.content.Context):56:56 -> a
+    49:51:java.lang.String[] all(android.content.Context):57:57 -> a
+    52:60:java.lang.String[] all(android.content.Context):58:58 -> a
+    61:63:java.lang.String[] all(android.content.Context):60:60 -> a
+    1:4:java.io.File fileFor(android.net.Uri):101:101 -> b
+    5:14:java.io.File fileFor(android.net.Uri):102:102 -> b
+    15:20:java.io.File fileFor(android.net.Uri):103:103 -> b
+    21:42:java.io.File cacheDir(android.content.Context):92:92 -> b
+    21:42:java.io.File fileFor(android.net.Uri):103 -> b
+    43:49:java.io.File fileFor(android.net.Uri):103:103 -> b
+    50:64:java.io.File fileFor(android.net.Uri):104:104 -> b
+    65:72:java.io.File fileFor(android.net.Uri):102:102 -> b
+    1:18:java.lang.String fileName(java.lang.String):48:48 -> c
+    3:17:boolean known(android.content.Context,java.lang.String):35:35 -> d
+    18:21:boolean known(android.content.Context,java.lang.String):36:36 -> d
+    22:40:java.lang.String asset(java.lang.String):44:44 -> d
+    22:40:boolean known(android.content.Context,java.lang.String):36 -> d
+    41:47:boolean known(android.content.Context,java.lang.String):36:36 -> d
+    48:53:boolean known(android.content.Context,java.lang.String):38:38 -> d
+    1:8:int delete(android.net.Uri,java.lang.String,java.lang.String[]):150:150 -> delete
+    1:6:java.io.File prepare(android.content.Context,java.lang.String):76:76 -> e
+    7:28:java.io.File cacheDir(android.content.Context):92:92 -> e
+    7:28:java.io.File prepare(android.content.Context,java.lang.String):77 -> e
+    29:49:java.io.File prepare(android.content.Context,java.lang.String):78:78 -> e
+    50:58:java.io.File prepare(android.content.Context,java.lang.String):79:79 -> e
+    59:74:java.io.File prepare(android.content.Context,java.lang.String):80:80 -> e
+    75:100:java.io.File prepare(android.content.Context,java.lang.String):81:81 -> e
+    101:104:java.io.InputStream open(android.content.Context,java.lang.String):65:65 -> e
+    101:104:java.io.File prepare(android.content.Context,java.lang.String):82 -> e
+    105:124:java.lang.String asset(java.lang.String):44:44 -> e
+    105:124:java.io.InputStream open(android.content.Context,java.lang.String):65 -> e
+    105:124:java.io.File prepare(android.content.Context,java.lang.String):82 -> e
+    125:128:java.io.InputStream open(android.content.Context,java.lang.String):65:65 -> e
+    125:128:java.io.File prepare(android.content.Context,java.lang.String):82 -> e
+    129:135:java.io.File prepare(android.content.Context,java.lang.String):82:82 -> e
+    136:137:void copy(java.io.InputStream,java.io.OutputStream):96:96 -> e
+    136:137:java.io.File prepare(android.content.Context,java.lang.String):83 -> e
+    138:148:void copy(java.io.InputStream,java.io.OutputStream):97:97 -> e
+    138:148:java.io.File prepare(android.content.Context,java.lang.String):83 -> e
+    149:154:java.io.File prepare(android.content.Context,java.lang.String):84:84 -> e
+    155:172:java.io.File prepare(android.content.Context,java.lang.String):85:85 -> e
+    173:192:java.io.File prepare(android.content.Context,java.lang.String):82:82 -> e
+    193:200:java.io.File prepare(android.content.Context,java.lang.String):76:76 -> e
+    1:3:android.net.Uri share(android.content.Context,java.lang.String):70:70 -> f
+    4:29:android.net.Uri share(android.content.Context,java.lang.String):71:71 -> f
+    1:19:java.lang.String getType(android.net.Uri):121:121 -> getType
+    1:8:android.net.Uri insert(android.net.Uri,android.content.ContentValues):145:145 -> insert
+    1:2:boolean onCreate():0:0 -> onCreate
+    1:8:android.os.ParcelFileDescriptor openFile(android.net.Uri,java.lang.String):115:115 -> openFile
+    9:19:android.os.ParcelFileDescriptor openFile(android.net.Uri,java.lang.String):116:116 -> openFile
+    20:27:android.os.ParcelFileDescriptor openFile(android.net.Uri,java.lang.String):115:115 -> openFile
+    1:1:android.database.Cursor query(android.net.Uri,java.lang.String[],java.lang.String,java.lang.String[],java.lang.String):128:128 -> query
+    2:7:android.database.Cursor query(android.net.Uri,java.lang.String[],java.lang.String,java.lang.String[],java.lang.String):132:137 -> query
+    8:8:android.database.Cursor query(android.net.Uri,java.lang.String[],java.lang.String,java.lang.String[],java.lang.String):139:139 -> query
+    1:8:int update(android.net.Uri,android.content.ContentValues,java.lang.String,java.lang.String[]):155:155 -> update
+ua.mhp.traininggame.MainActivity -> ua.mhp.traininggame.MainActivity:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    android.widget.FrameLayout root -> a
+    android.webkit.WebView web -> b
+    ua.mhp.traininggame.AssetOrigin assets -> c
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/a;"}
+    ua.mhp.traininggame.ProgressFile progress -> d
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/v;"}
+    ua.mhp.traininggame.MainActivity$BackHandler backHandler -> e
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/k;"}
+    boolean debuggable -> f
+    boolean canGoBack -> g
+    boolean pageReady -> h
+    android.view.View splash -> i
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Landroid/widget/FrameLayout;"}
+    java.util.List pendingEvents -> j
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Ljava/util/ArrayList;"}
+    long lastRendererCrash -> k
+    int BACKGROUND -> l
+    7:13:void <clinit>():82:82 -> <clinit>
+    1:3:void <init>():74:74 -> <init>
+    4:11:void <init>():99:99 -> <init>
+    1:21:void dispatchToWeb(java.lang.String,java.lang.String):305:305 -> a
+    22:40:void dispatchToWeb(java.lang.String,java.lang.String):306:306 -> a
+    41:53:void dispatchToWeb(java.lang.String,java.lang.String):307:307 -> a
+    54:59:void dispatchToWeb(java.lang.String,java.lang.String):308:308 -> a
+    1:2:void onActivityResult(int,int,android.content.Intent):439:440 -> onActivityResult
+    3:5:void onActivityResult(int,int,android.content.Intent):442:444 -> onActivityResult
+    6:6:void finishSaveDocument(java.lang.String,android.net.Uri):423:423 -> onActivityResult
+    6:6:void onActivityResult(int,int,android.content.Intent):444 -> onActivityResult
+    7:7:java.io.InputStream ua.mhp.traininggame.LibraryDocs.open(android.content.Context,java.lang.String):65:65 -> onActivityResult
+    7:7:void finishSaveDocument(java.lang.String,android.net.Uri):426 -> onActivityResult
+    7:7:void onActivityResult(int,int,android.content.Intent):444 -> onActivityResult
+    8:8:java.lang.String ua.mhp.traininggame.LibraryDocs.asset(java.lang.String):44:44 -> onActivityResult
+    8:8:java.io.InputStream ua.mhp.traininggame.LibraryDocs.open(android.content.Context,java.lang.String):65 -> onActivityResult
+    8:8:void finishSaveDocument(java.lang.String,android.net.Uri):426 -> onActivityResult
+    8:8:void onActivityResult(int,int,android.content.Intent):444 -> onActivityResult
+    9:9:java.io.InputStream ua.mhp.traininggame.LibraryDocs.open(android.content.Context,java.lang.String):65:65 -> onActivityResult
+    9:9:void finishSaveDocument(java.lang.String,android.net.Uri):426 -> onActivityResult
+    9:9:void onActivityResult(int,int,android.content.Intent):444 -> onActivityResult
+    10:10:void finishSaveDocument(java.lang.String,android.net.Uri):426:426 -> onActivityResult
+    10:10:void onActivityResult(int,int,android.content.Intent):444 -> onActivityResult
+    11:12:void ua.mhp.traininggame.LibraryDocs.copy(java.io.InputStream,java.io.OutputStream):96:97 -> onActivityResult
+    11:12:void finishSaveDocument(java.lang.String,android.net.Uri):428 -> onActivityResult
+    11:12:void onActivityResult(int,int,android.content.Intent):444 -> onActivityResult
+    13:14:void finishSaveDocument(java.lang.String,android.net.Uri):429:430 -> onActivityResult
+    13:14:void onActivityResult(int,int,android.content.Intent):444 -> onActivityResult
+    15:15:void finishSaveDocument(java.lang.String,android.net.Uri):427:427 -> onActivityResult
+    15:15:void onActivityResult(int,int,android.content.Intent):444 -> onActivityResult
+    16:16:void finishSaveDocument(java.lang.String,android.net.Uri):426:426 -> onActivityResult
+    16:16:void onActivityResult(int,int,android.content.Intent):444 -> onActivityResult
+    17:18:void finishSaveDocument(java.lang.String,android.net.Uri):431:432 -> onActivityResult
+    17:18:void onActivityResult(int,int,android.content.Intent):444 -> onActivityResult
+    19:19:void onActivityResult(int,int,android.content.Intent):445:445 -> onActivityResult
+    20:21:void onActivityResult(int,int,android.content.Intent):449:450 -> onActivityResult
+    22:27:void onActivityResult(int,int,android.content.Intent):454:459 -> onActivityResult
+    28:28:void onActivityResult(int,int,android.content.Intent):456:456 -> onActivityResult
+    29:29:void onActivityResult(int,int,android.content.Intent):454:454 -> onActivityResult
+    30:30:void onActivityResult(int,int,android.content.Intent):460:460 -> onActivityResult
+    31:32:void onActivityResult(int,int,android.content.Intent):463:464 -> onActivityResult
+    33:33:void onActivityResult(int,int,android.content.Intent):467:467 -> onActivityResult
+    34:38:void onActivityResult(int,int,android.content.Intent):469:473 -> onActivityResult
+    39:40:void onActivityResult(int,int,android.content.Intent):475:476 -> onActivityResult
+    41:41:void onActivityResult(int,int,android.content.Intent):468:468 -> onActivityResult
+    42:42:void onActivityResult(int,int,android.content.Intent):467:467 -> onActivityResult
+    43:43:void onActivityResult(int,int,android.content.Intent):477:477 -> onActivityResult
+    1:4:void onBackPressed():338:338 -> onBackPressed
+    5:13:void backToWeb():315:315 -> onBackPressed
+    5:13:void onBackPressed():338 -> onBackPressed
+    14:25:void backToWeb():319:319 -> onBackPressed
+    14:25:void onBackPressed():338 -> onBackPressed
+    26:29:void backToWeb():316:316 -> onBackPressed
+    26:29:void onBackPressed():338 -> onBackPressed
+    30:33:void onBackPressed():339:339 -> onBackPressed
+    1:3:void onConfigurationChanged(android.content.res.Configuration):299:299 -> onConfigurationChanged
+    4:11:void onConfigurationChanged(android.content.res.Configuration):300:300 -> onConfigurationChanged
+    12:24:int textZoom():293:293 -> onConfigurationChanged
+    12:24:void onConfigurationChanged(android.content.res.Configuration):300 -> onConfigurationChanged
+    25:42:int textZoom():294:294 -> onConfigurationChanged
+    25:42:void onConfigurationChanged(android.content.res.Configuration):300 -> onConfigurationChanged
+    43:46:void onConfigurationChanged(android.content.res.Configuration):300:300 -> onConfigurationChanged
+    1:3:void onCreate(android.os.Bundle):104:104 -> onCreate
+    4:24:void onCreate(android.os.Bundle):105:105 -> onCreate
+    25:32:void onCreate(android.os.Bundle):106:106 -> onCreate
+    33:43:void onCreate(android.os.Bundle):107:107 -> onCreate
+    44:50:void onCreate(android.os.Bundle):108:108 -> onCreate
+    51:57:void onCreate(android.os.Bundle):110:110 -> onCreate
+    58:62:void onCreate(android.os.Bundle):111:111 -> onCreate
+    63:67:void onCreate(android.os.Bundle):112:112 -> onCreate
+    68:71:void setUpWindow():151:151 -> onCreate
+    68:71:void onCreate(android.os.Bundle):113 -> onCreate
+    72:77:void setUpWindow():152:152 -> onCreate
+    72:77:void onCreate(android.os.Bundle):113 -> onCreate
+    78:80:void setUpEdgeToEdge(android.view.Window):168:168 -> onCreate
+    78:80:void setUpWindow():153 -> onCreate
+    78:80:void onCreate(android.os.Bundle):113 -> onCreate
+    81:83:void setUpEdgeToEdge(android.view.Window):169:169 -> onCreate
+    81:83:void setUpWindow():153 -> onCreate
+    81:83:void onCreate(android.os.Bundle):113 -> onCreate
+    84:86:void setUpEdgeToEdge(android.view.Window):170:170 -> onCreate
+    84:86:void setUpWindow():153 -> onCreate
+    84:86:void onCreate(android.os.Bundle):113 -> onCreate
+    87:91:void setUpEdgeToEdge(android.view.Window):171:171 -> onCreate
+    87:91:void setUpWindow():153 -> onCreate
+    87:91:void onCreate(android.os.Bundle):113 -> onCreate
+    92:93:void setUpEdgeToEdge(android.view.Window):172:172 -> onCreate
+    92:93:void setUpWindow():153 -> onCreate
+    92:93:void onCreate(android.os.Bundle):113 -> onCreate
+    94:96:void setUpEdgeToEdge(android.view.Window):173:173 -> onCreate
+    94:96:void setUpWindow():153 -> onCreate
+    94:96:void onCreate(android.os.Bundle):113 -> onCreate
+    97:102:void setUpEdgeToEdge(android.view.Window):174:174 -> onCreate
+    97:102:void setUpWindow():153 -> onCreate
+    97:102:void onCreate(android.os.Bundle):113 -> onCreate
+    103:105:void setUpEdgeToEdge(android.view.Window):177:177 -> onCreate
+    103:105:void setUpWindow():153 -> onCreate
+    103:105:void onCreate(android.os.Bundle):113 -> onCreate
+    106:117:void setUpEdgeToEdge(android.view.Window):180:180 -> onCreate
+    106:117:void setUpWindow():153 -> onCreate
+    106:117:void onCreate(android.os.Bundle):113 -> onCreate
+    118:120:void setUpWindow():156:156 -> onCreate
+    118:120:void onCreate(android.os.Bundle):113 -> onCreate
+    121:127:void setUpWindow():157:157 -> onCreate
+    121:127:void onCreate(android.os.Bundle):113 -> onCreate
+    128:134:void onCreate(android.os.Bundle):114:114 -> onCreate
+    135:139:void createWebView():197:197 -> onCreate
+    135:139:void onCreate(android.os.Bundle):115 -> onCreate
+    140:146:void createWebView():198:198 -> onCreate
+    140:146:void onCreate(android.os.Bundle):115 -> onCreate
+    147:149:void createWebView():199:199 -> onCreate
+    147:149:void onCreate(android.os.Bundle):115 -> onCreate
+    150:155:void createWebView():200:200 -> onCreate
+    150:155:void onCreate(android.os.Bundle):115 -> onCreate
+    156:158:void createWebView():201:201 -> onCreate
+    156:158:void onCreate(android.os.Bundle):115 -> onCreate
+    159:161:void createWebView():202:202 -> onCreate
+    159:161:void onCreate(android.os.Bundle):115 -> onCreate
+    162:164:void createWebView():203:203 -> onCreate
+    162:164:void onCreate(android.os.Bundle):115 -> onCreate
+    165:167:void createWebView():204:204 -> onCreate
+    165:167:void onCreate(android.os.Bundle):115 -> onCreate
+    168:170:void createWebView():205:205 -> onCreate
+    168:170:void onCreate(android.os.Bundle):115 -> onCreate
+    171:173:void createWebView():206:206 -> onCreate
+    171:173:void onCreate(android.os.Bundle):115 -> onCreate
+    174:176:void createWebView():207:207 -> onCreate
+    174:176:void onCreate(android.os.Bundle):115 -> onCreate
+    177:179:void createWebView():208:208 -> onCreate
+    177:179:void onCreate(android.os.Bundle):115 -> onCreate
+    180:182:void createWebView():209:209 -> onCreate
+    180:182:void onCreate(android.os.Bundle):115 -> onCreate
+    183:195:int textZoom():293:293 -> onCreate
+    183:195:void createWebView():213 -> onCreate
+    183:195:void onCreate(android.os.Bundle):115 -> onCreate
+    196:213:int textZoom():294:294 -> onCreate
+    196:213:void createWebView():213 -> onCreate
+    196:213:void onCreate(android.os.Bundle):115 -> onCreate
+    214:216:void createWebView():213:213 -> onCreate
+    214:216:void onCreate(android.os.Bundle):115 -> onCreate
+    217:226:void createWebView():214:214 -> onCreate
+    217:226:void onCreate(android.os.Bundle):115 -> onCreate
+    227:236:void createWebView():221:221 -> onCreate
+    227:236:void onCreate(android.os.Bundle):115 -> onCreate
+    237:248:void createWebView():262:262 -> onCreate
+    237:248:void onCreate(android.os.Bundle):115 -> onCreate
+    249:261:void createWebView():263:263 -> onCreate
+    249:261:void onCreate(android.os.Bundle):115 -> onCreate
+    262:266:void showSplash():121:121 -> onCreate
+    262:266:void onCreate(android.os.Bundle):116 -> onCreate
+    267:269:void showSplash():122:122 -> onCreate
+    267:269:void onCreate(android.os.Bundle):116 -> onCreate
+    270:272:void showSplash():123:123 -> onCreate
+    270:272:void onCreate(android.os.Bundle):116 -> onCreate
+    273:279:void showSplash():124:124 -> onCreate
+    273:279:void onCreate(android.os.Bundle):116 -> onCreate
+    280:282:void showSplash():125:125 -> onCreate
+    280:282:void onCreate(android.os.Bundle):116 -> onCreate
+    283:299:void showSplash():126:126 -> onCreate
+    283:299:void onCreate(android.os.Bundle):116 -> onCreate
+    300:309:void showSplash():127:127 -> onCreate
+    300:309:void onCreate(android.os.Bundle):116 -> onCreate
+    310:319:void showSplash():128:128 -> onCreate
+    310:319:void onCreate(android.os.Bundle):116 -> onCreate
+    320:321:void showSplash():130:130 -> onCreate
+    320:321:void onCreate(android.os.Bundle):116 -> onCreate
+    322:334:void showSplash():131:131 -> onCreate
+    322:334:void onCreate(android.os.Bundle):116 -> onCreate
+    335:342:void onCreate(android.os.Bundle):117:117 -> onCreate
+    1:4:void onDestroy():559:559 -> onDestroy
+    5:11:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):358:358 -> onDestroy
+    5:11:void onDestroy():559 -> onDestroy
+    12:17:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):359:359 -> onDestroy
+    12:17:void onDestroy():559 -> onDestroy
+    18:21:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):361:361 -> onDestroy
+    18:21:void onDestroy():559 -> onDestroy
+    22:23:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):362:362 -> onDestroy
+    22:23:void onDestroy():559 -> onDestroy
+    24:27:void onDestroy():560:560 -> onDestroy
+    28:32:void onDestroy():561:561 -> onDestroy
+    33:39:void onDestroy():562:562 -> onDestroy
+    40:45:void onDestroy():563:563 -> onDestroy
+    46:47:void onDestroy():564:564 -> onDestroy
+    48:51:void onDestroy():566:566 -> onDestroy
+    1:7:void onPause():547:547 -> onPause
+    8:11:void onPause():548:548 -> onPause
+    1:3:void onResume():553:553 -> onResume
+    4:11:void onResume():554:554 -> onResume
+    1:3:void onSaveInstanceState(android.os.Bundle):143:143 -> onSaveInstanceState
+    4:11:void onSaveInstanceState(android.os.Bundle):144:144 -> onSaveInstanceState
+ua.mhp.traininggame.MainActivity$$ExternalSyntheticApiModelOutline0 -> a.b:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:5:int a.MainActivity$$ExternalSyntheticApiModelOutline0.m():0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:android.graphics.Insets a.MainActivity$$ExternalSyntheticApiModelOutline0.m(android.view.WindowInsets,int):0:0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:3:android.view.WindowInsets a.MainActivity$$ExternalSyntheticApiModelOutline0.m():0:0 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:android.view.WindowInsetsController a.MainActivity$$ExternalSyntheticApiModelOutline0.m(android.view.Window):0:0 -> d
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:void a.MainActivity$$ExternalSyntheticApiModelOutline0.m(android.view.Window):0:0 -> e
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:7:void a.MainActivity$$ExternalSyntheticApiModelOutline0.m(android.view.WindowInsetsController):0:0 -> f
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:int a.MainActivity$$ExternalSyntheticApiModelOutline0.m$1():0:0 -> g
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:int a.MainActivity$$ExternalSyntheticApiModelOutline0.m$2():0:0 -> h
+      # {"id":"com.android.tools.r8.synthesized"}
+ua.mhp.traininggame.MainActivity$$ExternalSyntheticLambda10 -> a.c:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    ua.mhp.traininggame.MainActivity ua.mhp.traininggame.MainActivity$$InternalSyntheticLambda$1$e0594794caf74434396d4ae666c7a8e6cf4deb5ab6afab1aea63e36729f13276$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$$ExternalSyntheticLambda10.<init>(ua.mhp.traininggame.MainActivity):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    10:22:void ua.mhp.traininggame.MainActivity.lambda$backToWeb$2(java.lang.String):321:321 -> onReceiveValue
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Ljava/lang/Object;)V"}
+ua.mhp.traininggame.MainActivity$$ExternalSyntheticLambda11 -> a.d:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    int a.MainActivity$$ExternalSyntheticLambda11.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    ua.mhp.traininggame.MainActivity ua.mhp.traininggame.MainActivity$$InternalSyntheticLambda$2$fe246138c4eda843cf899cded531eaf1e32f1656f303775e359d0227622b1ced$0.f$0 -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Ljava/lang/Object;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    android.view.View ua.mhp.traininggame.MainActivity$$InternalSyntheticLambda$2$fe246138c4eda843cf899cded531eaf1e32f1656f303775e359d0227622b1ced$0.f$1 -> c
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Ljava/lang/Object;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:10:void a.MainActivity$$ExternalSyntheticLambda11.<init>(java.lang.Object,java.lang.Object,int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    14:20:void ua.mhp.traininggame.MainActivity$Bridge.lambda$saveDocument$2(java.lang.String):524:524 -> run
+    14:20:void a.MainActivity$$ExternalSyntheticLambda11.run():0 -> run
+      # {"id":"com.android.tools.r8.synthesized"}
+    21:39:void ua.mhp.traininggame.MainActivity.saveDocument(java.lang.String):408:408 -> run
+    21:39:void ua.mhp.traininggame.MainActivity$Bridge.lambda$saveDocument$2(java.lang.String):524 -> run
+    21:39:void a.MainActivity$$ExternalSyntheticLambda11.run():0 -> run
+    40:48:void ua.mhp.traininggame.MainActivity.saveDocument(java.lang.String):410:410 -> run
+    40:48:void ua.mhp.traininggame.MainActivity$Bridge.lambda$saveDocument$2(java.lang.String):524 -> run
+    40:48:void a.MainActivity$$ExternalSyntheticLambda11.run():0 -> run
+    49:54:void ua.mhp.traininggame.MainActivity.saveDocument(java.lang.String):411:411 -> run
+    49:54:void ua.mhp.traininggame.MainActivity$Bridge.lambda$saveDocument$2(java.lang.String):524 -> run
+    49:54:void a.MainActivity$$ExternalSyntheticLambda11.run():0 -> run
+    55:60:void ua.mhp.traininggame.MainActivity.saveDocument(java.lang.String):412:412 -> run
+    55:60:void ua.mhp.traininggame.MainActivity$Bridge.lambda$saveDocument$2(java.lang.String):524 -> run
+    55:60:void a.MainActivity$$ExternalSyntheticLambda11.run():0 -> run
+    61:70:void ua.mhp.traininggame.MainActivity.saveDocument(java.lang.String):413:413 -> run
+    61:70:void ua.mhp.traininggame.MainActivity$Bridge.lambda$saveDocument$2(java.lang.String):524 -> run
+    61:70:void a.MainActivity$$ExternalSyntheticLambda11.run():0 -> run
+    71:74:void ua.mhp.traininggame.MainActivity.saveDocument(java.lang.String):415:415 -> run
+    71:74:void ua.mhp.traininggame.MainActivity$Bridge.lambda$saveDocument$2(java.lang.String):524 -> run
+    71:74:void a.MainActivity$$ExternalSyntheticLambda11.run():0 -> run
+    75:82:void ua.mhp.traininggame.MainActivity.saveDocument(java.lang.String):417:417 -> run
+    75:82:void ua.mhp.traininggame.MainActivity$Bridge.lambda$saveDocument$2(java.lang.String):524 -> run
+    75:82:void a.MainActivity$$ExternalSyntheticLambda11.run():0 -> run
+    83:86:void a.MainActivity$$ExternalSyntheticLambda11.run():0:0 -> run
+    87:92:void ua.mhp.traininggame.MainActivity.lambda$hideSplash$0(android.view.View):138:138 -> run
+    87:92:void a.MainActivity$$ExternalSyntheticLambda11.run():0 -> run
+ua.mhp.traininggame.MainActivity$$ExternalSyntheticLambda8 -> a.e:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    int a.MainActivity$$ExternalSyntheticLambda8.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    ua.mhp.traininggame.MainActivity ua.mhp.traininggame.MainActivity$$InternalSyntheticLambda$1$3d3912edfcc37d9afc8773a7ca708680c0736852f1cb55bda3e9c0691a84794b$0.f$0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.MainActivity$$ExternalSyntheticLambda8.<init>(ua.mhp.traininggame.MainActivity,int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    19:25:void ua.mhp.traininggame.MainActivity.startImport():382:382 -> run
+    19:25:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+      # {"id":"com.android.tools.r8.synthesized"}
+    26:31:void ua.mhp.traininggame.MainActivity.startImport():383:383 -> run
+    26:31:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    32:43:void ua.mhp.traininggame.MainActivity.startImport():384:384 -> run
+    32:43:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    44:51:void ua.mhp.traininggame.MainActivity.startImport():385:385 -> run
+    44:51:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    52:55:void ua.mhp.traininggame.MainActivity.startImport():387:387 -> run
+    52:55:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    56:61:void ua.mhp.traininggame.MainActivity.startImport():389:389 -> run
+    56:61:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    62:66:void a.MainActivity$$ExternalSyntheticLambda8.run():0:0 -> run
+    67:84:void ua.mhp.traininggame.MainActivity.startExport():369:369 -> run
+    67:84:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    85:91:void ua.mhp.traininggame.MainActivity.startExport():370:370 -> run
+    85:91:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    92:95:void ua.mhp.traininggame.MainActivity.startExport():371:371 -> run
+    92:95:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    96:118:void ua.mhp.traininggame.MainActivity.startExport():372:372 -> run
+    96:118:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    119:126:void ua.mhp.traininggame.MainActivity.startExport():373:373 -> run
+    119:126:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    127:130:void ua.mhp.traininggame.MainActivity.startExport():375:375 -> run
+    127:130:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    131:136:void ua.mhp.traininggame.MainActivity.startExport():377:377 -> run
+    131:136:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    137:138:void a.MainActivity$$ExternalSyntheticLambda8.run():0:0 -> run
+    139:144:void ua.mhp.traininggame.MainActivity.hideSplash():135:135 -> run
+    139:144:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    145:146:void ua.mhp.traininggame.MainActivity.hideSplash():137:137 -> run
+    145:146:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+    147:176:void ua.mhp.traininggame.MainActivity.hideSplash():138:138 -> run
+    147:176:void a.MainActivity$$ExternalSyntheticLambda8.run():0 -> run
+ua.mhp.traininggame.MainActivity$$ExternalSyntheticLambda9 -> a.f:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    int a.MainActivity$$ExternalSyntheticLambda9.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$$ExternalSyntheticLambda9.<init>(int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    8:20:android.view.WindowInsets ua.mhp.traininggame.PdfViewerActivity.lambda$edgeToEdge$4(android.view.View,android.view.WindowInsets):197:197 -> onApplyWindowInsets
+    8:20:android.view.WindowInsets a.MainActivity$$ExternalSyntheticLambda9.onApplyWindowInsets(android.view.View,android.view.WindowInsets):0 -> onApplyWindowInsets
+      # {"id":"com.android.tools.r8.synthesized"}
+    21:31:android.view.WindowInsets ua.mhp.traininggame.PdfViewerActivity.lambda$edgeToEdge$4(android.view.View,android.view.WindowInsets):198:198 -> onApplyWindowInsets
+    21:31:android.view.WindowInsets a.MainActivity$$ExternalSyntheticLambda9.onApplyWindowInsets(android.view.View,android.view.WindowInsets):0 -> onApplyWindowInsets
+    32:36:android.view.WindowInsets ua.mhp.traininggame.PdfViewerActivity.lambda$edgeToEdge$4(android.view.View,android.view.WindowInsets):199:199 -> onApplyWindowInsets
+    32:36:android.view.WindowInsets a.MainActivity$$ExternalSyntheticLambda9.onApplyWindowInsets(android.view.View,android.view.WindowInsets):0 -> onApplyWindowInsets
+    37:38:android.view.WindowInsets a.MainActivity$$ExternalSyntheticLambda9.onApplyWindowInsets(android.view.View,android.view.WindowInsets):0:0 -> onApplyWindowInsets
+    39:51:android.view.WindowInsets ua.mhp.traininggame.MainActivity.applyInsets(android.view.View,android.view.WindowInsets):185:185 -> onApplyWindowInsets
+    39:51:android.view.WindowInsets a.MainActivity$$ExternalSyntheticLambda9.onApplyWindowInsets(android.view.View,android.view.WindowInsets):0 -> onApplyWindowInsets
+    52:59:android.view.WindowInsets ua.mhp.traininggame.MainActivity.applyInsets(android.view.View,android.view.WindowInsets):186:186 -> onApplyWindowInsets
+    52:59:android.view.WindowInsets a.MainActivity$$ExternalSyntheticLambda9.onApplyWindowInsets(android.view.View,android.view.WindowInsets):0 -> onApplyWindowInsets
+    60:76:android.view.WindowInsets ua.mhp.traininggame.MainActivity.applyInsets(android.view.View,android.view.WindowInsets):187:187 -> onApplyWindowInsets
+    60:76:android.view.WindowInsets a.MainActivity$$ExternalSyntheticLambda9.onApplyWindowInsets(android.view.View,android.view.WindowInsets):0 -> onApplyWindowInsets
+    77:82:android.view.WindowInsets ua.mhp.traininggame.MainActivity.applyInsets(android.view.View,android.view.WindowInsets):188:188 -> onApplyWindowInsets
+    77:82:android.view.WindowInsets a.MainActivity$$ExternalSyntheticLambda9.onApplyWindowInsets(android.view.View,android.view.WindowInsets):0 -> onApplyWindowInsets
+ua.mhp.traininggame.MainActivity$1 -> a.g:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    ua.mhp.traininggame.MainActivity this$0 -> a
+    1:6:void <init>(ua.mhp.traininggame.MainActivity):214:214 -> <init>
+    1:53:boolean onConsoleMessage(android.webkit.ConsoleMessage):217:217 -> onConsoleMessage
+ua.mhp.traininggame.MainActivity$2 -> a.h:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    ua.mhp.traininggame.MainActivity this$0 -> a
+    1:6:void <init>(ua.mhp.traininggame.MainActivity):221:221 -> <init>
+    1:14:void onPageFinished(android.webkit.WebView,java.lang.String):240:240 -> onPageFinished
+    15:16:void onPageFinished(android.webkit.WebView,java.lang.String):241:241 -> onPageFinished
+    17:29:void onPageFinished(android.webkit.WebView,java.lang.String):242:242 -> onPageFinished
+    30:49:void onPageFinished(android.webkit.WebView,java.lang.String):243:243 -> onPageFinished
+    50:53:void onPageFinished(android.webkit.WebView,java.lang.String):244:244 -> onPageFinished
+    1:5:void onPageStarted(android.webkit.WebView,java.lang.String,android.graphics.Bitmap):234:234 -> onPageStarted
+    6:7:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):326:326 -> onPageStarted
+    6:7:void onPageStarted(android.webkit.WebView,java.lang.String,android.graphics.Bitmap):235 -> onPageStarted
+    8:11:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327:327 -> onPageStarted
+    8:11:void onPageStarted(android.webkit.WebView,java.lang.String,android.graphics.Bitmap):235 -> onPageStarted
+    12:18:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):358:358 -> onPageStarted
+    12:18:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327 -> onPageStarted
+    12:18:void onPageStarted(android.webkit.WebView,java.lang.String,android.graphics.Bitmap):235 -> onPageStarted
+    19:24:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):359:359 -> onPageStarted
+    19:24:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327 -> onPageStarted
+    19:24:void onPageStarted(android.webkit.WebView,java.lang.String,android.graphics.Bitmap):235 -> onPageStarted
+    25:27:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):361:361 -> onPageStarted
+    25:27:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327 -> onPageStarted
+    25:27:void onPageStarted(android.webkit.WebView,java.lang.String,android.graphics.Bitmap):235 -> onPageStarted
+    28:30:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):362:362 -> onPageStarted
+    28:30:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327 -> onPageStarted
+    28:30:void onPageStarted(android.webkit.WebView,java.lang.String,android.graphics.Bitmap):235 -> onPageStarted
+    1:23:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):250:250 -> onRenderProcessGone
+    24:32:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):251:251 -> onRenderProcessGone
+    33:38:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):252:252 -> onRenderProcessGone
+    39:40:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):253:253 -> onRenderProcessGone
+    41:44:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):254:254 -> onRenderProcessGone
+    45:64:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):255:255 -> onRenderProcessGone
+    65:68:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):256:256 -> onRenderProcessGone
+    69:82:void ua.mhp.traininggame.MainActivity.showCrashScreen():269:269 -> onRenderProcessGone
+    69:82:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    83:87:void ua.mhp.traininggame.MainActivity.showCrashScreen():270:270 -> onRenderProcessGone
+    83:87:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    88:92:void ua.mhp.traininggame.MainActivity.showCrashScreen():271:271 -> onRenderProcessGone
+    88:92:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    93:95:void ua.mhp.traininggame.MainActivity.showCrashScreen():272:272 -> onRenderProcessGone
+    93:95:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    96:112:void ua.mhp.traininggame.MainActivity.showCrashScreen():273:273 -> onRenderProcessGone
+    96:112:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    113:115:void ua.mhp.traininggame.MainActivity.showCrashScreen():274:274 -> onRenderProcessGone
+    113:115:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    116:121:void ua.mhp.traininggame.MainActivity.showCrashScreen():275:275 -> onRenderProcessGone
+    116:121:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    122:126:void ua.mhp.traininggame.MainActivity.showCrashScreen():276:276 -> onRenderProcessGone
+    122:126:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    127:129:void ua.mhp.traininggame.MainActivity.showCrashScreen():277:277 -> onRenderProcessGone
+    127:129:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    130:134:void ua.mhp.traininggame.MainActivity.showCrashScreen():278:278 -> onRenderProcessGone
+    130:134:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    135:137:void ua.mhp.traininggame.MainActivity.showCrashScreen():280:280 -> onRenderProcessGone
+    135:137:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    138:139:void ua.mhp.traininggame.MainActivity.showCrashScreen():281:281 -> onRenderProcessGone
+    138:139:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    140:142:void ua.mhp.traininggame.MainActivity.showCrashScreen():279:279 -> onRenderProcessGone
+    140:142:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    143:149:void ua.mhp.traininggame.MainActivity.showCrashScreen():282:282 -> onRenderProcessGone
+    143:149:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    150:157:void ua.mhp.traininggame.MainActivity.showCrashScreen():283:283 -> onRenderProcessGone
+    150:157:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    158:166:void ua.mhp.traininggame.MainActivity.showCrashScreen():284:284 -> onRenderProcessGone
+    158:166:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    167:169:void ua.mhp.traininggame.MainActivity.showCrashScreen():285:285 -> onRenderProcessGone
+    167:169:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    170:172:void ua.mhp.traininggame.MainActivity.showCrashScreen():286:286 -> onRenderProcessGone
+    170:172:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    173:183:void ua.mhp.traininggame.MainActivity.showCrashScreen():287:287 -> onRenderProcessGone
+    173:183:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):257 -> onRenderProcessGone
+    184:187:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):258:258 -> onRenderProcessGone
+    1:11:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224:224 -> shouldInterceptRequest
+    12:26:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):67:67 -> shouldInterceptRequest
+    12:26:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    27:30:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):68:68 -> shouldInterceptRequest
+    27:30:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    31:49:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):69:69 -> shouldInterceptRequest
+    31:49:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    50:53:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):70:70 -> shouldInterceptRequest
+    50:53:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    54:81:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):71:71 -> shouldInterceptRequest
+    54:81:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    82:90:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):73:73 -> shouldInterceptRequest
+    82:90:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    91:96:java.lang.String ua.mhp.traininggame.AssetOrigin.mimeOf(java.lang.String):89:89 -> shouldInterceptRequest
+    91:96:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):74 -> shouldInterceptRequest
+    91:96:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    97:110:java.lang.String ua.mhp.traininggame.AssetOrigin.mimeOf(java.lang.String):90:90 -> shouldInterceptRequest
+    97:110:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):74 -> shouldInterceptRequest
+    97:110:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    111:121:java.lang.String ua.mhp.traininggame.AssetOrigin.mimeOf(java.lang.String):91:91 -> shouldInterceptRequest
+    111:121:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):74 -> shouldInterceptRequest
+    111:121:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    122:123:java.lang.String ua.mhp.traininggame.AssetOrigin.mimeOf(java.lang.String):92:92 -> shouldInterceptRequest
+    122:123:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):74 -> shouldInterceptRequest
+    122:123:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    124:149:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):75:75 -> shouldInterceptRequest
+    124:149:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    150:160:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):76:76 -> shouldInterceptRequest
+    150:160:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    161:165:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):77:77 -> shouldInterceptRequest
+    161:165:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    166:172:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):78:78 -> shouldInterceptRequest
+    166:172:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    173:179:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):79:79 -> shouldInterceptRequest
+    173:179:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    180:194:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):80:80 -> shouldInterceptRequest
+    180:194:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    195:198:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):81:81 -> shouldInterceptRequest
+    195:198:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    199:203:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):84:84 -> shouldInterceptRequest
+    199:203:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    204:208:android.webkit.WebResourceResponse ua.mhp.traininggame.AssetOrigin.handle(android.net.Uri):71:71 -> shouldInterceptRequest
+    204:208:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):224 -> shouldInterceptRequest
+    1:11:boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest):229:229 -> shouldOverrideUrlLoading
+ua.mhp.traininggame.MainActivity$BackHandler -> a.k:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    android.app.Activity activity -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Lua/mhp/traininggame/MainActivity;"}
+    android.window.OnBackInvokedCallback callback -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/j;"}
+    boolean registered -> c
+    1:3:void <init>(ua.mhp.traininggame.MainActivity):352:352 -> <init>
+    4:5:void <init>(ua.mhp.traininggame.MainActivity):353:353 -> <init>
+    6:13:void <init>(ua.mhp.traininggame.MainActivity):354:354 -> <init>
+ua.mhp.traininggame.MainActivity$BackHandler$$ExternalSyntheticApiModelOutline0 -> a.i:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:5:android.window.OnBackInvokedDispatcher a.MainActivity$BackHandler$$ExternalSyntheticApiModelOutline0.m(ua.mhp.traininggame.MainActivity):0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:void a.MainActivity$BackHandler$$ExternalSyntheticApiModelOutline0.m(android.window.OnBackInvokedDispatcher,a.MainActivity$BackHandler$$ExternalSyntheticLambda3):0:0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/window/OnBackInvokedDispatcher;La/j;)V"}
+    1:4:void a.MainActivity$BackHandler$$ExternalSyntheticApiModelOutline0.m$1(android.window.OnBackInvokedDispatcher,a.MainActivity$BackHandler$$ExternalSyntheticLambda3):0:0 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/window/OnBackInvokedDispatcher;La/j;)V"}
+ua.mhp.traininggame.MainActivity$BackHandler$$ExternalSyntheticLambda3 -> a.j:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    ua.mhp.traininggame.MainActivity ua.mhp.traininggame.MainActivity$BackHandler$$InternalSyntheticLambda$1$41727fefb3f6a7cea728ccf95e790d54c4ddcdf54a4a75af6ad3eee8b43f0e6f$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$BackHandler$$ExternalSyntheticLambda3.<init>(ua.mhp.traininggame.MainActivity):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    5:13:void ua.mhp.traininggame.MainActivity.backToWeb():315:315 -> onBackInvoked
+    14:25:void ua.mhp.traininggame.MainActivity.backToWeb():319:319 -> onBackInvoked
+    26:29:void ua.mhp.traininggame.MainActivity.backToWeb():316:316 -> onBackInvoked
+ua.mhp.traininggame.MainActivity$Bridge -> a.n:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    ua.mhp.traininggame.MainActivity this$0 -> a
+    1:6:void <init>(ua.mhp.traininggame.MainActivity):485:485 -> <init>
+    1:12:void appReady():530:530 -> appReady
+    1:18:java.lang.String appVersion():536:536 -> appVersion
+    19:21:java.lang.String appVersion():538:538 -> appVersion
+    1:12:void exportProgress():503:503 -> exportProgress
+    1:12:void importProgress():508:508 -> importProgress
+    3:6:void openDocument(java.lang.String):513:513 -> openDocument
+    1:17:void openDocumentAt(java.lang.String,int,java.lang.String):519:519 -> openDocumentAt
+    1:9:java.lang.String readProgress():488:488 -> readProgress
+    1:18:void saveDocument(java.lang.String):524:524 -> saveDocument
+    1:11:void setCanGoBack(boolean):498:498 -> setCanGoBack
+    1:9:boolean writeProgress(java.lang.String):493:493 -> writeProgress
+    10:24:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):81:81 -> writeProgress
+    10:24:boolean writeProgress(java.lang.String):493 -> writeProgress
+    25:28:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):82:82 -> writeProgress
+    25:28:boolean writeProgress(java.lang.String):493 -> writeProgress
+    29:34:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):85:85 -> writeProgress
+    29:34:boolean writeProgress(java.lang.String):493 -> writeProgress
+    35:43:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):86:86 -> writeProgress
+    35:43:boolean writeProgress(java.lang.String):493 -> writeProgress
+    44:48:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):87:87 -> writeProgress
+    44:48:boolean writeProgress(java.lang.String):493 -> writeProgress
+    49:50:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):93:93 -> writeProgress
+    49:50:boolean writeProgress(java.lang.String):493 -> writeProgress
+    51:81:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):94:94 -> writeProgress
+    51:81:boolean writeProgress(java.lang.String):493 -> writeProgress
+    82:86:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):95:95 -> writeProgress
+    82:86:boolean writeProgress(java.lang.String):493 -> writeProgress
+    87:91:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):89:89 -> writeProgress
+    87:91:boolean writeProgress(java.lang.String):493 -> writeProgress
+    92:93:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):90:90 -> writeProgress
+    92:93:boolean writeProgress(java.lang.String):493 -> writeProgress
+    94:95:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):91:91 -> writeProgress
+    94:95:boolean writeProgress(java.lang.String):493 -> writeProgress
+    96:99:boolean ua.mhp.traininggame.ProgressFile.write(java.lang.String):96:96 -> writeProgress
+    96:99:boolean writeProgress(java.lang.String):493 -> writeProgress
+ua.mhp.traininggame.MainActivity$Bridge$$ExternalSyntheticLambda1 -> a.l:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    ua.mhp.traininggame.MainActivity$Bridge ua.mhp.traininggame.MainActivity$Bridge$$InternalSyntheticLambda$2$a47d9596ed42c0a7b268053447cb81eedb15f9e2ba97f9c68f5061f53faf59d6$0.f$0 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/n;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    boolean ua.mhp.traininggame.MainActivity$Bridge$$InternalSyntheticLambda$2$a47d9596ed42c0a7b268053447cb81eedb15f9e2ba97f9c68f5061f53faf59d6$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.MainActivity$Bridge$$ExternalSyntheticLambda1.<init>(a.MainActivity$Bridge,boolean):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/n;Z)V"}
+    5:6:void ua.mhp.traininggame.MainActivity$Bridge.lambda$setCanGoBack$0(boolean):498:498 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+    7:8:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):326:326 -> run
+    7:8:void ua.mhp.traininggame.MainActivity$Bridge.lambda$setCanGoBack$0(boolean):498 -> run
+    9:12:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327:327 -> run
+    9:12:void ua.mhp.traininggame.MainActivity$Bridge.lambda$setCanGoBack$0(boolean):498 -> run
+    13:19:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):358:358 -> run
+    13:19:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327 -> run
+    13:19:void ua.mhp.traininggame.MainActivity$Bridge.lambda$setCanGoBack$0(boolean):498 -> run
+    20:27:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):359:359 -> run
+    20:27:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327 -> run
+    20:27:void ua.mhp.traininggame.MainActivity$Bridge.lambda$setCanGoBack$0(boolean):498 -> run
+    28:31:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):360:360 -> run
+    28:31:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327 -> run
+    28:31:void ua.mhp.traininggame.MainActivity$Bridge.lambda$setCanGoBack$0(boolean):498 -> run
+    32:34:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):361:361 -> run
+    32:34:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327 -> run
+    32:34:void ua.mhp.traininggame.MainActivity$Bridge.lambda$setCanGoBack$0(boolean):498 -> run
+    35:37:void ua.mhp.traininggame.MainActivity$BackHandler.setEnabled(boolean):362:362 -> run
+    35:37:void ua.mhp.traininggame.MainActivity.setCanGoBackOnUi(boolean):327 -> run
+    35:37:void ua.mhp.traininggame.MainActivity$Bridge.lambda$setCanGoBack$0(boolean):498 -> run
+ua.mhp.traininggame.MainActivity$Bridge$$ExternalSyntheticLambda3 -> a.m:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    ua.mhp.traininggame.MainActivity$Bridge ua.mhp.traininggame.MainActivity$Bridge$$InternalSyntheticLambda$2$b1b2ff600f6b04488907911bd991e6c5fe9baaa135594f20e3b3cc068f6c2e72$0.f$0 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/n;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    java.lang.String ua.mhp.traininggame.MainActivity$Bridge$$InternalSyntheticLambda$2$b1b2ff600f6b04488907911bd991e6c5fe9baaa135594f20e3b3cc068f6c2e72$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    int ua.mhp.traininggame.MainActivity$Bridge$$InternalSyntheticLambda$2$b1b2ff600f6b04488907911bd991e6c5fe9baaa135594f20e3b3cc068f6c2e72$0.f$2 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    java.lang.String ua.mhp.traininggame.MainActivity$Bridge$$InternalSyntheticLambda$2$b1b2ff600f6b04488907911bd991e6c5fe9baaa135594f20e3b3cc068f6c2e72$0.f$3 -> d
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:12:void a.MainActivity$Bridge$$ExternalSyntheticLambda3.<init>(a.MainActivity$Bridge,java.lang.String,int,java.lang.String):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/n;Ljava/lang/String;ILjava/lang/String;)V"}
+    5:13:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519:519 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+    14:28:void ua.mhp.traininggame.MainActivity.openDocument(java.lang.String,int,java.lang.String):397:397 -> run
+    14:28:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519 -> run
+    29:48:void ua.mhp.traininggame.MainActivity.openDocument(java.lang.String,int,java.lang.String):399:399 -> run
+    29:48:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519 -> run
+    49:55:android.content.Intent ua.mhp.traininggame.PdfViewerActivity.intent(android.content.Context,java.lang.String,int,java.lang.String):76:76 -> run
+    49:55:void ua.mhp.traininggame.MainActivity.openDocument(java.lang.String,int,java.lang.String):399 -> run
+    49:55:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519 -> run
+    56:61:android.content.Intent ua.mhp.traininggame.PdfViewerActivity.intent(android.content.Context,java.lang.String,int,java.lang.String):77:77 -> run
+    56:61:void ua.mhp.traininggame.MainActivity.openDocument(java.lang.String,int,java.lang.String):399 -> run
+    56:61:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519 -> run
+    62:67:android.content.Intent ua.mhp.traininggame.PdfViewerActivity.intent(android.content.Context,java.lang.String,int,java.lang.String):78:78 -> run
+    62:67:void ua.mhp.traininggame.MainActivity.openDocument(java.lang.String,int,java.lang.String):399 -> run
+    62:67:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519 -> run
+    68:71:android.content.Intent ua.mhp.traininggame.PdfViewerActivity.intent(android.content.Context,java.lang.String,int,java.lang.String):79:79 -> run
+    68:71:void ua.mhp.traininggame.MainActivity.openDocument(java.lang.String,int,java.lang.String):399 -> run
+    68:71:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519 -> run
+    72:74:void ua.mhp.traininggame.MainActivity.openDocument(java.lang.String,int,java.lang.String):399:399 -> run
+    72:74:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519 -> run
+    75:81:void ua.mhp.traininggame.MainActivity.openDocument(java.lang.String,int,java.lang.String):400:400 -> run
+    75:81:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519 -> run
+    82:88:void ua.mhp.traininggame.MainActivity.openDocument(java.lang.String,int,java.lang.String):402:402 -> run
+    82:88:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519 -> run
+    89:94:void ua.mhp.traininggame.MainActivity.openDocument(java.lang.String,int,java.lang.String):403:403 -> run
+    89:94:void ua.mhp.traininggame.MainActivity$Bridge.lambda$openDocumentAt$1(java.lang.String,int,java.lang.String):519 -> run
+ua.mhp.traininggame.PdfViewerActivity -> ua.mhp.traininggame.PdfViewerActivity:
+# {"id":"sourceFile","fileName":"PdfViewerActivity.java"}
+    java.util.concurrent.ExecutorService worker -> a
+    android.os.ParcelFileDescriptor fd -> b
+    android.graphics.pdf.PdfRenderer renderer -> c
+    boolean closed -> d
+    java.lang.String id -> e
+    boolean uk -> f
+    int page -> g
+    int count -> h
+    ua.mhp.traininggame.PdfViewerActivity$PageView view -> i
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/u;"}
+    android.widget.TextView counter -> j
+    android.widget.TextView status -> k
+    android.widget.Button prev -> l
+    android.widget.Button next -> m
+    int BACKGROUND -> n
+    int BAR -> o
+    7:18:void <clinit>():55:55 -> <clinit>
+    19:25:void <clinit>():56:56 -> <clinit>
+    1:3:void <init>():49:49 -> <init>
+    4:10:void <init>():61:61 -> <init>
+    1:5:android.widget.Button barButton(java.lang.String,java.lang.String):110:110 -> a
+    6:9:android.widget.Button barButton(java.lang.String,java.lang.String):111:111 -> a
+    10:13:android.widget.Button barButton(java.lang.String,java.lang.String):112:112 -> a
+    14:18:android.widget.Button barButton(java.lang.String,java.lang.String):113:113 -> a
+    19:21:android.widget.Button barButton(java.lang.String,java.lang.String):114:114 -> a
+    22:26:android.widget.Button barButton(java.lang.String,java.lang.String):115:115 -> a
+    27:33:android.widget.Button barButton(java.lang.String,java.lang.String):116:116 -> a
+    34:40:android.widget.Button barButton(java.lang.String,java.lang.String):117:117 -> a
+    41:44:android.widget.Button barButton(java.lang.String,java.lang.String):118:118 -> a
+    1:18:int dp(float):106:106 -> b
+    1:10:void render(int):244:244 -> c
+    11:14:void render(int):245:245 -> c
+    15:39:void render(int):246:246 -> c
+    40:45:void render(int):247:247 -> c
+    46:74:void render(int):248:248 -> c
+    75:83:void render(int):249:249 -> c
+    84:112:void render(int):250:250 -> c
+    113:119:void render(int):251:251 -> c
+    120:123:void render(int):252:252 -> c
+    124:126:void render(int):253:253 -> c
+    127:134:void render(int):254:254 -> c
+    135:142:void render(int):262:262 -> c
+    143:151:void render(int):245:245 -> c
+    152:158:void render(int):263:263 -> c
+    159:168:void fail():269:269 -> c
+    159:168:void render(int):264 -> c
+    1:3:void turn(int):215:215 -> d
+    4:12:void turn(int):216:216 -> d
+    13:14:void turn(int):217:217 -> d
+    15:17:void turn(int):218:218 -> d
+    18:29:void turn(int):219:219 -> d
+    1:38:void updateBar():204:204 -> e
+    39:55:void updateBar():205:205 -> e
+    56:70:void updateBar():206:206 -> e
+    71:89:void updateBar():207:207 -> e
+    90:101:void updateBar():208:208 -> e
+    102:107:void updateBar():209:209 -> e
+    108:156:void updateBar():210:210 -> e
+    157:160:void updateBar():209:209 -> e
+    1:6:void onCreate(android.os.Bundle):84:89 -> onCreate
+    7:7:void onCreate(android.os.Bundle):92:92 -> onCreate
+    8:10:void buildUi():124:126 -> onCreate
+    8:10:void onCreate(android.os.Bundle):93 -> onCreate
+    11:28:void buildUi():128:145 -> onCreate
+    11:28:void onCreate(android.os.Bundle):93 -> onCreate
+    29:38:void buildUi():147:156 -> onCreate
+    29:38:void onCreate(android.os.Bundle):93 -> onCreate
+    39:56:void buildUi():158:175 -> onCreate
+    39:56:void onCreate(android.os.Bundle):93 -> onCreate
+    57:62:void buildUi():177:182 -> onCreate
+    57:62:void onCreate(android.os.Bundle):93 -> onCreate
+    63:66:void edgeToEdge(android.view.Window,android.view.View):193:196 -> onCreate
+    63:66:void buildUi():182 -> onCreate
+    63:66:void onCreate(android.os.Bundle):93 -> onCreate
+    67:68:void buildUi():184:185 -> onCreate
+    67:68:void onCreate(android.os.Bundle):93 -> onCreate
+    69:69:void buildUi():187:187 -> onCreate
+    69:69:void onCreate(android.os.Bundle):93 -> onCreate
+    70:70:void onCreate(android.os.Bundle):94:94 -> onCreate
+    2:3:void onDestroy():294:294 -> onDestroy
+    4:7:void onDestroy():295:295 -> onDestroy
+    8:11:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):358:358 -> onDestroy
+    8:11:void onDestroy():295 -> onDestroy
+    12:14:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):359:359 -> onDestroy
+    12:14:void onDestroy():295 -> onDestroy
+    15:16:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):360:360 -> onDestroy
+    15:16:void onDestroy():295 -> onDestroy
+    17:23:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):361:361 -> onDestroy
+    17:23:void onDestroy():295 -> onDestroy
+    24:26:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):362:362 -> onDestroy
+    24:26:void onDestroy():295 -> onDestroy
+    27:29:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):363:363 -> onDestroy
+    27:29:void onDestroy():295 -> onDestroy
+    30:40:void onDestroy():296:296 -> onDestroy
+    41:45:void onDestroy():304:304 -> onDestroy
+    46:49:void onDestroy():305:305 -> onDestroy
+    1:3:void onSaveInstanceState(android.os.Bundle):99:99 -> onSaveInstanceState
+    4:11:void onSaveInstanceState(android.os.Bundle):100:100 -> onSaveInstanceState
+ua.mhp.traininggame.PdfViewerActivity$$ExternalSyntheticLambda0 -> a.o:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    int a.PdfViewerActivity$$ExternalSyntheticLambda0.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    ua.mhp.traininggame.PdfViewerActivity ua.mhp.traininggame.PdfViewerActivity$$InternalSyntheticLambda$1$923913f14612275bc82e128b67e4c6709fc3e976149fb1f05c927827d59f6d4d$0.f$0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.PdfViewerActivity$$ExternalSyntheticLambda0.<init>(ua.mhp.traininggame.PdfViewerActivity,int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    8:12:void ua.mhp.traininggame.PdfViewerActivity.lambda$fail$8():270:270 -> run
+    8:12:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+      # {"id":"com.android.tools.r8.synthesized"}
+    13:18:void ua.mhp.traininggame.PdfViewerActivity.lambda$fail$8():271:271 -> run
+    13:18:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    19:24:void ua.mhp.traininggame.PdfViewerActivity.lambda$fail$8():272:272 -> run
+    19:24:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    25:27:void ua.mhp.traininggame.PdfViewerActivity.lambda$fail$8():273:273 -> run
+    25:27:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    28:29:void ua.mhp.traininggame.PdfViewerActivity.lambda$fail$8():274:274 -> run
+    28:29:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    30:33:void ua.mhp.traininggame.PdfViewerActivity.lambda$fail$8():272:272 -> run
+    30:33:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    34:38:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0:0 -> run
+    39:45:void ua.mhp.traininggame.PdfViewerActivity.lambda$onDestroy$9():298:298 -> run
+    39:45:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    46:53:void ua.mhp.traininggame.PdfViewerActivity.lambda$onDestroy$9():299:299 -> run
+    46:53:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    54:55:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0:0 -> run
+    56:63:void ua.mhp.traininggame.PdfViewerActivity.open():226:226 -> run
+    56:63:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    64:69:void ua.mhp.traininggame.PdfViewerActivity.open():227:227 -> run
+    64:69:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    70:78:void ua.mhp.traininggame.PdfViewerActivity.open():228:228 -> run
+    70:78:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    79:84:void ua.mhp.traininggame.PdfViewerActivity.open():229:229 -> run
+    79:84:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    85:93:void ua.mhp.traininggame.PdfViewerActivity.open():231:231 -> run
+    85:93:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    94:106:void ua.mhp.traininggame.PdfViewerActivity.open():236:236 -> run
+    94:106:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    107:114:void ua.mhp.traininggame.PdfViewerActivity.open():230:230 -> run
+    107:114:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    115:121:void ua.mhp.traininggame.PdfViewerActivity.open():238:238 -> run
+    115:121:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+    122:132:void ua.mhp.traininggame.PdfViewerActivity.fail():269:269 -> run
+    122:132:void ua.mhp.traininggame.PdfViewerActivity.open():239 -> run
+    122:132:void a.PdfViewerActivity$$ExternalSyntheticLambda0.run():0 -> run
+ua.mhp.traininggame.PdfViewerActivity$$ExternalSyntheticLambda10 -> a.p:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    int a.PdfViewerActivity$$ExternalSyntheticLambda10.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    ua.mhp.traininggame.PdfViewerActivity ua.mhp.traininggame.PdfViewerActivity$$InternalSyntheticLambda$3$d515881bc027bd023c339ca7d07fa25fe3636aa7b18aaf5d202ea8e291b1deff$0.f$0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    int ua.mhp.traininggame.PdfViewerActivity$$InternalSyntheticLambda$3$d515881bc027bd023c339ca7d07fa25fe3636aa7b18aaf5d202ea8e291b1deff$0.f$1 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:10:void a.PdfViewerActivity$$ExternalSyntheticLambda10.<init>(ua.mhp.traininggame.PdfViewerActivity,int,int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    10:11:void ua.mhp.traininggame.PdfViewerActivity.lambda$open$6(int):232:232 -> run
+    10:11:void a.PdfViewerActivity$$ExternalSyntheticLambda10.run():0 -> run
+      # {"id":"com.android.tools.r8.synthesized"}
+    12:19:void ua.mhp.traininggame.PdfViewerActivity.lambda$open$6(int):233:233 -> run
+    12:19:void a.PdfViewerActivity$$ExternalSyntheticLambda10.run():0 -> run
+    20:23:void ua.mhp.traininggame.PdfViewerActivity.lambda$open$6(int):234:234 -> run
+    20:23:void a.PdfViewerActivity$$ExternalSyntheticLambda10.run():0 -> run
+    24:25:void a.PdfViewerActivity$$ExternalSyntheticLambda10.run():0:0 -> run
+    26:30:void ua.mhp.traininggame.PdfViewerActivity.lambda$turn$5(int):219:219 -> run
+    26:30:void a.PdfViewerActivity$$ExternalSyntheticLambda10.run():0 -> run
+ua.mhp.traininggame.PdfViewerActivity$$ExternalSyntheticLambda2 -> a.q:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    int a.PdfViewerActivity$$ExternalSyntheticLambda2.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    ua.mhp.traininggame.PdfViewerActivity ua.mhp.traininggame.PdfViewerActivity$$InternalSyntheticLambda$2$18c5709daad9e3009134c9cb6ab899b018ff4ec2d0b1a10a2c28d11ef56e83a8$0.f$0 -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Landroid/app/Activity;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.PdfViewerActivity$$ExternalSyntheticLambda2.<init>(android.app.Activity,int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    13:16:void ua.mhp.traininggame.MainActivity.lambda$showCrashScreen$1(android.view.View):284:284 -> onClick
+    13:16:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+      # {"id":"com.android.tools.r8.synthesized"}
+    17:20:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0:0 -> onClick
+    21:24:void ua.mhp.traininggame.PdfViewerActivity.lambda$buildUi$3(android.view.View):167:167 -> onClick
+    21:24:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+    25:29:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0:0 -> onClick
+    30:33:void ua.mhp.traininggame.PdfViewerActivity.lambda$buildUi$2(android.view.View):164:164 -> onClick
+    30:33:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+    34:37:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0:0 -> onClick
+    38:43:void ua.mhp.traininggame.PdfViewerActivity.openElsewhere():280:280 -> onClick
+    38:43:void ua.mhp.traininggame.PdfViewerActivity.lambda$buildUi$1(android.view.View):142 -> onClick
+    38:43:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+    44:56:void ua.mhp.traininggame.PdfViewerActivity.openElsewhere():281:281 -> onClick
+    44:56:void ua.mhp.traininggame.PdfViewerActivity.lambda$buildUi$1(android.view.View):142 -> onClick
+    44:56:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+    57:60:void ua.mhp.traininggame.PdfViewerActivity.openElsewhere():282:282 -> onClick
+    57:60:void ua.mhp.traininggame.PdfViewerActivity.lambda$buildUi$1(android.view.View):142 -> onClick
+    57:60:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+    61:78:void ua.mhp.traininggame.PdfViewerActivity.openElsewhere():283:283 -> onClick
+    61:78:void ua.mhp.traininggame.PdfViewerActivity.lambda$buildUi$1(android.view.View):142 -> onClick
+    61:78:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+    79:86:void ua.mhp.traininggame.PdfViewerActivity.openElsewhere():288:288 -> onClick
+    79:86:void ua.mhp.traininggame.PdfViewerActivity.lambda$buildUi$1(android.view.View):142 -> onClick
+    79:86:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+    87:92:void ua.mhp.traininggame.PdfViewerActivity.openElsewhere():285:285 -> onClick
+    87:92:void ua.mhp.traininggame.PdfViewerActivity.lambda$buildUi$1(android.view.View):142 -> onClick
+    87:92:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+    93:107:void ua.mhp.traininggame.PdfViewerActivity.openElsewhere():286:286 -> onClick
+    93:107:void ua.mhp.traininggame.PdfViewerActivity.lambda$buildUi$1(android.view.View):142 -> onClick
+    93:107:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+    108:111:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0:0 -> onClick
+    112:116:void ua.mhp.traininggame.PdfViewerActivity.lambda$buildUi$0(android.view.View):133:133 -> onClick
+    112:116:void a.PdfViewerActivity$$ExternalSyntheticLambda2.onClick(android.view.View):0 -> onClick
+ua.mhp.traininggame.PdfViewerActivity$$ExternalSyntheticLambda7 -> a.r:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    ua.mhp.traininggame.PdfViewerActivity ua.mhp.traininggame.PdfViewerActivity$$InternalSyntheticLambda$3$0f237f1383cd34b5f7886c54a197e35018b847f6200cc97df3451c770727824d$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    int ua.mhp.traininggame.PdfViewerActivity$$InternalSyntheticLambda$3$0f237f1383cd34b5f7886c54a197e35018b847f6200cc97df3451c770727824d$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    android.graphics.Bitmap ua.mhp.traininggame.PdfViewerActivity$$InternalSyntheticLambda$3$0f237f1383cd34b5f7886c54a197e35018b847f6200cc97df3451c770727824d$0.f$2 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:10:void a.PdfViewerActivity$$ExternalSyntheticLambda7.<init>(ua.mhp.traininggame.PdfViewerActivity,int,android.graphics.Bitmap):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    7:15:void ua.mhp.traininggame.PdfViewerActivity.lambda$render$7(int,android.graphics.Bitmap):255:255 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+    16:22:void ua.mhp.traininggame.PdfViewerActivity.lambda$render$7(int,android.graphics.Bitmap):259:259 -> run
+    23:24:void ua.mhp.traininggame.PdfViewerActivity.lambda$render$7(int,android.graphics.Bitmap):260:260 -> run
+    25:28:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):358:358 -> run
+    25:28:void ua.mhp.traininggame.PdfViewerActivity.lambda$render$7(int,android.graphics.Bitmap):260 -> run
+    29:30:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):359:359 -> run
+    29:30:void ua.mhp.traininggame.PdfViewerActivity.lambda$render$7(int,android.graphics.Bitmap):260 -> run
+    31:32:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):360:360 -> run
+    31:32:void ua.mhp.traininggame.PdfViewerActivity.lambda$render$7(int,android.graphics.Bitmap):260 -> run
+    33:41:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):361:361 -> run
+    33:41:void ua.mhp.traininggame.PdfViewerActivity.lambda$render$7(int,android.graphics.Bitmap):260 -> run
+    42:44:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):362:362 -> run
+    42:44:void ua.mhp.traininggame.PdfViewerActivity.lambda$render$7(int,android.graphics.Bitmap):260 -> run
+    45:48:void ua.mhp.traininggame.PdfViewerActivity$PageView.show(android.graphics.Bitmap):363:363 -> run
+    45:48:void ua.mhp.traininggame.PdfViewerActivity.lambda$render$7(int,android.graphics.Bitmap):260 -> run
+    49:52:void ua.mhp.traininggame.PdfViewerActivity.lambda$render$7(int,android.graphics.Bitmap):256:256 -> run
+ua.mhp.traininggame.PdfViewerActivity$PageView -> a.u:
+# {"id":"sourceFile","fileName":"PdfViewerActivity.java"}
+    android.graphics.Matrix m -> a
+    android.view.ScaleGestureDetector pinch -> b
+    android.view.GestureDetector gestures -> c
+    android.graphics.Bitmap bmp -> d
+    float fit -> e
+    ua.mhp.traininggame.PdfViewerActivity this$0 -> f
+    1:2:void <init>(ua.mhp.traininggame.PdfViewerActivity,android.content.Context):318:318 -> <init>
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lua/mhp/traininggame/PdfViewerActivity;Lua/mhp/traininggame/PdfViewerActivity;)V"}
+    3:5:void <init>(ua.mhp.traininggame.PdfViewerActivity,android.content.Context):319:319 -> <init>
+    6:14:void <init>(ua.mhp.traininggame.PdfViewerActivity,android.content.Context):312:312 -> <init>
+    15:16:void <init>(ua.mhp.traininggame.PdfViewerActivity,android.content.Context):316:316 -> <init>
+    17:21:void <init>(ua.mhp.traininggame.PdfViewerActivity,android.content.Context):320:320 -> <init>
+    22:26:void <init>(ua.mhp.traininggame.PdfViewerActivity,android.content.Context):321:321 -> <init>
+    27:38:void <init>(ua.mhp.traininggame.PdfViewerActivity,android.content.Context):322:322 -> <init>
+    39:51:void <init>(ua.mhp.traininggame.PdfViewerActivity,android.content.Context):329:329 -> <init>
+    1:5:void clamp():390:390 -> a
+    6:25:void clamp():391:391 -> a
+    26:30:void clamp():392:392 -> a
+    31:40:void clamp():393:393 -> a
+    41:60:void clamp():394:394 -> a
+    61:68:void clamp():395:395 -> a
+    69:76:void clamp():396:396 -> a
+    77:95:void clamp():397:397 -> a
+    96:103:void clamp():398:398 -> a
+    104:110:void clamp():399:399 -> a
+    111:113:void clamp():400:400 -> a
+    114:117:void clamp():401:401 -> a
+    1:11:void reset():373:373 -> b
+    12:26:void reset():374:374 -> b
+    27:31:void reset():375:375 -> b
+    32:36:void reset():376:376 -> b
+    37:46:void reset():377:377 -> b
+    47:68:void reset():378:378 -> b
+    69:72:void reset():379:379 -> b
+    3:4:float scale():367:367 -> c
+    5:10:float scale():368:368 -> c
+    11:13:float scale():369:369 -> c
+    1:3:void onSizeChanged(int,int,int,int):406:406 -> onSizeChanged
+    4:7:void onSizeChanged(int,int,int,int):407:407 -> onSizeChanged
+    1:5:boolean onTouchEvent(android.view.MotionEvent):413:413 -> onTouchEvent
+    6:18:boolean onTouchEvent(android.view.MotionEvent):414:414 -> onTouchEvent
+ua.mhp.traininggame.PdfViewerActivity$PageView$1 -> a.s:
+# {"id":"sourceFile","fileName":"PdfViewerActivity.java"}
+    ua.mhp.traininggame.PdfViewerActivity$PageView this$1 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/u;"}
+    1:6:void <init>(ua.mhp.traininggame.PdfViewerActivity$PageView,ua.mhp.traininggame.PdfViewerActivity):322:322 -> <init>
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/u;)V"}
+    1:12:boolean onScale(android.view.ScaleGestureDetector):325:325 -> onScale
+    13:32:void ua.mhp.traininggame.PdfViewerActivity$PageView.zoomBy(float,float,float):383:383 -> onScale
+    13:32:boolean onScale(android.view.ScaleGestureDetector):325 -> onScale
+    33:38:void ua.mhp.traininggame.PdfViewerActivity$PageView.zoomBy(float,float,float):384:384 -> onScale
+    33:38:boolean onScale(android.view.ScaleGestureDetector):325 -> onScale
+    39:43:void ua.mhp.traininggame.PdfViewerActivity$PageView.zoomBy(float,float,float):385:385 -> onScale
+    39:43:boolean onScale(android.view.ScaleGestureDetector):325 -> onScale
+ua.mhp.traininggame.PdfViewerActivity$PageView$2 -> a.t:
+# {"id":"sourceFile","fileName":"PdfViewerActivity.java"}
+    ua.mhp.traininggame.PdfViewerActivity$PageView this$1 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/u;"}
+    1:6:void <init>(ua.mhp.traininggame.PdfViewerActivity$PageView,ua.mhp.traininggame.PdfViewerActivity):329:329 -> <init>
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/u;)V"}
+    1:32:boolean onDoubleTap(android.view.MotionEvent):344:344 -> onDoubleTap
+    33:50:void ua.mhp.traininggame.PdfViewerActivity$PageView.zoomBy(float,float,float):383:383 -> onDoubleTap
+    33:50:boolean onDoubleTap(android.view.MotionEvent):344 -> onDoubleTap
+    51:56:void ua.mhp.traininggame.PdfViewerActivity$PageView.zoomBy(float,float,float):384:384 -> onDoubleTap
+    51:56:boolean onDoubleTap(android.view.MotionEvent):344 -> onDoubleTap
+    57:61:void ua.mhp.traininggame.PdfViewerActivity$PageView.zoomBy(float,float,float):385:385 -> onDoubleTap
+    57:61:boolean onDoubleTap(android.view.MotionEvent):344 -> onDoubleTap
+    1:2:boolean onDown(android.view.MotionEvent):332:332 -> onDown
+    1:2:boolean onFling(android.view.MotionEvent,android.view.MotionEvent,float,float):350:351 -> onFling
+    1:9:boolean onScroll(android.view.MotionEvent,android.view.MotionEvent,float,float):337:337 -> onScroll
+    10:14:boolean onScroll(android.view.MotionEvent,android.view.MotionEvent,float,float):338:338 -> onScroll
+ua.mhp.traininggame.ProgressFile -> a.v:
+# {"id":"sourceFile","fileName":"ProgressFile.java"}
+    android.util.AtomicFile file -> a
+    android.content.SharedPreferences legacy -> b
+    int maxChars -> c
+    java.lang.String cache -> d
+    java.lang.Object LOCK -> e
+    1:8:void <clinit>():32:32 -> <clinit>
+    1:3:void <init>(android.content.Context,java.lang.String,boolean,int):41:41 -> <init>
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lua/mhp/traininggame/MainActivity;)V"}
+    4:21:void <init>(android.content.Context,java.lang.String,boolean,int):42:42 -> <init>
+    22:33:void <init>(android.content.Context,java.lang.String,boolean,int):44:44 -> <init>
+    34:36:void <init>(android.content.Context,java.lang.String,boolean,int):45:45 -> <init>
+    1:3:java.lang.String read():61:61 -> a
+    4:11:java.lang.String read():62:62 -> a
+    12:29:java.lang.String read():65:65 -> a
+    30:37:java.lang.String read():72:72 -> a
+    38:49:java.lang.String read():67:67 -> a
+    50:64:java.lang.String read():70:70 -> a
+    65:66:java.lang.String read():74:74 -> a
+    67:68:java.lang.String read():75:75 -> a
+    69:76:java.lang.String read():68:68 -> a
+    77:78:java.lang.String read():76:76 -> a

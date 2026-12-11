@@ -1,0 +1,47 @@
+{
+ "high": [
+  {
+   "title": "Remote WebView debugging is enabled.",
+   "description": "Remote WebView debugging is enabled.\nhttps://github.com/MobSF/owasp-mstg/blob/master/Document/0x04c-Tampering-and-Reverse-Engineering.md#debugging-and-tracing\n\nFiles:\nua/mhp/traininggame/MainActivity.java",
+   "section": "code"
+  }
+ ],
+ "warning": [
+  {
+   "title": "Insecure WebView Implementation. Execution of user controlled code in WebView is a critical Security Hole.",
+   "description": "Insecure WebView Implementation. Execution of user controlled code in WebView is a critical Security Hole.\nhttps://github.com/MobSF/owasp-mstg/blob/master/Document/0x05h-Testing-Platform-Interaction.md#testing-javascript-execution-in-webviews-mstg-platform-5\n\nFiles:\nua/mhp/traininggame/MainActivity.java",
+   "section": "code"
+  },
+  {
+   "title": "Raw HTML injection sink detected (dangerouslySetInnerHTML, innerHTML, outerHTML, document.write, or insertAdjacentHTML). In hybrid mobile apps and WebViews, DOM XSS can escalate to native bridge access.",
+   "description": "Raw HTML injection sink detected (dangerouslySetInnerHTML, innerHTML, outerHTML, document.write, or insertAdjacentHTML). In hybrid mobile apps and WebViews, DOM XSS can escalate to native bridge access.\n\n\nFiles:\nassets/index.html",
+   "section": "code"
+  }
+ ],
+ "info": [
+  {
+   "title": "The App logs information. Sensitive information should never be logged.",
+   "description": "The App logs information. Sensitive information should never be logged.\nhttps://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#logs\n\nFiles:\na/g.java\na/h.java\na/n.java\na/o.java\na/q.java\nua/mhp/traininggame/MainActivity.java\nua/mhp/traininggame/PdfViewerActivity.java",
+   "section": "code"
+  }
+ ],
+ "secure": [
+  {
+   "title": "This application has no privacy trackers",
+   "description": "This application does not include any user or device trackers. Unable to find trackers during static analysis.",
+   "section": "trackers"
+  }
+ ],
+ "hotspot": [],
+ "total_trackers": 432,
+ "trackers": 0,
+ "security_score": 78,
+ "app_name": "МГП",
+ "file_name": "app-qa.apk",
+ "hash": "4b46a3280f00aeb39877358532d2256a",
+ "icon_path": "4b46a3280f00aeb39877358532d2256a-icon.svg",
+ "version_name": "1.0.0",
+ "version": "v4.7.2",
+ "title": "AppSec Scorecard",
+ "efr01": false
+}

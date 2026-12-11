@@ -1,0 +1,84 @@
+layout.log:138 shots; 6 with issues
+upgrade.log:PASS [firefox] prev/v21 file: intro finished
+upgrade.log:PASS [firefox] prev/v21 file: quiz played to the result
+upgrade.log:PASS [firefox] prev/v21 file: tf played to the result
+upgrade.log:PASS [firefox] prev/v21 file: progress earned by playing (XP 130, quiz:done tf:done matching:- words:- crossword:-)
+upgrade.log:PASS [firefox] prev/v21 file → new file: every stored field kept (35 fields)
+upgrade.log:PASS [firefox] prev/v21 file → new file: the screen shows the call sign and XP 130
+upgrade.log:PASS [firefox] prev/v21 file → new file: trainings done before the update keep their ✓
+upgrade.log:PASS [firefox] prev/v21 file → new file: the new build is running (library search)
+upgrade.log:PASS [firefox] prev/v21 file: no page errors
+upgrade.log:NOT RUN [firefox] prev/v21: that build had no web version (PWA)
+upgrade.log:PASS [firefox] prev/v24 file: intro finished
+upgrade.log:PASS [firefox] prev/v24 file: quiz played to the result
+upgrade.log:PASS [firefox] prev/v24 file: tf played to the result
+upgrade.log:PASS [firefox] prev/v24 file: progress earned by playing (XP 130, quiz:done tf:done matching:- words:- crossword:-)
+upgrade.log:PASS [firefox] prev/v24 file → new file: every stored field kept (35 fields)
+upgrade.log:PASS [firefox] prev/v24 file → new file: the screen shows the call sign and XP 130
+upgrade.log:PASS [firefox] prev/v24 file → new file: trainings done before the update keep their ✓
+upgrade.log:PASS [firefox] prev/v24 file → new file: the new build is running (library search)
+upgrade.log:PASS [firefox] prev/v24 file: no page errors
+upgrade.log:PASS [firefox] prev/v24 web: intro finished
+upgrade.log:PASS [firefox] prev/v24 web: quiz played to the result
+upgrade.log:PASS [firefox] prev/v24 web: tf played to the result
+upgrade.log:INFO [firefox] prev/v24 web: update took 6 s
+upgrade.log:PASS [firefox] prev/v24 web: the new version is running after the update (61f3ab9d9583 → 009f909c87aa)
+upgrade.log:PASS [firefox] prev/v24 web → new version: every stored field kept (35 fields)
+upgrade.log:PASS [firefox] prev/v24 web → new version: the screen shows the call sign and XP 130
+upgrade.log:PASS [firefox] prev/v24 web → new version: trainings done before the update keep their ✓
+upgrade.log:PASS [firefox] prev/v24 web: no page errors
+upgrade.log:PASS [firefox] prev/v25 file: intro finished
+upgrade.log:PASS [firefox] prev/v25 file: quiz played to the result
+upgrade.log:PASS [firefox] prev/v25 file: tf played to the result
+upgrade.log:PASS [firefox] prev/v25 file: progress earned by playing (XP 130, quiz:done tf:done matching:- words:- crossword:-)
+upgrade.log:PASS [firefox] prev/v25 file → new file: every stored field kept (35 fields)
+upgrade.log:PASS [firefox] prev/v25 file → new file: the screen shows the call sign and XP 130
+upgrade.log:PASS [firefox] prev/v25 file → new file: trainings done before the update keep their ✓
+upgrade.log:PASS [firefox] prev/v25 file → new file: the new build is running (library search)
+upgrade.log:PASS [firefox] prev/v25 file: no page errors
+upgrade.log:PASS [firefox] prev/v25 web: intro finished
+upgrade.log:PASS [firefox] prev/v25 web: quiz played to the result
+upgrade.log:PASS [firefox] prev/v25 web: tf played to the result
+upgrade.log:INFO [firefox] prev/v25 web: update took 6 s
+upgrade.log:PASS [firefox] prev/v25 web: the new version is running after the update (22de8e13c16c → 009f909c87aa)
+upgrade.log:PASS [firefox] prev/v25 web → new version: every stored field kept (35 fields)
+upgrade.log:PASS [firefox] prev/v25 web → new version: the screen shows the call sign and XP 130
+upgrade.log:PASS [firefox] prev/v25 web → new version: trainings done before the update keep their ✓
+upgrade.log:PASS [firefox] prev/v25 web: no page errors
+upgrade.log:PASS [firefox] prev/v26 file: intro finished
+upgrade.log:PASS [firefox] prev/v26 file: quiz played to the result
+upgrade.log:PASS [firefox] prev/v26 file: tf played to the result
+upgrade.log:PASS [firefox] prev/v26 file: progress earned by playing (XP 130, quiz:done tf:done matching:- words:- crossword:-)
+upgrade.log:PASS [firefox] prev/v26 file → new file: every stored field kept (35 fields)
+upgrade.log:PASS [firefox] prev/v26 file → new file: the screen shows the call sign and XP 130
+upgrade.log:PASS [firefox] prev/v26 file → new file: trainings done before the update keep their ✓
+upgrade.log:PASS [firefox] prev/v26 file → new file: the new build is running (library search)
+upgrade.log:PASS [firefox] prev/v26 file: no page errors
+upgrade.log:PASS [firefox] prev/v26 web: intro finished
+upgrade.log:PASS [firefox] prev/v26 web: quiz played to the result
+upgrade.log:PASS [firefox] prev/v26 web: tf played to the result
+upgrade.log:INFO [firefox] prev/v26 web: update took 6 s
+upgrade.log:PASS [firefox] prev/v26 web: the new version is running after the update (5b3fb8e5d6af → 009f909c87aa)
+upgrade.log:PASS [firefox] prev/v26 web → new version: every stored field kept (35 fields)
+upgrade.log:PASS [firefox] prev/v26 web → new version: the screen shows the call sign and XP 130
+upgrade.log:PASS [firefox] prev/v26 web → new version: trainings done before the update keep their ✓
+upgrade.log:PASS [firefox] prev/v26 web: no page errors
+upgrade.log:PASS [firefox] prev/v27 file: intro finished
+upgrade.log:PASS [firefox] prev/v27 file: quiz played to the result
+upgrade.log:PASS [firefox] prev/v27 file: tf played to the result
+upgrade.log:PASS [firefox] prev/v27 file: progress earned by playing (XP 130, quiz:done tf:done matching:- words:- crossword:-)
+upgrade.log:PASS [firefox] prev/v27 file → new file: every stored field kept (35 fields)
+upgrade.log:PASS [firefox] prev/v27 file → new file: the screen shows the call sign and XP 130
+upgrade.log:PASS [firefox] prev/v27 file → new file: trainings done before the update keep their ✓
+upgrade.log:PASS [firefox] prev/v27 file → new file: the new build is running (library search)
+upgrade.log:PASS [firefox] prev/v27 file: no page errors
+upgrade.log:PASS [firefox] prev/v27 web: intro finished
+upgrade.log:PASS [firefox] prev/v27 web: quiz played to the result
+upgrade.log:PASS [firefox] prev/v27 web: tf played to the result
+upgrade.log:INFO [firefox] prev/v27 web: update took 6 s
+upgrade.log:PASS [firefox] prev/v27 web: the new version is running after the update (551f544bbe12 → 009f909c87aa)
+upgrade.log:PASS [firefox] prev/v27 web → new version: every stored field kept (35 fields)
+upgrade.log:PASS [firefox] prev/v27 web → new version: the screen shows the call sign and XP 130
+upgrade.log:PASS [firefox] prev/v27 web → new version: trainings done before the update keep their ✓
+upgrade.log:PASS [firefox] prev/v27 web: no page errors
+upgrade.log:ALL PASSED

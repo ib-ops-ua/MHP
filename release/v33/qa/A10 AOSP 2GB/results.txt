@@ -1,0 +1,8 @@
+INFO A10 AOSP 2GB: Android 10 (API 29), RAM 1992 MB, screen Physical size: 1080x2400 Physical density: 420, WebView com.android.webview 74, image sdk_phone_x86_64 / sdk_phone_x86_64-userdebug
+INFO Android 10 (API 29), RAM 1992 MB, low_ram=false, WebView com.android.webview 74
+INFO page text: Please update the system browser  The IHL app needs a newer Android System WebView (version 80 or later). Update Android System WebView and Google Chrome in Goo
+PASS app starts and keeps running on WebView 74
+PASS outdated WebView: the app asks to update Android System WebView (no blank screen)
+NOT RUN full learner journey: this emulator image has WebView 74; the app needs 80+ (phones with Google Play update WebView automatically)
+NOT RUN screens, upgrade chain, journey on A10 AOSP 2GB: WebView 74 (the app needs 80+; phones with Google Play update it)
+SUMMARY QA ROUND A10 AOSP 2GB: PASS

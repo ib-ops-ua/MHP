@@ -1,0 +1,47 @@
+{
+ "high": [
+  {
+   "title": "Missing Code Signing certificate",
+   "description": "Code signing certificate not found",
+   "section": "certificate"
+  }
+ ],
+ "warning": [
+  {
+   "title": "Insecure WebView Implementation. Execution of user controlled code in WebView is a critical Security Hole.",
+   "description": "Insecure WebView Implementation. Execution of user controlled code in WebView is a critical Security Hole.\nhttps://github.com/MobSF/owasp-mstg/blob/master/Document/0x05h-Testing-Platform-Interaction.md#testing-javascript-execution-in-webviews-mstg-platform-5\n\nFiles:\nua/mhp/traininggame/MainActivity.java",
+   "section": "code"
+  },
+  {
+   "title": "Raw HTML injection sink detected (dangerouslySetInnerHTML, innerHTML, outerHTML, document.write, or insertAdjacentHTML). In hybrid mobile apps and WebViews, DOM XSS can escalate to native bridge access.",
+   "description": "Raw HTML injection sink detected (dangerouslySetInnerHTML, innerHTML, outerHTML, document.write, or insertAdjacentHTML). In hybrid mobile apps and WebViews, DOM XSS can escalate to native bridge access.\n\n\nFiles:\nassets/index.html",
+   "section": "code"
+  }
+ ],
+ "info": [
+  {
+   "title": "The App logs information. Sensitive information should never be logged.",
+   "description": "The App logs information. Sensitive information should never be logged.\nhttps://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#logs\n\nFiles:\na/g.java\na/h.java\na/n.java\na/o.java\na/q.java\nua/mhp/traininggame/MainActivity.java\nua/mhp/traininggame/PdfViewerActivity.java",
+   "section": "code"
+  }
+ ],
+ "secure": [
+  {
+   "title": "This application has no privacy trackers",
+   "description": "This application does not include any user or device trackers. Unable to find trackers during static analysis.",
+   "section": "trackers"
+  }
+ ],
+ "hotspot": [],
+ "total_trackers": 432,
+ "trackers": 0,
+ "security_score": 78,
+ "app_name": "МГП",
+ "file_name": "MHP-v33-tester-UNSIGNED.apk",
+ "hash": "9cdc98b1b3f22d79ae2d0cfd28c82661",
+ "icon_path": "9cdc98b1b3f22d79ae2d0cfd28c82661-icon.svg",
+ "version_name": "1.0.0",
+ "version": "v4.7.2",
+ "title": "AppSec Scorecard",
+ "efr01": false
+}
