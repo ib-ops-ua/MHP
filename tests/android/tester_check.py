@@ -99,7 +99,7 @@ def main():
     vc = re.search(r'versionCode=(\d+)', dump)
     rec('INFO', f'installed versionCode {vc.group(1) if vc else "?"}')
     ra = sh(f'adb shell run-as {PKG} id 2>&1')
-    ok('run-as is refused (app files not readable over adb)', 'not debuggable' in ra or 'is unknown' in ra or 'uid=' not in ra, ra)
+    ok('run-as is refused (app files not readable over adb)', bool(ra) and ('not debuggable' in ra or 'is unknown' in ra) and 'uid=' not in ra, ra)
     start()
     p = pid()
     ok('the app is running after start', bool(p), p)

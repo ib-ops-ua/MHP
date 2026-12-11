@@ -38,26 +38,12 @@ def run(b, url, gfx):
     pg.goto(url); pg.wait_for_function("document.getElementById('app')?.dataset.screen === 'home'", timeout=120000)
     pg.wait_for_timeout(1500)
     taps = []
-    for tab in ['learn', 'practice', 'career', 'arcade', 'home'] * 2:
+    for tab in ['learn', 'practice', 'library', 'glossary', 'home'] * 2:
         pg.evaluate("window.__tap = null; document.addEventListener('pointerdown', () => { window.__tap = (" + TAP + ")(); }, {once: true, capture: true})")
         pg.click(f'#nav [data-nav={tab}]')
         taps.append(pg.evaluate('window.__tap'))
         pg.wait_for_timeout(250)
     r = {'tap_ms_median': statistics.median(taps), 'tap_ms_worst': max(taps)}
-    # chess: Russia moves first, the piece slides across the board
-    pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(300); pg.click('[data-act=launchChess]')
-    pg.wait_for_function("(()=>{const f=document.querySelector('#stage iframe');try{return f.contentDocument.body.innerText.length>50}catch(e){return false}})()", timeout=120000)
-    fr = pg.frames[-1]
-    fr.wait_for_function("typeof g === 'object'", timeout=60000)
-    fps, worst = fr.evaluate(FPS, 2500)
-    r.update(chess_fps=fps, chess_worst_frame_ms=worst)
-    pg.click('.chess-toolbar [data-nav=arcade]'); pg.wait_for_timeout(300)
-    # durak: the bots' first attack and the table animation
-    pg.click('[data-act=launchDurak]')
-    pg.wait_for_function("(()=>{const f=document.querySelector('#stage iframe');try{return f.contentDocument.body.innerText.length>50}catch(e){return false}})()", timeout=120000)
-    fr = pg.frames[-1]
-    fps, worst = fr.evaluate(FPS, 2500)
-    r.update(durak_fps=fps, durak_worst_frame_ms=worst)
     ctx.close()
     return r
 

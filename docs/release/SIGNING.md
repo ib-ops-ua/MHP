@@ -4,8 +4,8 @@
 
 | Збірка | Формат | Ключ | Налагодження | Для кого | Куди потрапляє |
 |---|---|---|---|---|---|
-| **DEBUG** | APK | CI-ключ `android/app/wow-test.keystore` (публічний) | так | лише розробка | нікуди не публікується |
-| **QA** | APK | той самий CI-ключ | релізний код, але WebView відкритий для DevTools автотестів | лише емулятори в CI | нікуди не публікується |
+| **DEBUG** | APK | CI-ключ `android/app/wow-test.keystore` (публічний) | так | лише розробка | лише тимчасовий артефакт CI, не для людей |
+| **QA** | APK | той самий CI-ключ | релізний код, але WebView відкритий для DevTools автотестів | лише емулятори в CI | лише тимчасовий артефакт CI для емуляторів (`mhp-qa-ci-only-…`, кілька днів), ніколи не в `release/` і не людям |
 | **TESTER** (тип збірки `pilot`) | APK | **закритий ключ тестувальників** (`CN=MHP tester builds`, див. `TESTER_KEY_UA.md`) | ні: не debuggable, WebView закритий | ручне тестування людьми | `release/vNN/testers/MHP-vNN.apk` |
 | **RELEASE** | AAB | **ключ завантаження** (upload key) із секретів GitHub | ні | Google Play | Play Console |
 | Те, що отримують користувачі Play | APK від Google | ключ підпису застосунку в Google (Play App Signing) | ні | усі | Google Play |

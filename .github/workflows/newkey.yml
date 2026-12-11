@@ -57,7 +57,7 @@ jobs:
         with:
           name: newkey-qa
           path: qa/
-          retention-days: 3
+          retention-days: 1
 
   device:
     needs: qa
@@ -105,7 +105,7 @@ jobs:
           curl -fsSL --retry 3 -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
           cd "$GITHUB_WORKSPACE"
           export AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1) JADX=/tmp/sa/jadx/bin/jadx APKTOOL=/tmp/sa/apktool.jar APK_AUDIT_STRICT=1
-          python3 tools/apk-audit.py newkey/MHP-tester.apk tester --cert "$(cat newkey/CERT_SHA256.txt)" --mapping newkey/mapping-pilot.txt --md signed-tester-analysis.md
+          python3 tools/apk-audit.py newkey/MHP-tester.apk tester --cert 7fc4a897cda0502e3f82585039a42b4ee77873442e34b2928c40ad7ac3b6d7b5 --mapping newkey/mapping-pilot.txt --md signed-tester-analysis.md
       - name: ${{ matrix.label }}
         uses: reactivecircus/android-emulator-runner@v2
         env:

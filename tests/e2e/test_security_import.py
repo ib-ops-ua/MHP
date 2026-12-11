@@ -40,7 +40,11 @@ def poison(v, i=[0]):
         i[0] += 1
         return PAYLOADS[i[0] % len(PAYLOADS)]
     if isinstance(v, dict):
-        return {k: poison(x) for k, x in v.items()}
+        out = {k: poison(x) for k, x in v.items()}
+        # payloads in map keys too: controls, games, exams, best, achievements… (independent audit)
+        out[PAYLOADS[i[0] % len(PAYLOADS)]] = True
+        i[0] += 1
+        return out
     if isinstance(v, list):
         return [poison(x) for x in v]
     return v
@@ -52,7 +56,9 @@ def main(path):
         pg = b.new_page(viewport={'width': 412, 'height': 915})
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
+        # every bridge method name the page touches is logged (independent audit 11.12.2026)
         pg.add_init_script(FAKE_BRIDGE % json.dumps('') +
+                           "window.__touched = new Set(); window.MHPAndroid = new Proxy(window.MHPAndroid, {get(t, k) { if (typeof k === 'string') window.__touched.add(k); return t[k]; }});" +
                            "if (!sessionStorage.getItem('__k')) { localStorage.clear(); sessionStorage.setItem('__k','1'); }")
         pg.goto('file://' + path)
         pg.wait_for_timeout(500)
@@ -121,8 +127,9 @@ def main(path):
         injected = pg.evaluate("document.querySelectorAll('#app img[src=x], #app svg[onload], #app iframe[srcdoc], #app [onerror], #app [onload]').length")
         check('no element from a payload in the page', injected == 0, injected)
         check('no page errors', not errors, errors[:3])
-        calls = set(pg.evaluate('window.__calls'))
-        check('no unexpected bridge calls', calls <= {'export', 'import'}, calls)
+        touched = set(pg.evaluate('[...window.__touched]'))
+        allowed = {'readProgress', 'writeProgress', 'setCanGoBack', 'exportProgress', 'importProgress', 'appVersion', 'appReady', 'openDocument', 'saveDocument'}
+        check('the page touches only the audited bridge methods', touched <= allowed | {'then', 'toJSON'}, touched - allowed)
         b.close()
     print(f'SUMMARY security import: {"FAIL " + str(len(failures)) if failures else "PASS"}')
     sys.exit(1 if failures else 0)

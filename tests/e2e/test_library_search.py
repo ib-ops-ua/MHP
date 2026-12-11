@@ -38,7 +38,7 @@ AWARDS_TAIL = """  /** Announces learning awards earned by the last write (game 
 GAMES_REMOVED = {
     'web/src/app/08-progress-rules.js': [('    wowMatchLedger.prune();\n', '')],
     'web/src/app/10b-learn-practice.js': [("${tile('data-nav=\"arcade\"','nav_games',uxL('Ігри','Games'),uxL('Шахи · дурень','Chess · Durak'))}",
-                                          "${tile('data-nav=\"glossary\"','glossary',uxL('Енцикло\\u00adпедія','Encyclo\\u00adpedia'),uxL('Терміни · МГП в Україні','Terms · IHL in Ukraine'))}")],
+                                          "${tile('data-nav=\"glossary\"','glossary',uxL('Енцикло\\u00adпедія','Encyclo\\u00adpedia'),uxL('Довідник МГП','IHL reference'))}")],
     'web/src/app/14-awards.js': [("      .join('')}</section>${gameAwardsSection()}`;\n  }\n\n", "      .join('')}</section>`;\n  }\n\n" + AWARDS_TAIL)],
 }
 COURSE = ['web/src/data/mhp-data.js', 'web/src/app/08-progress-rules.js', 'web/src/app/10b-learn-practice.js',

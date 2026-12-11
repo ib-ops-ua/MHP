@@ -913,3 +913,13 @@ html[lang='en'] #app .ux-stats small { grid-column: 1 / -1; margin-top: 2px; }
 #app[data-screen='home'] .ux-tile b {
   font-size: min(15px, 3.75vw);
 }
+@media (max-height: 500px) and (orientation: landscape) {
+  /* the 84 px rail: a long label wraps at its soft hyphen instead of being cut (wide fonts in CI) */
+  #app.has-nav > #nav .tab > span:last-child {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    hyphens: manual;
+    line-height: 1.05;
+  }
+}

@@ -21,14 +21,10 @@ with sync_playwright() as p:
         m = {x['name']: x['value'] for x in cdp.send('Performance.getMetrics')['metrics']}
         res['heap_mb'].append(m['JSHeapUsedSize']/1e6); res['nodes'].append(m['Nodes'])
         res['bytes_html'].append(total['b']/1e6)
-        for game, key in [('launchChess','chess_ms'),('launchDurak','durak_ms')]:
-            pg.click('#nav [data-nav=arcade]'); pg.wait_for_timeout(300)
-            t = time.time(); pg.click(f'[data-act={game}]')
-            pg.wait_for_function("(()=>{const f=document.querySelector('#stage iframe');try{return f&&f.contentDocument&&f.contentDocument.readyState==='complete'&&f.contentDocument.body&&f.contentDocument.body.innerText.length>50}catch(e){return false}})()", timeout=120000)
-            res[key].append((time.time()-t)*1000)
-            pg.click('.chess-toolbar [data-nav=arcade]'); pg.wait_for_timeout(300)
-        m = {x['name']: x['value'] for x in cdp.send('Performance.getMetrics')['metrics']}
-        res.setdefault('heap_after_games_mb', []).append(m['JSHeapUsedSize']/1e6)
+        # the encyclopedia tab (it replaced the games in build 32)
+        t = time.time(); pg.click('#nav [data-nav=glossary]')
+        pg.wait_for_function("document.querySelectorAll('#stage .ux-list .panel').length > 0", timeout=60000)
+        res.setdefault('encyclopedia_ms', []).append((time.time()-t)*1000)
         ctx.close()
 out = {k: round(statistics.median(v), 1) for k, v in res.items() if v}
 print(label, json.dumps(out, ensure_ascii=False))

@@ -30,6 +30,8 @@ KIND = KIND.replace('-unsigned', '')
 opt = {args[i]: args[i + 1] for i in range(2, len(args) - 1, 2)}
 RESULTS = []
 LINES = []
+# The committed CI key (android/app/wow-test.keystore, public since 10.12.2026): never on a tester APK.
+PUBLIC_CI_CERT = 'b588800d2b55a0a7c3e24bd5852572267232a17ac89c4dd7ce3c972a1c6afdd1'
 
 
 def rec(status, name, info=''):
@@ -68,11 +70,13 @@ if J and os.path.exists(J):
         dn = (re.search(r'certificate DN: (.*)', out) or [None, ''])[1].strip()
         ok('signing certificate read', bool(cert), out[-300:])
         rec('INFO', f'signing certificate: {dn}, SHA-256 {cert}')
+        if KIND == 'tester':
+            # independent audit 11.12.2026: decided by the certificate fingerprint, not by the DN text
+            ok('not signed with the public CI test key (SHA-256 b588800d…6afdd1)', cert != PUBLIC_CI_CERT, cert)
+            ok('expected tester certificate given (--cert is required for a signed tester APK)', bool(opt.get('--cert')))
         if opt.get('--cert'):
             want = opt['--cert'].replace(':', '').lower()
             ok('signed with the expected key', cert == want, f'{cert} != {want}')
-        if KIND == 'tester':
-            ok('not signed with the public CI test key (CN=wowtest…)', 'wowtest' not in dn.lower() and 'android debug' not in dn.lower(), dn)
     else:
         rec('INFO', 'release APK/AAB from CI is unsigned on purpose (signed with the upload key, then by Google)')
 else:
@@ -175,7 +179,7 @@ if JX and os.path.exists(JX):
     dbg = re.findall(r'setWebContentsDebuggingEnabled\(([^;]*)\);', main)
     rec('INFO', f'WebView.setWebContentsDebuggingEnabled({dbg})')
     if KIND in ('tester', 'release'):
-        ok('WebView inspection is not switched on (no setWebContentsDebuggingEnabled(true))', dbg and all(x.strip() != 'true' for x in dbg), dbg)
+        ok('WebView inspection is not switched on (setWebContentsDebuggingEnabled gets no «true»)', dbg and all(not re.search(r'\btrue\b', x) for x in dbg), dbg)
     jsi = [k for k, v in src.items() if '@JavascriptInterface' in v]
     ok('JavaScript bridge: exactly one class exposes @JavascriptInterface methods' + (' (MainActivity$Bridge)' if MAP else ''),
        len(jsi) == 1 and ('MainActivity' in jsi[0] or re.fullmatch(r'([a-z]{1,3}/)*[a-zA-Z]{1,3}\.java', jsi[0]) is not None), jsi)
