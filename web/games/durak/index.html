@@ -682,7 +682,7 @@ function localizeStatic(){const html=document.documentElement;html.lang=locale;d
  $('heroArt').alt=T('heroAlt');$('rulesBody').innerHTML=T('rules').map(p=>`<p>${p}</p>`).join('');$('versionLine').textContent=T('version');
  $('langUk').setAttribute('aria-pressed',String(locale==='uk'));$('langEn').setAttribute('aria-pressed',String(locale==='en'));}
 function gameState(){return game?{version:GAME_VERSION,language:locale,mode:game.mode,players:game.count,difficulty:game.difficulty,phase:game.phase,turn:actor(),deck:game.deck.length,trump:game.trump,hands:game.players.map(x=>x.hand.length),round:game.bouts+1,outcome:game.outcome||null}:null;}
-function notifyHost(type){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'WAR_DURAK_'+type,state:gameState()},'*');}catch(_){}}
+function notifyHost(type){try{var o=location.origin;if(window.parent&&window.parent!==window&&o&&o!=='null')window.parent.postMessage({type:'WAR_DURAK_'+type,state:gameState()},o);}catch(_){}}/* same origin only (security audit 11.12.2026): never '*' */
 function setLanguage(lang){if(!['uk','en'].includes(lang))return false;locale=lang;try{if(!window.WOW_DEMO)localStorage.setItem('war_durak_language_wowVisualPreview',locale);}catch(_){}
  localizeStatic();render();if(!$('endDialog').hidden)showEnd();notifyHost('LANGUAGE');return true;}
 
