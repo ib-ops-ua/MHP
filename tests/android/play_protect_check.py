@@ -65,10 +65,18 @@ def try_install(apk, tag):
             os.makedirs(SHOTS, exist_ok=True); open(os.path.join(SHOTS, f'play-protect-{tag}-scan-prompt.png'), 'wb').write(png)
             tap_text(nodes, r"don.?t send|не надсилати") or sh('adb shell input keyevent KEYCODE_BACK')
             continue
-        if WARN.search(texts) and ('vending' in x or 'gms' in x or 'packageinstaller' in x):
+        if WARN.search(texts) and ('vending' in x or 'gms' in x or 'packageinstaller' in x) and not warned:
             warned = texts[:500]
             png = subprocess.run('adb exec-out screencap -p', shell=True, capture_output=True, timeout=60).stdout
             os.makedirs(SHOTS, exist_ok=True); open(os.path.join(SHOTS, f'play-protect-{tag}.png'), 'wb').write(png)
+            # the category Google gives, if any: open «More details» and read it (never «Install anyway»)
+            if tap_text(nodes, r'^(more details|details|докладніше|детальніше|більше)$'):
+                time.sleep(2)
+                _, more = screen()
+                warned += ' || DETAILS: ' + ' | '.join(t for t, *_ in more if t)[:700]
+                png = subprocess.run('adb exec-out screencap -p', shell=True, capture_output=True, timeout=60).stdout
+                open(os.path.join(SHOTS, f'play-protect-{tag}-details.png'), 'wb').write(png)
+                x, nodes = screen()
             # close without installing: «OK» / «Don't install» / Back — never «Install anyway»
             tap_text(nodes, r"^(ok|got it|don.?t install|не встановлювати|зрозуміло)$") or sh('adb shell input keyevent KEYCODE_BACK')
             time.sleep(2)
@@ -101,6 +109,9 @@ def main():
         'the new tester build (private key) installs with no Play Protect warning', w31 or v31)
     w30, i30, v30 = try_install(OLD, 'v30')
     rec('INFO', f'reference v30 (old public key, QA build): ' + (f'Play Protect WARNED: {w30}' if w30 else f'no dialog; installed {i30}; verdicts {v30}'))
+    for extra in sys.argv[3:]:  # more builds to compare (e.g. the previous tester build)
+        we, ie, ve = try_install(extra, os.path.basename(extra))
+        rec('INFO', f'{os.path.basename(extra)}: ' + (f'Play Protect WARNED: {we}' if we else f'no dialog; installed {ie}; verdicts {ve}'))
     sh(f'adb uninstall {PKG}')
 
 
